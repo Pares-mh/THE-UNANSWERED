@@ -1,0 +1,45 @@
+﻿{
+  "dialogue": {
+    "arrival": [
+      ["Rs", "One more pass through my research notes. Then sleep."],
+      ["Rs", "Lula is still here. Echo's picture is where I left it, next to the laptop."]
+    ],
+    "laptop": [
+      ["Research notes", "Working question: when does a believable explanation start to feel like proof?"],
+      ["Rs", "The examples read well. I still need to check whether any of them are true."]
+    ],
+    "photo": [
+      ["Rs", "Echo. Lula has your habit of sitting in the warmest spot and pretending it was an accident."],
+      ["Frame inscription", "Echo, last winter. My favorite seat was always yours."]
+    ],
+    "saizo": [
+      ["Saizo · 11:46 PM", "Still awake?"],
+      ["Rs", "I keep rewriting the same research question."],
+      ["Saizo", "You don't have to figure out your entire future tonight. Save one honest sentence and call it a day."],
+      ["Rs", "One sentence. I can do that."]
+    ],
+    "unknown": [
+      ["Unknown sender · 11:48 PM", "Rs, you have already solved this mystery. You just don't remember the answer."],
+      ["Unknown sender", "Tomorrow, they will ask you what happened at 03:17 AM."],
+      ["Unknown sender", "Whatever happens, don't trust the narrator."],
+      ["Rs", "The timestamp is real. The rest is just what someone wants me to believe."]
+    ],
+    "phone_revisit": [
+      ["Rs", "No reply address. The three lines are still here."]
+    ],
+    "lula": [
+      ["Lula", "Lula leans into your hand, then settles with a quiet purr."]
+    ]
+  },
+  "evidence": {
+    "notes": ["Research notes", "Rs's draft asks when a believable explanation starts to feel like proof."],
+    "portrait": ["Echo's photograph", "The frame is inscribed with the words Echo, last winter."],
+    "saizo_text": ["Saizo's text", "Saizo's 11:46 PM message tells Rs he can leave the research for tonight."],
+    "unknown_text": ["Unknown sender's text", "The phone records receipt at 11:48 PM. The sender claims Rs has already solved a mystery and names 03:17 AM."]
+  },
+  "claims": [
+    {"text": "The unknown sender's message arrived at 11:48 PM.", "evidence": "unknown_text", "verdict": "Verified", "reason": "The phone's receipt timestamp supports the claim."},
+    {"text": "Echo's framed photograph is labeled as having been taken tonight.", "evidence": "portrait", "verdict": "Contradicted", "reason": "The inscription places the photograph last winter."},
+    {"text": "Rs has already solved the mystery.", "evidence": "unknown_text", "verdict": "Insufficient Evidence", "reason": "The message contains the claim, but offers no independent support."}
+  ]
+}

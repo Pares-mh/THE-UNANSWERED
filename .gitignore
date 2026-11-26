@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local handoff documents with full campaign spoilers.
+/STORY_BIBLE.md
+/GAME_DESIGN.md

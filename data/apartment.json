@@ -1,0 +1,19 @@
+﻿{
+  "floor": [43, 104, 554, 214],
+  "start": [324, 260],
+  "furniture": [
+    {"kind": "desk", "box": [107, 104, 172, 34]},
+    {"kind": "shelf", "box": [355, 104, 49, 33]},
+    {"kind": "bed", "box": [458, 114, 111, 98]},
+    {"kind": "sofa", "box": [61, 166, 48, 91]},
+    {"kind": "table", "box": [158, 203, 84, 37]},
+    {"kind": "nightstand", "box": [550, 227, 31, 27]},
+    {"kind": "plant", "box": [63, 120, 22, 21]}
+  ],
+  "objects": [
+    {"id": "photo", "label": "Echo's photograph", "point": [128, 138], "icon": [128, 115]},
+    {"id": "laptop", "label": "Laptop", "point": [194, 138], "icon": [194, 115]},
+    {"id": "phone", "label": "Phone", "point": [239, 240], "icon": [232, 222]}
+  ],
+  "lula_route": [[263, 154], [315, 155], [365, 193], [399, 248], [351, 251], [296, 189]]
+}
