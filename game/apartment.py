@@ -7,31 +7,18 @@ PLAYER_SPEED = 110
 INTERACT_DISTANCE = 34
 
 
-class Apartment:
+class Room:
     def __init__(self, room):
         self.room = room
         self.floor = pg.Rect(room["floor"])
         self.furniture = [pg.Rect(item["box"]) for item in room["furniture"]]
-        self.shell = art.apartment_shell(room)
-        self.pieces = art.furniture_images(room)
-        self.light = art.light_map()
-        self.rain = art.Rain(art.WINDOW.width, art.WINDOW.height, 67, 1148)
         self.canvas = pg.Surface(PIXEL_SIZE).convert()
         self.frame = pg.Surface((WIDTH, HEIGHT)).convert()
-        self.rs = art.load_sheet("rs", art.DIRECTIONS, (24, 33), art.rs_frame)
-        self.lula = art.load_sheet("lula", ("left", "right"), (28, 18), art.lula_frame)
-        self.reset()
 
     def reset(self):
         self.position = pg.Vector2(self.room["start"])
         self.facing = "down"
         self.walk_time = 0.0
-        self.route = [pg.Vector2(point) for point in self.room["lula_route"]]
-        self.cat_position = self.route[0].copy()
-        self.cat_target = 1
-        self.cat_wait = 3.0
-        self.cat_facing = "right"
-        self.cat_walk = 0.0
 
     @staticmethod
     def feet_at(point):
@@ -59,6 +46,52 @@ class Apartment:
                 self.position = proposal
         self.walk_time = self.walk_time + dt if before != self.position else 0.0
 
+    def nearby(self, extra=()):
+        candidates = (*self.room["objects"], *extra)
+        item = min(candidates, key=lambda target: self.position.distance_squared_to(target["point"]))
+        return item if self.position.distance_squared_to(item["point"]) <= INTERACT_DISTANCE**2 else None
+
+    @staticmethod
+    def sprite_piece(frames, facing, time, position, offset):
+        index = 1 + int(time * 7) % 2 if time else 0
+        x, y = round(position.x), round(position.y)
+        return y, frames[facing][index], (x - offset[0], y - offset[1])
+
+    def draw_pieces(self, pieces):
+        for _, image, point in sorted(pieces, key=lambda piece: piece[0]):
+            self.canvas.blit(image, point)
+
+    def draw_markers(self, elapsed, marked, nearby):
+        for item in self.room["objects"]:
+            if item["id"] in marked or item is nearby:
+                x, y = item["icon"]
+                art.draw_mark(self.canvas, (x, y - 17), elapsed, item is nearby)
+
+    def present(self, target):
+        pg.transform.scale(self.canvas, (WIDTH, HEIGHT), self.frame)
+        target.blit(self.frame, (0, 0))
+
+
+class Apartment(Room):
+    def __init__(self, room):
+        super().__init__(room)
+        self.shell = art.apartment_shell(room)
+        self.pieces = art.furniture_images(room)
+        self.light = art.light_map()
+        self.rain = art.Rain(art.WINDOW.width, art.WINDOW.height, 67, 1148)
+        self.rs = art.load_sheet("rs", art.DIRECTIONS, (24, 33), art.rs_frame)
+        self.lula = art.load_sheet("lula", ("left", "right"), (28, 18), art.lula_frame)
+        self.reset()
+
+    def reset(self):
+        super().reset()
+        self.route = [pg.Vector2(point) for point in self.room["lula_route"]]
+        self.cat_position = self.route[0].copy()
+        self.cat_target = 1
+        self.cat_wait = 3.0
+        self.cat_facing = "right"
+        self.cat_walk = 0.0
+
     def update_lula(self, dt):
         if self.cat_wait > 0:
             self.cat_wait -= dt
@@ -75,18 +108,9 @@ class Apartment:
         self.cat_position += offset.normalize() * 23 * dt
         self.cat_walk += dt
 
-    def nearby(self):
-        candidates = [(self.position.distance_squared_to(item["point"]), item)
-                      for item in self.room["objects"]]
-        candidates.append((self.position.distance_squared_to(self.cat_position), {"id": "lula", "label": "Pet Lula"}))
-        distance, item = min(candidates, key=lambda candidate: candidate[0])
-        return item if distance <= INTERACT_DISTANCE**2 else None
-
-    @staticmethod
-    def sprite_piece(frames, facing, time, position, offset):
-        index = 1 + int(time * 7) % 2 if time else 0
-        x, y = round(position.x), round(position.y)
-        return y, frames[facing][index], (x - offset[0], y - offset[1])
+    def nearby(self, extra=()):
+        lula = {"id": "lula", "label": "Pet Lula", "point": self.cat_position}
+        return super().nearby((*extra, lula))
 
     def draw(self, target, elapsed, marked, nearby=None):
         self.canvas.blit(self.shell, (0, 0))
@@ -97,17 +121,12 @@ class Apartment:
             self.sprite_piece(self.rs, self.facing, self.walk_time, self.position, (12, 30)),
             self.sprite_piece(self.lula, self.cat_facing, self.cat_walk, self.cat_position, (14, 15)),
         ]
-        for _, image, point in sorted(pieces, key=lambda piece: piece[0]):
-            self.canvas.blit(image, point)
+        self.draw_pieces(pieces)
 
         self.canvas.set_clip(pg.Rect(43, 49, 554, 269))
         self.canvas.blit(self.light, (0, 0), special_flags=pg.BLEND_RGB_ADD)
         self.canvas.set_clip(None)
-        for item in self.room["objects"]:
-            if item["id"] in marked:
-                active = nearby is not None and nearby["id"] == item["id"]
-                art.draw_mark(self.canvas, (item["icon"][0], item["icon"][1] - 17), elapsed, active)
+        self.draw_markers(elapsed, marked, nearby)
         if nearby is not None and nearby["id"] == "lula":
             art.draw_mark(self.canvas, (round(self.cat_position.x), round(self.cat_position.y) - 22), elapsed, True)
-        pg.transform.scale(self.canvas, (WIDTH, HEIGHT), self.frame)
-        target.blit(self.frame, (0, 0))
+        self.present(target)

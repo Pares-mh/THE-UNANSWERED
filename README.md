@@ -2,7 +2,7 @@
 
 **Not every answer is the truth.**
 
-A top-down psychological mystery by Md Pares Mahmud (2023521460120). Phase 1 is the playable apartment prologue and a three-claim Truth Board.
+A top-down psychological mystery by Md Pares Mahmud (2023521460120). The playable build includes the apartment prologue and Chapter I, The Missing Experiment.
 
 ## Launch on Windows
 
@@ -39,8 +39,18 @@ The verified Windows setup uses Python 3.13.9, Pygame Zero 1.2.1, Pygame 2.6.1, 
 | Mouse or Up/Down | Select a menu option |
 | Truth Board arrows | Up/Down selects the claim. Left/Right selects the evidence. |
 | Truth Board 1, 2, 3 | Choose Verified, Contradicted, or Insufficient Evidence |
+| Journal Left/Right | Change page |
+| Timeline Up/Down and Left/Right | Select a record, then move it earlier or later |
+| F5 | Save progress during exploration or from pause between dialogues |
 
-Read the phone on the coffee table, examine the laptop and Echo's photograph, then return to the phone. Pet Lula whenever he is nearby.
+## Play Chapter I
+
+1. Read the phone on the coffee table, examine the laptop and Echo's photograph, then read the 11:48 PM message. Tab opens the prologue's three practice claims. At the foot of the apartment, press E at the exit to continue to morning.
+2. Read the summons with Enter. Talk to Saizo near the shelter and take the central courtyard steps to the illuminated research wing.
+3. Read the lab's security audit, talk to Dr. Voss and Mira, and open the timeline at the lower-left workstation. Arrange the records from earliest to latest and press Enter to check.
+4. Use Tab to check the four Chapter I claims. Review the incident file on the briefing table to finish.
+
+Chapter I saves after the summons, room changes, new evidence, new correct deductions, and completion. Choose **Continue** on the title screen to restore the single local slot. Saves use `.saves/progress.json` and omit dialogue and puzzle drafts. F5 can also save the prologue.
 
 ## Project layout
 

@@ -16,6 +16,13 @@
 
 Project-generated art and audio have no separate asset license declared in the workspace. Preserve the bundled font notices with distributions. Record the source, creator, license, and any redistribution terms for every new third-party asset.
 
+## Chapter I assets
+
+| File or source | Format and use | Status and provenance |
+| --- | --- | --- |
+| `game/chapter_art.py` | Cached 640 × 360 scenery, courtyard rain, lab furniture layers, static lighting, and animated status lights. | Project-generated temporary pixel art. Room footprints and interactable positions live in `data/chapter_rooms.json`. |
+| `images/npc_saizo.png`, `images/npc_mira.png`, `images/npc_dr_voss.png` | Optional transparent humanoid sprite sheets using the contract below. | When absent, the game generates coat-color variants of the procedural humanoid. NPCs currently stand in the down-facing idle pose. |
+
 ## Character sheet contract
 
 | Actor | PNG path | Cell and sheet | Direction rows, top to bottom | Anchor from cell top-left | Status |
@@ -23,21 +30,21 @@ Project-generated art and audio have no separate asset license declared in the w
 | Rs | `images/rs.png` | 24 × 33 px cell. 72 × 132 px sheet, 12 frames. | Down, left, right, up | `(12, 30)` | Current. Drop-in replacement. |
 | Lula | `images/lula.png` | 28 × 18 px cell. 84 × 36 px sheet, 6 frames. | Left, right | `(14, 15)` | Current. Drop-in replacement. |
 | Echo | `images/echo.png` | 28 × 18 px cell. 84 × 36 px sheet, 6 frames. | Left, right | `(14, 15)` | Planned contract for the world sprite. Phase 1's framed portrait is drawn separately in code. |
-| Future humanoid NPCs | `images/npc_<id>.png` such as `images/npc_saizo.png`, `images/npc_mira.png`, and `images/npc_dr_voss.png` | 24 × 33 px cell. 72 × 132 px sheet, 12 frames. | Down, left, right, up | `(12, 30)` | Planned contract. Use a stable lowercase snake_case ID. |
+| Humanoid NPCs | `images/npc_<id>.png` such as `images/npc_saizo.png`, `images/npc_mira.png`, and `images/npc_dr_voss.png` | 24 × 33 px cell. 72 × 132 px sheet, 12 frames. | Down, left, right, up | `(12, 30)` | Active for Chapter I. Use a stable lowercase snake_case ID. |
 
 - Each row has exactly three columns, **idle**, **walk A**, **walk B**, left to right. Phase 1 selects idle at rest and alternates walk A/B at 7 frame changes per second, about 143 ms per frame and 286 ms per cycle. Lula's idle is curled up. Use the same grid and timing as the default for future sheets.
 - Export one unscaled **RGBA PNG** per actor, with alpha 0 outside the artwork. Partial alpha may be used within the frame. Keep cells flush with no margins, gutters, or frame trimming. Align feet or paws to the same anchor in every frame. The in-game renderer scales the 640 × 360 scene to 1280 × 720 at **2× unfiltered**. Deliver sprites at logical resolution.
-- Replace the current Rs or Lula PNG at its exact path and relaunch. The loader uses the PNG if present and generates the procedural sheet if absent. Existing sheets must decode and have the documented grid. Echo and future NPC filenames are reserved for later integration.
+- Place a replacement Rs, Lula, or Chapter I NPC PNG at its exact path and relaunch. The loader uses the PNG if present and generates the procedural sheet if absent. Existing sheets must decode and have the documented grid. Echo's sheet remains reserved.
 - The regeneration tool overwrites `rs.png`, `lula.png`, `icon.png`, and both generated WAVs. Preserve any replacement work before running `.\.venv\Scripts\python.exe -m tools.build_assets`.
 
 ## Collision and interaction boundaries
 
 - **Rs** uses a **12 × 6 logical-pixel** foot rectangle at `(round(x) − 6, round(y) − 5)` for world anchor `(x, y)`. It spans x offsets −6 through +5 and y offsets −5 through 0 inclusive. The rectangle must stay inside the walkable floor `(43, 104, 554, 214)` and avoid the furniture rectangles in `data/apartment.json`. Movement resolves one axis at a time.
 - **Lula** is non-solid. He follows the authored waypoint loop and neither pushes nor blocks Rs. E targets the closest eligible object or Lula within a 34-logical-pixel radius of Rs's world anchor. The current route is regression-tested for floor and furniture clearance.
-- **Echo and future NPCs** have no runtime colliders in Phase 1. The planned Echo sprite is non-solid by default. If a humanoid NPC later needs a solid footprint, use the Rs 12 × 6 foot rectangle as the starting contract and configure collision separately from art. PNG alpha never defines a collision mask.
+- **Chapter I NPCs** are non-solid. Campus buildings, planters, and lamps and lab furniture use map-defined collision footprints. Interaction anchors sit on accessible sides of the props. PNG alpha never defines a collision mask. The planned Echo world sprite is non-solid by default.
 
 ## Other planned assets
 
-- Future artwork includes character portraits as needed and assets for the courtyard, lab, Room 317, corrupted environment, and VERITAS control room.
+- Future artwork includes final courtyard and lab art, character portraits as needed, and assets for Room 317, the corrupted environment, and the VERITAS control room.
 - The `music/` directory is empty. Additional ambience, puzzle effects, and any score remain planned. Memories gallery assets are planned with the true-ending unlock.
 - Personal photos of Rs, Lula, and Echo are references for later original art. Keep source photographs private and out of distributable builds unless the owner explicitly approves their inclusion.

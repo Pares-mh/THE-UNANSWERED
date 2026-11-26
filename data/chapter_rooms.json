@@ -1,0 +1,54 @@
+﻿{
+  "campus": {
+    "label": "UNIVERSITY COURTYARD",
+    "time": "07:45 AM",
+    "floor": [16, 88, 608, 240],
+    "start": [318, 307],
+    "furniture": [
+      {"kind": "building", "box": [16, 88, 176, 50]},
+      {"kind": "building", "box": [211, 88, 218, 49]},
+      {"kind": "building", "box": [455, 88, 169, 55]},
+      {"kind": "planter", "box": [102, 196, 120, 48]},
+      {"kind": "planter", "box": [415, 183, 129, 52]},
+      {"kind": "shelter", "box": [54, 267, 117, 18]},
+      {"kind": "lamp", "box": [233, 146, 6, 6]},
+      {"kind": "lamp", "box": [395, 146, 6, 6]},
+      {"kind": "lamp", "box": [255, 279, 6, 6]},
+      {"kind": "lamp", "box": [383, 279, 6, 6]}
+    ],
+    "objects": [
+      {"id": "lab_door", "label": "Enter research wing", "point": [320, 149], "icon": [320, 119]},
+      {"id": "library", "label": "Read library hours", "point": [117, 153], "icon": [117, 126]},
+      {"id": "directory", "label": "Read campus directory", "point": [288, 244], "icon": [288, 232]},
+      {"id": "walkway", "label": "Inspect covered walk", "point": [572, 158], "icon": [572, 131]},
+      {"id": "saizo_campus", "label": "Talk to Saizo", "point": [192, 285], "icon": [192, 266], "actor": "saizo"}
+    ]
+  },
+  "lab": {
+    "label": "VERITAS RESEARCH LAB",
+    "time": "MORNING",
+    "floor": [45, 105, 550, 223],
+    "start": [318, 300],
+    "furniture": [
+      {"kind": "terminal", "box": [89, 114, 112, 38]},
+      {"kind": "bench", "box": [254, 114, 128, 39]},
+      {"kind": "rack", "box": [471, 104, 32, 73]},
+      {"kind": "rack", "box": [517, 104, 32, 73]},
+      {"kind": "rack", "box": [563, 104, 32, 73]},
+      {"kind": "workstation", "box": [90, 225, 129, 40]},
+      {"kind": "chair", "box": [145, 270, 20, 18]},
+      {"kind": "briefing", "box": [402, 239, 142, 39]},
+      {"kind": "chair", "box": [479, 282, 20, 18]}
+    ],
+    "objects": [
+      {"id": "campus_door", "label": "Return to courtyard", "point": [319, 322], "icon": [319, 324]},
+      {"id": "terminal", "label": "Read the security audit", "point": [145, 161], "icon": [145, 133]},
+      {"id": "bench", "label": "Inspect equipment", "point": [321, 163], "icon": [321, 144]},
+      {"id": "rack", "label": "Inspect the staging mirror", "point": [545, 185], "icon": [545, 163]},
+      {"id": "mira", "label": "Talk to Mira", "point": [229, 193], "icon": [229, 174], "actor": "mira"},
+      {"id": "voss", "label": "Talk to Dr. Voss", "point": [396, 203], "icon": [396, 184], "actor": "dr_voss"},
+      {"id": "timeline", "label": "Reconstruct the timeline", "point": [111, 215], "icon": [111, 228]},
+      {"id": "casefile", "label": "Review the incident file", "point": [476, 228], "icon": [476, 247]}
+    ]
+  }
+}

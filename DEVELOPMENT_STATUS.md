@@ -2,7 +2,20 @@
 
 **Last updated** · 2026-11-26 (Asia/Shanghai)
 
-**Current phase** · Phase 1 apartment prologue verified. Ready for Phase 2 when the owner authorizes it.
+**Current phase** · Chapter I implemented and verified locally. Owner playtest and push approval pending.
+
+## Phase 2 · The Missing Experiment
+
+- Finishing the prologue opens the apartment exit. A morning transition leads to Dr. Voss's summons and the rainy courtyard. Saizo is by the shelter. The central research wing and lab door support travel in both directions.
+- The lab has Dr. Voss, Mira, a terminal with the 03:17 AM audit, an apparent confession, and Mira's documentary shift record. A four-record timeline and four new Truth Board claims test what the records establish. The incident file closes Chapter I once those checks pass.
+- Chapter I checkpoints and F5 share one local save. Continue restores location, evidence, solved claims, and completion. Missing or malformed saves return a status message. Invalid saved positions fall back to the room entrance.
+
+## Phase 2 verification · 2026-11-26
+
+- Windows project `.venv` with Python 3.13.9, Pygame Zero 1.2.1, Pygame 2.6.1, and SDL 2.28.4. Compilation, dependency checks, and all eight tests passed. The full suite passed with both SDL dummy video and native Windows video. Coverage includes the five original regressions, playable transition and navigation, collision, NPC and terminal interaction, rejected and accepted deductions, completion, and save recovery.
+- The normal `main.py` entry point opened at 1280 × 720 through the native Windows SDL driver. Injected mouse and keyboard events reached the apartment and advanced dialogue through the Pygame Zero event loop. The window then exited cleanly. Visually inspected native captures of the courtyard, lab, and timeline.
+- Native 60 FPS-paced movement runs measured 240 frames per location after 20 warm-up frames. The courtyard averaged 61.1 FPS and the lab 60.7 FPS. Mean and 95th-percentile update, draw, and display-flip costs were 1.61 and 2.04 ms outdoors and 1.48 and 2.08 ms in the lab.
+- Audio listening and the owner's Chapter I playthrough remain pending. Current campus, lab, and NPC visuals are temporary procedural art. The Git checkpoint is local pending owner approval to push.
 
 ## Phase 1 · Playable
 
@@ -37,12 +50,12 @@ All UI fonts now load directly through a single cached loader. The bundled faces
 
 The verified Phase 1 baseline uses branch `main` and tag `phase-1-verified`. Its GitHub repository is private. The spoiler-bearing `STORY_BIBLE.md` and `GAME_DESIGN.md` remain in the local workspace, outside Git history. [GitHub repository](https://github.com/Pares-mh/THE-UNANSWERED)
 
-The repository handoff on 2026-11-26 changed documentation and Git setup only. The recorded Phase 1 runtime verification above is the latest gameplay check. Listening QA remains pending.
+The Phase 1 repository handoff on 2026-11-26 covered documentation and Git setup. Listening QA remains pending.
 
 ## Incomplete features
 
-The playable build ends after the apartment prologue. Progress lasts for the current session. Rs and Lula use temporary art. Echo appears in the framed portrait. Chapters I–VII, later locations, investigation puzzles beyond the practice Truth Board, persistent saves, the four endings, and the Memories gallery remain incomplete.
+The playable build ends after Chapter I. Later chapters and locations, final art, the four endings, and the Memories gallery remain incomplete.
 
 ## Exact next development task
 
-When the owner authorizes Phase 2, build the first playable Chapter I research-lab slice. Add a transition from a completed prologue into the lab, introduce the disappearance of PROJECT VERITAS from the university GPU server, and make the **03:17 AM** security record collectible as journal evidence. Add a small timeline reconstruction from documented events with deterministic feedback. The record should implicate Rs while leaving personal access unverified. Use [STORY_BIBLE.md](STORY_BIBLE.md) for the reveal order. Keep the prologue and its Truth Board playable, then exercise both the existing prologue and the new lab path before recording results.
+Run an owner-led Windows playthrough from New Game through filing the Chapter I incident report. Restart once after collecting the lab records to check Continue, and listen to the rain and message cues on the demo laptop. Record any fixes before requesting push approval.

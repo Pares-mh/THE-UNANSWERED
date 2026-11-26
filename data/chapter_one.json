@@ -1,0 +1,74 @@
+﻿{
+  "dialogue": {
+    "summons": [
+      ["Dr. Voss · 07:42 AM", "Come to the lab immediately. PROJECT VERITAS has disappeared from the university GPU server. I need you here before the incident review."],
+      ["Rs", "03:17. That was in the message last night. I remember going to sleep."],
+      ["Rs", "Saizo is by the courtyard shelter. I'll tell him what happened on my way in."]
+    ],
+    "saizo_campus": [
+      ["Saizo", "You look like you haven't slept. What did Voss say?"],
+      ["Rs", "VERITAS is missing. Last night someone sent me a time. I've been thinking about it all morning."],
+      ["Saizo", "I'll be here when you come out. If they show you a record, ask for a copy before anyone tells you what it means."]
+    ],
+    "library": [
+      ["Library entrance", "Doors open at 08:30. A sign under the awning points across the courtyard to the research wing."]
+    ],
+    "directory": [
+      ["Campus directory", "Library to the west. Research wing up the central steps. The covered walk on the east side leads back to the courtyard."]
+    ],
+    "walkway": [
+      ["Rs", "Rainwater runs off the covered walk. Across the court, the lab entrance is already lit."]
+    ],
+    "voss": [
+      ["Dr. Voss", "The project directory is gone. I froze the audit and closed the lab to everyone except the incident team."],
+      ["Dr. Voss", "The review office sent an export filed under your account. It reads like a confession. You should see it before they ask you about it."],
+      ["Transcript · recorded at 03:22 AM", "Speaker label: RS. 'I removed VERITAS. I did it alone.' Source recording: absent from export."],
+      ["Rs", "I remember being asleep. Who labeled the speaker?"],
+      ["Dr. Voss", "I asked the same question. Until they find the source, all I have is the version you just read."]
+    ],
+    "mira": [
+      ["Mira", "Before we talk about the transcript, take this. I wrote it when the project path stopped resolving."],
+      ["Shift sheet · 03:24 AM", "First recorded missing-directory check. The sheet does not record when the directory vanished."],
+      ["Mira", "They wanted one time to put on the incident form. I could give them the time I checked."],
+      ["Rs", "Can I keep the copy?"],
+      ["Mira", "Please do."]
+    ],
+    "terminal": [
+      ["VERITAS · Frozen security audit", "03:11 AM · Scheduled index check completed. Project directory readable."],
+      ["VERITAS · Frozen security audit", "03:17 AM · Account RS · Authentication accepted · Gateway GPU-04."],
+      ["VERITAS · Frozen security audit", "This export has no door, camera, or workstation identity records. Credential result is the only identifying field."],
+      ["Rs", "Someone wanted me thinking about 03:17 before the audit even existed. I need to put the records in order."]
+    ],
+    "rack": [
+      ["Rs", "The rack here is a staging mirror. Its fans are still turning. The missing project was stored on the university GPU server."]
+    ],
+    "bench": [
+      ["Rs", "Three power meters sit beside a row of labeled adapters. Someone left a cold cup of tea next to the calibration sheet."]
+    ]
+  },
+  "awards": {
+    "summons": "voss_message",
+    "voss": "transcript",
+    "mira": "shift_sheet",
+    "terminal": "security_audit"
+  },
+  "evidence": {
+    "voss_message": ["Dr. Voss's summons", "At 07:42 AM, Voss reported PROJECT VERITAS missing from the GPU server and called Rs to the lab."],
+    "transcript": ["Apparent confession", "A 03:22 AM transcript export labels the speaker RS and says 'I removed VERITAS.' The source recording is absent."],
+    "shift_sheet": ["Mira's shift sheet", "At 03:24 AM, Mira recorded the first missing-directory check. The sheet gives the observation time."],
+    "security_audit": ["VERITAS security audit", "At 03:11 AM the directory was readable. At 03:17 AM GPU-04 accepted RS credentials. The audit has no independent person-identification record."],
+    "reconstruction": ["Reconstructed timeline", "03:11 AM readable directory. 03:17 AM accepted credentials. 03:22 AM transcript. 03:24 AM first recorded absence. Exact removal time unknown."]
+  },
+  "timeline": [
+    {"time": "03:22 AM", "label": "Apparent confession transcript", "source": "Transcript export", "order": 2},
+    {"time": "03:11 AM", "label": "Scheduled check finds directory readable", "source": "Security audit", "order": 0},
+    {"time": "03:24 AM", "label": "First recorded missing-directory check", "source": "Mira's shift sheet", "order": 3},
+    {"time": "03:17 AM", "label": "Gateway accepts RS credentials", "source": "Security audit", "order": 1}
+  ],
+  "claims": [
+    {"text": "The gateway accepted the RS account at 03:17 AM.", "evidence": "security_audit", "verdict": "Verified", "reason": "The gateway records a successful authentication for account RS at 03:17 AM."},
+    {"text": "The confession export includes its source recording.", "evidence": "transcript", "verdict": "Contradicted", "reason": "The export labels a speaker, and marks the source recording as absent."},
+    {"text": "Rs personally accessed the GPU server at 03:17 AM.", "evidence": "security_audit", "verdict": "Insufficient Evidence", "reason": "The audit identifies the account. Establishing who used it requires independent evidence."},
+    {"text": "The first recorded missing-directory check came before authentication.", "evidence": "reconstruction", "verdict": "Contradicted", "reason": "Authentication was recorded at 03:17 AM. The first missing-directory check followed at 03:24 AM."}
+  ]
+}

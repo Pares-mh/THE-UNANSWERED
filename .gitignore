@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+/.saves/
 
 # Local handoff documents with full campaign spoilers.
 /STORY_BIBLE.md

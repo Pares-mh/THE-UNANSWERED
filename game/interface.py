@@ -9,6 +9,8 @@ from settings import AMBER, HEIGHT, INK, MUTED, PAPER, STEEL, WIDTH
 
 
 class Interface:
+    JOURNAL_ROWS = 4
+
     def __init__(self, apartment):
         self.fonts = {
             "title": load_font("LibreCaslonText-Regular.ttf", 88),
@@ -23,8 +25,10 @@ class Interface:
         self.veil.fill((4, 8, 14, 185))
         self.menu_background = self.build_menu(apartment)
         self.menu_rain = art.Rain(727, HEIGHT, 65, 1617)
-        self.menu_buttons = [pg.Rect(73, 458 + index * 58, 249, 47) for index in range(2)]
+        self.menu_buttons = [pg.Rect(73, 458 + index * 58, 249, 47) for index in range(3)]
         self.pause_buttons = [pg.Rect(469, 309 + index * 59, 342, 46) for index in range(3)]
+        self.fade = pg.Surface((WIDTH, HEIGHT)).convert()
+        self.fade.fill(INK)
 
     @staticmethod
     def build_menu(apartment):
@@ -77,28 +81,31 @@ class Interface:
             pg.draw.lines(surface, AMBER, False, [(box.right - 23, box.centery - 4),
                           (box.right - 19, box.centery), (box.right - 23, box.centery + 4)], 2)
 
-    def menu(self, surface, elapsed, selected):
+    def menu(self, surface, elapsed, selected, notice):
         surface.blit(self.menu_background, (0, 0))
         self.menu_rain.draw(surface, elapsed * 0.55, pg.Rect(553, 0, 727, HEIGHT))
         fade = 0.5 + 0.5 * math.sin(elapsed * 1.7)
         glow = "#d6af74" if fade > 0.35 else "#a7855e"
         pg.draw.line(surface, "#293644", (73, 79), (1206, 79))
         pg.draw.line(surface, "#293644", (73, 647), (1206, 647))
-        self.text(surface, "PROLOGUE", 74, 107, "mono", glow)
+        self.text(surface, "PROLOGUE & CHAPTER I", 74, 107, "mono", glow)
         self.text(surface, "THE", 67, 174, "title")
         self.text(surface, "UNANSWERED", 66, 257, "title")
         self.text(surface, "Not every answer is the truth.", 75, 374, "heading", "#cfbfaa")
-        for index, label in enumerate(("New Game", "Exit")):
+        for index, label in enumerate(("New Game", "Exit", "Continue")):
             self.button(surface, self.menu_buttons[index], label, selected == index)
+        if notice:
+            self.panel(surface, pg.Rect(340, 575, 457, 46))
+            self.text(surface, notice, 354, 589, "small", AMBER)
         self.text(surface, "Md Pares Mahmud  /  2023521460120", 74, 667, "small", MUTED)
 
-    def hud(self, surface, story, nearby, notice):
-        self.text(surface, "RS'S APARTMENT", 87, 25, "mono", AMBER)
-        time = "11:48 PM" if story.unknown_pending or story.board_available else "11:46 PM"
+    def hud(self, surface, location, time, objective, nearby, notice):
+        self.text(surface, location, 87, 25, "mono", AMBER)
         self.text(surface, time, 1194, 25, "mono", MUTED, "topright")
         pg.draw.line(surface, "#263341", (86, 62), (1194, 62))
-        self.text(surface, story.objective, 86, 668, "small", PAPER)
-        self.text(surface, "J  Journal     Tab  Truth Board     Esc  Pause", 1194, 668, "small", MUTED, "topright")
+        self.text(surface, objective, 86, 668, "small", PAPER)
+        self.text(surface, "J  Journal     Tab  Truth Board     F5  Save     Esc  Pause",
+                  1194, 668, "small", MUTED, "topright")
         if nearby:
             label = nearby["label"]
             box = pg.Rect(0, 0, max(165, self.fonts["body"].size(label)[0] + 73), 38)
@@ -130,12 +137,17 @@ class Interface:
         for index, label in enumerate(("Resume", "Main Menu", "Exit")):
             self.button(surface, self.pause_buttons[index], label, selected == index)
 
-    def journal(self, surface, story):
-        self.overlay(surface, "Journal", "J or Esc  Close")
-        self.text(surface, story.objective, 188, 198, "body", AMBER)
+    def journal(self, surface, story, objective, page):
+        pages = max(1, math.ceil(len(story.evidence) / self.JOURNAL_ROWS))
+        self.overlay(surface, "Journal", "Left/Right  Page     J or Esc  Close" if pages > 1 else "J or Esc  Close")
+        self.text(surface, objective, 188, 198, "body", AMBER)
+        if pages > 1:
+            self.text(surface, f"{page + 1} / {pages}", 188, 601, "mono", MUTED, "bottomleft")
         if not story.evidence:
             self.text(surface, "Collected evidence will appear here.", 188, 256, "body", MUTED)
-        for index, (label, detail) in enumerate(story.evidence.values()):
+        first = page * self.JOURNAL_ROWS
+        entries = list(story.evidence.values())[first:first + self.JOURNAL_ROWS]
+        for index, (label, detail) in enumerate(entries):
             y = 247 + index * 79
             pg.draw.line(surface, STEEL, (188, y - 9), (1092, y - 9))
             self.text(surface, label, 191, y, "button")
@@ -143,15 +155,17 @@ class Interface:
 
     def board(self, surface, story, claim_index, evidence_index, verdict, solved, feedback):
         self.overlay(surface, "Truth Board", "Tab or Esc  Close")
-        claims = story.story["claims"]
+        claims = story.claims
         entries = list(story.evidence.values())
-        for index, claim in enumerate(claims):
-            top = 196 + index * 59
+        first = min(max(0, claim_index - 1), len(claims) - 3)
+        for index in range(first, first + 3):
+            claim = claims[index]
+            top = 196 + (index - first) * 59
             selected = index == claim_index
             color = AMBER if selected else MUTED
             if selected:
                 pg.draw.rect(surface, STEEL, (186, top, 908, 52))
-            status = "CHECKED" if index in solved else f"CLAIM {index + 1}"
+            status = f"{index + 1}/{len(claims)}  " + ("OK" if index in solved else "OPEN")
             self.text(surface, status, 201, top + 14, "mono", color)
             self.wrap(surface, claim["text"], 328, top + 12, 755, "body", PAPER)
         label, detail = entries[evidence_index]
@@ -164,3 +178,39 @@ class Interface:
         if feedback:
             self.wrap(surface, feedback, 188, 516, 883, "body", PAPER)
         self.text(surface, "Up/Down  Claim     Left/Right  Evidence     1-3  Verdict     Enter  Check", 188, 579, "small", MUTED)
+
+    def morning(self, surface, elapsed):
+        self.fade.set_alpha(min(255, round(elapsed * 340)))
+        surface.blit(self.fade, (0, 0))
+        if elapsed >= 0.75:
+            self.text(surface, "CHAPTER I", WIDTH // 2, 265, "mono", AMBER, "midtop")
+            self.text(surface, "The Missing Experiment", WIDTH // 2, 301, "large", PAPER, "midtop")
+            self.text(surface, "THE FOLLOWING MORNING", WIDTH // 2, 382, "mono", MUTED, "midtop")
+            self.text(surface, "Enter  Continue", 1194, 668, "small", MUTED, "topright")
+
+    @staticmethod
+    def exit_marker(surface, point, active):
+        x, y = point
+        color = AMBER if active else "#9a8568"
+        pg.draw.lines(surface, color, False, [(x - 8, y - 4), (x, y + 4), (x + 8, y - 4)], 2)
+
+    def timeline(self, surface, cards, selected, feedback):
+        self.overlay(surface, "Reconstruct the Timeline", "Esc  Close")
+        self.text(surface, "Arrange the records from earliest to latest.", 188, 200, "body", AMBER)
+        for index, card in enumerate(cards):
+            y = 241 + index * 65
+            box = pg.Rect(188, y, 904, 56)
+            pg.draw.rect(surface, STEEL if index == selected else "#151e28", box)
+            pg.draw.rect(surface, AMBER if index == selected else "#364554", box, 1)
+            self.text(surface, card["time"], 209, y + 17, "mono", AMBER)
+            self.text(surface, card["label"], 345, y + 8, "button")
+            self.text(surface, card["source"], 345, y + 33, "small", MUTED)
+        self.text(surface, feedback, 188, 514, "body")
+        self.text(surface, "Up/Down  Select     Left/Right  Move selected record     Enter  Check", 188, 579, "small", MUTED)
+
+    def chapter_complete(self, surface, notice):
+        self.overlay(surface, "Chapter I Complete", "Enter or Esc  Resume exploration")
+        self.text(surface, "The Missing Experiment", 188, 216, "heading", AMBER)
+        self.wrap(surface, "The incident file separates the accepted credentials from the unresolved question of who used them. The project's disappearance is still unexplained.",
+                  188, 280, 810)
+        self.text(surface, notice, 188, 419, "body", MUTED)

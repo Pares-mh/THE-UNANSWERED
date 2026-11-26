@@ -28,3 +28,10 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Verified external PNG replacement and missing-file fallbacks for Rs and Lula. Documented the graphics pipeline, current and planned sprite contracts, collision, and remaining visual limitations.
 - Established the local `phase-1-verified` checkpoint. Confidential story documents were retained in the workspace. Phase 2 awaits owner authorization.
 - Created the owner's private GitHub repository for the Phase 1 checkpoint. Clarified access to the local campaign documents in the README.
+
+## 2026-11-26 · Chapter I · The Missing Experiment
+
+- Added the morning transition, Voss's summons, the rainy courtyard, the research lab, and in-person conversations with Saizo, Dr. Voss, and Mira.
+- Added the 03:17 AM audit, documentary evidence, a four-record timeline, four Truth Board deductions, and an incident-file completion step.
+- Added a versioned offline save slot, automatic Chapter I checkpoints, F5, and Continue. Expanded the journal for additional evidence.
+- Verified eight tests with dummy and native Windows video. Checked the native entry point and measured frame pacing in the courtyard and lab. Audio listening remains pending.
