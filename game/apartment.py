@@ -127,6 +127,7 @@ class Apartment(Room):
         self.canvas.blit(self.light, (0, 0), special_flags=pg.BLEND_RGB_ADD)
         self.canvas.set_clip(None)
         self.draw_markers(elapsed, marked, nearby)
-        if nearby is not None and nearby["id"] == "lula":
-            art.draw_mark(self.canvas, (round(self.cat_position.x), round(self.cat_position.y) - 22), elapsed, True)
+        near_lula = nearby is not None and nearby["id"] == "lula"
+        if "lula" in marked or near_lula:
+            art.draw_mark(self.canvas, (round(self.cat_position.x), round(self.cat_position.y) - 22), elapsed, near_lula)
         self.present(target)

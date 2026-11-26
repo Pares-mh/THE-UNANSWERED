@@ -402,6 +402,6 @@ class Rain:
 def draw_mark(surface, point, elapsed, active):
     x, y = point
     y += round(math.sin(elapsed * 3) * 2)
-    color = "#ebcc95" if active else "#9a8568"
+    color = "#ebcc95" if active else "#c6a46c"
     polygon(surface, "#282b34", [(x, y - 4), (x + 4, y), (x, y + 4), (x - 4, y)])
     pg.draw.lines(surface, color, True, [(x, y - 3), (x + 3, y), (x, y + 3), (x - 3, y)])

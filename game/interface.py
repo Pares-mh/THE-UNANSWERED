@@ -25,8 +25,16 @@ class Interface:
         self.veil.fill((4, 8, 14, 185))
         self.menu_background = self.build_menu(apartment)
         self.menu_rain = art.Rain(727, HEIGHT, 65, 1617)
-        self.menu_buttons = [pg.Rect(73, 458 + index * 58, 249, 47) for index in range(3)]
-        self.pause_buttons = [pg.Rect(469, 309 + index * 59, 342, 46) for index in range(3)]
+        self.menu_buttons = [pg.Rect(73, 431 + index * 50, 249, 42) for index in range(4)]
+        self.pause_buttons = [pg.Rect(469, 296 + index * 51, 342, 44) for index in range(4)]
+        self.difficulty_buttons = [pg.Rect(188, top, 235, 45) for top in (220, 318, 532)]
+        self.action_boxes = {
+            "Check": pg.Rect(188, 582, 124, 34),
+            "Explain": pg.Rect(326, 582, 135, 34),
+            "Continue": pg.Rect(820, 582, 139, 34),
+            "Next hint": pg.Rect(820, 582, 139, 34),
+            "Close": pg.Rect(971, 582, 123, 34),
+        }
         self.fade = pg.Surface((WIDTH, HEIGHT)).convert()
         self.fade.fill(INK)
 
@@ -92,7 +100,7 @@ class Interface:
         self.text(surface, "THE", 67, 174, "title")
         self.text(surface, "UNANSWERED", 66, 257, "title")
         self.text(surface, "Not every answer is the truth.", 75, 374, "heading", "#cfbfaa")
-        for index, label in enumerate(("New Game", "Exit", "Continue")):
+        for index, label in enumerate(("New Game", "Exit", "Continue", "Difficulty")):
             self.button(surface, self.menu_buttons[index], label, selected == index)
         if notice:
             self.panel(surface, pg.Rect(340, 575, 457, 46))
@@ -104,7 +112,7 @@ class Interface:
         self.text(surface, time, 1194, 25, "mono", MUTED, "topright")
         pg.draw.line(surface, "#263341", (86, 62), (1194, 62))
         self.text(surface, objective, 86, 668, "small", PAPER)
-        self.text(surface, "J  Journal     Tab  Truth Board     F5  Save     Esc  Pause",
+        self.text(surface, "H  Hint     J  Journal     Tab  Truth Board     F5  Save     Esc  Pause",
                   1194, 668, "small", MUTED, "topright")
         if nearby:
             label = nearby["label"]
@@ -134,13 +142,31 @@ class Interface:
         surface.blit(self.veil, (0, 0))
         self.panel(surface, pg.Rect(427, 195, 426, 345))
         self.text(surface, "Paused", 640, 225, "large", PAPER, "midtop")
-        for index, label in enumerate(("Resume", "Main Menu", "Exit")):
+        for index, label in enumerate(("Resume", "Main Menu", "Exit", "Difficulty")):
             self.button(surface, self.pause_buttons[index], label, selected == index)
 
-    def journal(self, surface, story, objective, page):
+    def difficulty(self, surface, current, selected, notice):
+        self.overlay(surface, "Difficulty", "Up/Down  Select     Enter  Confirm     Esc  Back")
+        descriptions = (
+            "Unexplored interactions are marked. H can lead to a specific next action.",
+            "Interactions appear when nearby. H offers a direction and a reasoning prompt.",
+        )
+        for index, (name, description) in enumerate(zip(("Story Mode", "Detective Mode"), descriptions)):
+            box = self.difficulty_buttons[index]
+            self.button(surface, box, name, selected == index)
+            next_line = self.wrap(surface, description, 447, box.top + 1, 637, "body", spacing=25)
+            if current.value == name:
+                self.text(surface, "CURRENT", 447, next_line + 5, "mono", AMBER)
+        self.text(surface, "Both modes use the same evidence, puzzle rules, and campaign progress.", 188, 425, "body", MUTED)
+        self.text(surface, notice, 188, 472, "small", AMBER)
+        self.button(surface, self.difficulty_buttons[2], "Back", selected == 2)
+
+    def journal(self, surface, story, guide, page):
         pages = max(1, math.ceil(len(story.evidence) / self.JOURNAL_ROWS))
-        self.overlay(surface, "Journal", "Left/Right  Page     J or Esc  Close" if pages > 1 else "J or Esc  Close")
-        self.text(surface, objective, 188, 198, "body", AMBER)
+        hint = "Left/Right  Page     H  Hint     J or Esc  Close" if pages > 1 else "H  Hint     J or Esc  Close"
+        self.overlay(surface, "Journal", hint)
+        self.text(surface, guide.objective, 188, 191, "button", AMBER)
+        self.text(surface, guide.detail, 188, 217, "small", PAPER)
         if pages > 1:
             self.text(surface, f"{page + 1} / {pages}", 188, 601, "mono", MUTED, "bottomleft")
         if not story.evidence:
@@ -148,13 +174,15 @@ class Interface:
         first = page * self.JOURNAL_ROWS
         entries = list(story.evidence.values())[first:first + self.JOURNAL_ROWS]
         for index, (label, detail) in enumerate(entries):
-            y = 247 + index * 79
+            y = 254 + index * 79
             pg.draw.line(surface, STEEL, (188, y - 9), (1092, y - 9))
             self.text(surface, label, 191, y, "button")
             self.wrap(surface, detail, 191, y + 27, 870, "small", MUTED, 21)
 
-    def board(self, surface, story, claim_index, evidence_index, verdict, solved, feedback):
-        self.overlay(surface, "Truth Board", "Tab or Esc  Close")
+    def board(self, surface, story, claim_index, evidence_index, verdict, solved, feedback, completed):
+        self.overlay(surface, "Truth Board", "")
+        if completed:
+            self.text(surface, "DEDUCTIONS COMPLETE", 1094, 151, "mono", AMBER, "topright")
         claims = story.claims
         entries = list(story.evidence.values())
         first = min(max(0, claim_index - 1), len(claims) - 3)
@@ -176,8 +204,28 @@ class Interface:
             color = AMBER if verdict == choice else MUTED
             self.text(surface, f"{index}  {choice}", x, 473, "body", color)
         if feedback:
-            self.wrap(surface, feedback, 188, 516, 883, "body", PAPER)
-        self.text(surface, "Up/Down  Claim     Left/Right  Evidence     1-3  Verdict     Enter  Check", 188, 579, "small", MUTED)
+            self.wrap(surface, feedback, 188, 511, 883, "small", PAPER, 21)
+        self.text(surface, "Up/Down  Claim     Left/Right  Evidence     1–3  Verdict     Enter  Check     H  Hint",
+                  188, 556, "small", MUTED)
+
+    def puzzle_controls(self, surface, actions, pointer):
+        for label, enabled in actions.items():
+            box = self.action_boxes[label]
+            hovered = enabled and box.collidepoint(pointer)
+            primary = enabled and label in ("Continue", "Next hint")
+            if enabled:
+                self.button(surface, box, label, hovered or primary)
+            else:
+                pg.draw.rect(surface, INK, box)
+                pg.draw.rect(surface, "#364554", box, 1)
+                self.text(surface, label, box.left + 17, box.centery, "small", MUTED, "midleft")
+
+    def hint(self, surface, hints, index, pointer):
+        self.overlay(surface, "Investigation Hint", "")
+        self.text(surface, f"HINT {index + 1} OF {len(hints)}", 188, 232, "mono", AMBER)
+        self.wrap(surface, hints[index], 188, 290, 872, "heading", PAPER, 40)
+        self.text(surface, "H  Next hint     Esc  Close", 188, 556, "small", MUTED)
+        self.puzzle_controls(surface, {"Next hint": index + 1 < len(hints), "Close": True}, pointer)
 
     def morning(self, surface, elapsed):
         self.fade.set_alpha(min(255, round(elapsed * 340)))
@@ -195,7 +243,7 @@ class Interface:
         pg.draw.lines(surface, color, False, [(x - 8, y - 4), (x, y + 4), (x + 8, y - 4)], 2)
 
     def timeline(self, surface, cards, selected, feedback):
-        self.overlay(surface, "Reconstruct the Timeline", "Esc  Close")
+        self.overlay(surface, "Reconstruct the Timeline", "")
         self.text(surface, "Arrange the records from earliest to latest.", 188, 200, "body", AMBER)
         for index, card in enumerate(cards):
             y = 241 + index * 65
@@ -205,11 +253,12 @@ class Interface:
             self.text(surface, card["time"], 209, y + 17, "mono", AMBER)
             self.text(surface, card["label"], 345, y + 8, "button")
             self.text(surface, card["source"], 345, y + 33, "small", MUTED)
-        self.text(surface, feedback, 188, 514, "body")
-        self.text(surface, "Up/Down  Select     Left/Right  Move selected record     Enter  Check", 188, 579, "small", MUTED)
+        self.text(surface, feedback, 188, 515, "body", AMBER)
+        self.text(surface, "Up/Down  Select     Left/Right  Move     Enter  Check or continue     H  Hint",
+                  188, 556, "small", MUTED)
 
     def chapter_complete(self, surface, notice):
-        self.overlay(surface, "Chapter I Complete", "Enter or Esc  Resume exploration")
+        self.overlay(surface, "Chapter I Complete", "")
         self.text(surface, "The Missing Experiment", 188, 216, "heading", AMBER)
         self.wrap(surface, "The incident file separates the accepted credentials from the unresolved question of who used them. The project's disappearance is still unexplained.",
                   188, 280, 810)

@@ -45,6 +45,6 @@ Project-generated art and audio have no separate asset license declared in the w
 
 ## Other planned assets
 
-- Future artwork includes final courtyard and lab art, character portraits as needed, and assets for Room 317, the corrupted environment, and the VERITAS control room.
+- Future artwork includes final courtyard and lab art, character portraits, and assets for later locations.
 - The `music/` directory is empty. Additional ambience, puzzle effects, and any score remain planned. Memories gallery assets are planned with the true-ending unlock.
 - Personal photos of Rs, Lula, and Echo are references for later original art. Keep source photographs private and out of distributable builds unless the owner explicitly approves their inclusion.

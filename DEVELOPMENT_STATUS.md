@@ -2,7 +2,21 @@
 
 **Last updated** · 2026-11-26 (Asia/Shanghai)
 
-**Current phase** · Chapter I implemented and verified locally. Owner playtest and push approval pending.
+**Current phase** · Phase 2 finalized. Chapter I is the playable campaign endpoint.
+
+## Phase 2 checkpoint · 2026-11-26
+
+- Md Pares Mahmud personally played through Chapter I and reached the **Chapter I Complete** state. He approved the `phase-2-verified` checkpoint for the private GitHub repository.
+- Final verification on the Windows project `.venv` used Python 3.13.9, Pygame Zero 1.2.1, Pygame 2.6.1, and SDL 2.28.4. All ten regression tests passed with dummy and native Windows video, including complete runs in both difficulty modes. Compilation and `pip check` passed.
+- The native 1280 × 720 `main.py` smoke run exercised hint progression, mouse Close, changing difficulty from pause, and resuming the same dialogue.
+- Automated save/load coverage passed. A manual save, exit, and Continue check on the demo laptop and audio listening QA both remain pending.
+
+## Chapter I guidance refinement · 2026-11-26
+
+- H offers progressive guidance in exploration, the journal, and both puzzles. Journal objectives track missing records and checked claims. Story Mode marks unexplored interactions. Detective Mode uses nearby prompts and shorter hint sequences.
+- Difficulty can be changed at the title screen or from pause, with its preference stored separately from campaign progress. Completed interactions persist across save/load. Older saves can still load.
+- The timeline and Truth Board show completion and offer clickable Check, Continue, and Close. Explain is optional after an incorrect deduction. Both modes use the existing puzzle rules and completion gates.
+- All ten regression tests passed with SDL dummy and native Windows video, including full Chapter I runs in both modes, a live difficulty change, progressive hints, puzzle exits and completion, and save/load. The native 1280 × 720 `main.py` smoke run exercised H, hint progression and close, pause difficulty selection, and resume using injected events. Audio listening remains pending.
 
 ## Phase 2 · The Missing Experiment
 
@@ -10,12 +24,12 @@
 - The lab has Dr. Voss, Mira, a terminal with the 03:17 AM audit, an apparent confession, and Mira's documentary shift record. A four-record timeline and four new Truth Board claims test what the records establish. The incident file closes Chapter I once those checks pass.
 - Chapter I checkpoints and F5 share one local save. Continue restores location, evidence, solved claims, and completion. Missing or malformed saves return a status message. Invalid saved positions fall back to the room entrance.
 
-## Phase 2 verification · 2026-11-26
+## Initial Phase 2 verification · 2026-11-26
 
 - Windows project `.venv` with Python 3.13.9, Pygame Zero 1.2.1, Pygame 2.6.1, and SDL 2.28.4. Compilation, dependency checks, and all eight tests passed. The full suite passed with both SDL dummy video and native Windows video. Coverage includes the five original regressions, playable transition and navigation, collision, NPC and terminal interaction, rejected and accepted deductions, completion, and save recovery.
 - The normal `main.py` entry point opened at 1280 × 720 through the native Windows SDL driver. Injected mouse and keyboard events reached the apartment and advanced dialogue through the Pygame Zero event loop. The window then exited cleanly. Visually inspected native captures of the courtyard, lab, and timeline.
 - Native 60 FPS-paced movement runs measured 240 frames per location after 20 warm-up frames. The courtyard averaged 61.1 FPS and the lab 60.7 FPS. Mean and 95th-percentile update, draw, and display-flip costs were 1.61 and 2.04 ms outdoors and 1.48 and 2.08 ms in the lab.
-- Audio listening and the owner's Chapter I playthrough remain pending. Current campus, lab, and NPC visuals are temporary procedural art. The Git checkpoint is local pending owner approval to push.
+- Current campus, lab, and NPC visuals are temporary procedural art.
 
 ## Phase 1 · Playable
 
@@ -58,4 +72,4 @@ The playable build ends after Chapter I. Later chapters and locations, final art
 
 ## Exact next development task
 
-Run an owner-led Windows playthrough from New Game through filing the Chapter I incident report. Restart once after collecting the lab records to check Continue, and listen to the rain and message cues on the demo laptop. Record any fixes before requesting push approval.
+On the demo laptop, collect the three lab records, press F5, exit the game, relaunch, and choose Continue. Verify that Rs returns to the lab with all three records in the journal and that the timeline is the current objective.

@@ -13,6 +13,7 @@ import pygame as pg
 from pgzero.constants import keys
 from pgzero.loaders import set_root
 
+from game.guidance import Difficulty
 from game.saves import SaveSlot
 from game.session import Game, Mode
 from game.story import ROOT
@@ -75,6 +76,21 @@ class ChapterOneTest(unittest.TestCase):
         self.game.draw(self.screen)
         self.game.click(self.game.buttons[2].center)
 
+    def set_difficulty(self, difficulty):
+        if self.game.mode != Mode.MENU:
+            self.game.key_down(keys.ESCAPE)
+        self.game.click(self.game.buttons[3].center)
+        self.assertEqual(self.game.mode, Mode.DIFFICULTY)
+        self.game.draw(self.screen)
+        self.game.click(self.game.buttons[list(Difficulty).index(difficulty)].center)
+        self.game.click(self.game.buttons[2].center)
+        if self.game.mode == Mode.PAUSE:
+            self.game.key_down(keys.ESCAPE)
+        self.assertEqual(self.game.difficulty, difficulty)
+
+    def click_action(self, action):
+        self.game.click(self.game.interface.action_boxes[action].center)
+
     def enter_campus(self):
         game = self.game
         game.new_game()
@@ -101,6 +117,13 @@ class ChapterOneTest(unittest.TestCase):
         self.talk()
 
     def test_playthrough_and_completed_checkpoint(self):
+        for difficulty in Difficulty:
+            with self.subTest(difficulty=difficulty.value):
+                self.game = Game(self.path)
+                self.set_difficulty(difficulty)
+                self.playthrough(difficulty)
+
+    def playthrough(self, difficulty):
         self.enter_campus()
         game = self.game
         self.assertIn("voss_message", game.story.evidence)
@@ -154,13 +177,25 @@ class ChapterOneTest(unittest.TestCase):
         self.walk(111, 215)
         self.use("timeline")
         self.assertEqual(game.mode, Mode.TIMELINE)
+        self.assertEqual(game.difficulty, difficulty)
+        first_layout = list(game.timeline_cards)
+        game.key_down(keys.H)
+        self.assertIn("earliest", game.hints[0])
+        self.click_action("Close")
+        self.assertEqual(game.mode, Mode.TIMELINE)
+        self.assertEqual(first_layout, game.timeline_cards)
+        self.click_action("Continue")
+        self.assertEqual(game.mode, Mode.TIMELINE)
         game.draw(self.screen)
         game.key_down(keys.RETURN)
         self.assertNotIn("reconstruction", game.story.evidence)
         for key in (keys.RIGHT, keys.DOWN, keys.DOWN, keys.LEFT, keys.LEFT, keys.RETURN):
             game.key_down(key)
         self.assertIn("reconstruction", game.story.evidence)
-        game.key_down(keys.ESCAPE)
+        self.assertTrue(game.puzzle_actions["Continue"])
+        self.click_action("Continue")
+        self.assertEqual(game.mode, Mode.APARTMENT)
+        self.assertIn("0/4", game.objective)
 
         game.key_down(keys.J)
         for page in (0, 1, 2):
@@ -173,6 +208,11 @@ class ChapterOneTest(unittest.TestCase):
         game.key_down(pg.K_1)
         game.key_down(keys.RETURN)
         self.assertFalse(game.solved)
+        self.assertTrue(game.puzzle_actions["Explain"])
+        short_feedback = game.feedback
+        self.click_action("Explain")
+        self.assertNotEqual(game.feedback, short_feedback)
+        self.assertFalse(game.solved)
         for claim, (evidence, verdict) in zip(sorted(game.story.chapter_claims), (
             ("security_audit", pg.K_1), ("transcript", pg.K_2), ("security_audit", pg.K_3),
             ("reconstruction", pg.K_2),
@@ -182,12 +222,21 @@ class ChapterOneTest(unittest.TestCase):
                 if list(game.story.evidence)[game.evidence_index] == evidence:
                     break
                 game.key_down(keys.RIGHT)
+            if claim == min(game.story.chapter_claims):
+                game.key_down(pg.K_2)
+                self.click_action("Check")
+                self.assertNotIn(claim, game.solved)
+                game.key_down(keys.X)
+                self.assertIn("conflicting observation", game.feedback)
             game.key_down(verdict)
             game.key_down(keys.RETURN)
             self.assertIn(claim, game.solved)
             game.draw(self.screen)
             game.key_down(keys.DOWN)
-        game.key_down(keys.TAB)
+        self.assertTrue(game.puzzle_actions["Continue"])
+        self.click_action("Continue")
+        self.assertEqual(game.mode, Mode.APARTMENT)
+        self.assertIn("incident file", game.objective)
         self.walk(476, 215)
         self.walk(476, 228)
         self.use("casefile")
@@ -198,14 +247,89 @@ class ChapterOneTest(unittest.TestCase):
         game = self.game
         self.assertEqual(game.area, "lab")
         self.assertTrue(game.story.complete)
+        self.assertEqual(game.difficulty, difficulty)
         self.assertEqual(game.solved, game.story.chapter_claims)
         self.assertEqual(len(game.story.evidence), 9)
         self.walk(319, 228)
         self.walk(319, 322)
         self.use("campus_door")
         self.assertEqual(game.area, "campus")
+        self.assertNotIn("saizo_campus", game.marked_objects())
         self.use("lab_door")
         self.assertEqual(game.area, "lab")
+
+    def test_progressive_hints_and_mid_campaign_switch(self):
+        game = self.game
+        game.new_game()
+        game.key_down(keys.H)
+        self.assertIn("current exchange", game.hints[0])
+        game.key_down(keys.ESCAPE)
+        self.assertEqual(game.story.line, 0)
+        self.talk()
+        self.assertIn("phone", game.marked_objects())
+        game.key_down(keys.J)
+        game.key_down(keys.H)
+        self.assertIn("Saizo", game.hints[0])
+        self.click_action("Next hint")
+        self.assertIn("coffee table", game.hints[game.hint_index])
+        game.key_down(keys.H)
+        self.assertIn("press E", game.hints[game.hint_index])
+        self.assertFalse(game.puzzle_actions["Next hint"])
+        game.draw(self.screen)
+        self.click_action("Close")
+        self.assertEqual(game.mode, Mode.JOURNAL)
+        game.key_down(keys.J)
+
+        self.walk(245, 257)
+        self.read("phone")
+        position = game.world.position.copy()
+        self.assertNotIn("phone", game.marked_objects())
+        self.assertIn("laptop", game.guide.detail)
+        self.set_difficulty(Difficulty.DETECTIVE)
+        self.assertEqual(game.world.position, position)
+        self.assertIn("saizo_text", game.story.evidence)
+        self.assertEqual(game.marked_objects(), ())
+        game.key_down(keys.H)
+        self.assertIn("desk", game.hints[0])
+        self.assertEqual(len(game.hints), 2)
+        game.key_down(keys.ESCAPE)
+        self.assertEqual(game.nearby()["id"], "phone")
+        self.set_difficulty(Difficulty.STORY)
+        self.assertIn("laptop", game.marked_objects())
+
+    def test_lab_guidance_tracks_missing_records_and_board_context(self):
+        self.enter_campus()
+        game = self.game
+        self.walk(320, 149)
+        self.use("lab_door")
+        self.assertIn("0/3", game.objective)
+        self.assertNotIn("timeline", game.marked_objects())
+        game.key_down(keys.TAB)
+        claim_before = game.claim_index
+        game.key_down(keys.H)
+        self.assertIn("more evidence", game.hints[0])
+        self.assertNotIn("03:17", " ".join(game.hints))
+        self.click_action("Close")
+        self.assertEqual(game.mode, Mode.BOARD)
+        self.assertEqual(game.claim_index, claim_before)
+        self.click_action("Close")
+        self.walk(318, 202)
+        self.walk(145, 161)
+        self.read("terminal")
+        self.assertIn("1/3", game.objective)
+        self.assertIn("Mira", game.guide.detail)
+        self.assertNotIn("security audit", game.guide.detail)
+        self.assertNotIn("terminal", game.marked_objects())
+        game.key_down(keys.TAB)
+        game.key_down(keys.H)
+        self.assertIn("VERITAS security audit", game.hints[2])
+        self.click_action("Close")
+        self.click_action("Close")
+        self.set_difficulty(Difficulty.DETECTIVE)
+        self.resume_from_menu()
+        self.assertEqual(self.game.difficulty, Difficulty.DETECTIVE)
+        self.assertIn("security_audit", self.game.story.evidence)
+        self.assertIn("1/3", self.game.objective)
 
     def test_manual_prologue_save_and_bad_saves(self):
         game = self.game
@@ -230,6 +354,7 @@ class ChapterOneTest(unittest.TestCase):
         self.assertEqual(list(game.story.evidence), ["saizo_text"])
         self.assertFalse(game.story.complete)
         state = json.loads(self.path.read_text(encoding="utf-8"))
+        state.pop("explored")
         state["position"] = [float("inf"), -100]
         self.path.write_text(json.dumps(state), encoding="utf-8")
         self.resume_from_menu()

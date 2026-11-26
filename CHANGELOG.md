@@ -35,3 +35,15 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Added the 03:17 AM audit, documentary evidence, a four-record timeline, four Truth Board deductions, and an incident-file completion step.
 - Added a versioned offline save slot, automatic Chapter I checkpoints, F5, and Continue. Expanded the journal for additional evidence.
 - Verified eight tests with dummy and native Windows video. Checked the native entry point and measured frame pacing in the courtyard and lab. Audio listening remains pending.
+
+## 2026-11-26 · Investigation guidance
+
+- Added progressive H hints and journal objectives driven by evidence and deduction progress. Story Mode highlights unexplored interactions. Detective Mode offers shorter hints and nearby prompts.
+- Added live difficulty switching, clickable puzzle actions, explicit completion feedback, and optional explanations for rejected deductions.
+- Verified full Chapter I completion in both modes, save/load, and native Windows hint and difficulty controls. The existing story and validation rules apply in both modes.
+
+## 2026-11-26 · Phase 2 verified
+
+- Recorded Md Pares Mahmud's successful personal playthrough to **Chapter I Complete** and his approval to publish the checkpoint to the private repository.
+- Re-ran all ten regression tests with dummy and native Windows video, checked compilation and dependencies, and verified the native hint and difficulty controls.
+- Tagged the verified build `phase-2-verified`. Manual save/load and audio listening QA remain pending.

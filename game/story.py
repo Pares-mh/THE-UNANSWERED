@@ -69,16 +69,6 @@ class Prologue(Investigation):
     def unknown_pending(self):
         return {"notes", "portrait", "saizo_text"} <= self.evidence.keys() and not self.board_available
 
-    @property
-    def objective(self):
-        if "saizo_text" not in self.evidence:
-            return "Read Saizo's message on the coffee table."
-        if "notes" not in self.evidence or "portrait" not in self.evidence:
-            return "Look over the laptop and Echo's photograph at the desk."
-        if not self.board_available:
-            return "Check the new notification on your phone."
-        return "Prologue complete. Use the exit at the foot of the room to continue."
-
     def interact(self, target):
         if target == "phone":
             if "saizo_text" not in self.evidence:
@@ -122,16 +112,3 @@ class ChapterOne(Investigation):
 
     def ready_to_file(self, solved):
         return "reconstruction" in self.evidence and self.chapter_claims <= solved
-
-    def objective(self, area, solved):
-        if self.complete:
-            return "Chapter I complete. Explore the lab or courtyard."
-        if area == "campus":
-            return "Cross the courtyard and enter the research wing."
-        if not self.timeline_available:
-            return "Collect the terminal audit, Voss's transcript, and Mira's shift sheet."
-        if "reconstruction" not in self.evidence:
-            return "Reconstruct the timeline at the lower-left workstation."
-        if not self.ready_to_file(solved):
-            return "Use Tab to check the four Chapter I claims on the Truth Board."
-        return "Review the incident file on the briefing table to close the chapter."

@@ -25,6 +25,7 @@ These instructions apply to `C:\Users\Pares\Desktop\THE-UNANSWERED` and its subd
 - Use Python and Pygame Zero as the primary stack on Windows PC. Use Pygame for the rendering, collision, audio, or input primitives that need it. The verified local setup uses Python 3.13.9, Pygame Zero 1.2.1, and Pygame 2.6.1 in this project's `.venv`.
 - Target 1280 × 720 at 60 FPS. Keep runtime fully offline and single-player. Use deterministic evidence validation. External AI APIs, online services, and LLM inference are outside scope.
 - Keep story and map content in the existing data format where it fits, retain delta-time movement and resource caching, and keep the architecture small. Use the central font loader and bundled fonts with Pygame's default fallback. System-font enumeration, registry changes, and edits to installed Pygame files are prohibited.
+- Derive objectives, hints, and deduction explanations from the active location, collected evidence, and completed steps. Preserve reveal order. Story Mode and Detective Mode may vary guidance only. Both must use the same evidence, validation, and progression requirements, and switching modes must preserve campaign progress.
 - Keep personal reference photographs private and outside distributable builds unless the owner explicitly approves inclusion. Track source and licensing information for distributable assets.
 
 ## Development and handoff

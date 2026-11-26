@@ -7,6 +7,7 @@ from pgzero.loaders import sounds
 
 from game.apartment import Apartment
 from game.chapter_art import InvestigationRoom
+from game.guidance import Difficulty, Guide, deduction_explanation, deduction_guide, investigation_guide
 from game.interface import Interface
 from game.saves import SaveError, SaveSlot
 from game.story import ChapterOne, Prologue, load_content
@@ -21,6 +22,8 @@ class Mode(Enum):
     MORNING = auto()
     TIMELINE = auto()
     CHAPTER_COMPLETE = auto()
+    HINT = auto()
+    DIFFICULTY = auto()
 
 
 class Game:
@@ -36,11 +39,17 @@ class Game:
         self.room_content = load_content("chapter_rooms")
         self.rooms = {"apartment": self.apartment}
         self.slot = SaveSlot(save_path)
+        self.preferences = SaveSlot(self.slot.path.with_suffix(".guidance.json"))
+        try:
+            self.difficulty = Difficulty(self.preferences.read().get("difficulty"))
+        except (SaveError, ValueError):
+            self.difficulty = Difficulty.STORY
         self.menu_notice = ""
         self.mode = Mode.MENU
         self.selection = 0
         self.elapsed = 0.0
         self.story = None
+        self.pointer = (-1, -1)
         self.message_sound = None
         if pg.mixer.get_init():
             sounds.rain.set_volume(0.44)
@@ -50,6 +59,7 @@ class Game:
 
     def new_game(self):
         self.apartment.reset()
+        self.explored = set()
         self.reset_session(Prologue(self.content), "apartment", set())
 
     def reset_session(self, story, area, solved):
@@ -64,6 +74,7 @@ class Game:
         self.verdict = None
         self.solved = solved
         self.feedback = ""
+        self.explanation = ""
         self.journal_page = 0
 
     def room(self, area):
@@ -72,10 +83,12 @@ class Game:
         return self.rooms[area]
 
     @property
+    def guide(self):
+        return investigation_guide(self.area, self.story, self.solved, self.explored)
+
+    @property
     def objective(self):
-        if self.area == "apartment":
-            return self.story.objective
-        return self.story.objective(self.area, self.solved)
+        return self.guide.objective
 
     def nearby(self):
         extra = (self.EXIT,) if self.area == "apartment" and self.story.complete else ()
@@ -103,8 +116,10 @@ class Game:
             self.apartment.update_lula(dt)
 
     def draw(self, surface):
-        if self.mode == Mode.MENU:
+        if self.mode == Mode.MENU or (self.mode == Mode.DIFFICULTY and self.difficulty_return == Mode.MENU):
             self.interface.menu(surface, self.elapsed, self.selection, self.menu_notice)
+            if self.mode == Mode.DIFFICULTY:
+                self.draw_difficulty(surface)
             return
         nearby = self.nearby() if self.mode == Mode.APARTMENT and not self.story.dialogue else None
         marked = self.marked_objects()
@@ -115,45 +130,86 @@ class Game:
         if self.area == "apartment":
             location = "RS'S APARTMENT"
             time = "11:48 PM" if self.story.unknown_pending or self.story.board_available else "11:46 PM"
-            if self.story.complete:
+            if self.story.complete and (self.difficulty == Difficulty.STORY or nearby is self.EXIT):
                 art_point = (self.EXIT["icon"][0] * 2, (self.EXIT["icon"][1] - 22) * 2)
                 self.interface.exit_marker(surface, art_point, nearby is self.EXIT)
         else:
             location = self.world.room["label"]
             time = self.world.room["time"]
-        self.interface.hud(surface, location, time, self.objective, nearby,
+        guide = self.guide
+        self.interface.hud(surface, location, time, guide.objective, nearby,
                            self.notice if self.notice_time > 0 else "")
         if self.mode == Mode.PAUSE:
             self.interface.pause(surface, self.selection)
+        elif self.mode == Mode.DIFFICULTY:
+            self.draw_difficulty(surface)
+        elif self.mode == Mode.HINT:
+            self.interface.hint(surface, self.hints, self.hint_index, self.pointer)
         elif self.mode == Mode.JOURNAL:
-            self.interface.journal(surface, self.story, self.objective, self.journal_page)
+            self.interface.journal(surface, self.story, guide, self.journal_page)
         elif self.mode == Mode.BOARD:
+            feedback = self.feedback or (self.board_completion if self.board_done else "")
             self.interface.board(surface, self.story, self.claim_index, self.evidence_index,
-                                 self.verdict, self.solved, self.feedback)
+                                 self.verdict, self.solved, feedback, self.board_done)
+            self.interface.puzzle_controls(surface, self.puzzle_actions, self.pointer)
         elif self.mode == Mode.TIMELINE:
-            self.interface.timeline(surface, self.timeline_cards, self.timeline_index, self.feedback)
+            feedback = ("Timeline complete. The reconstruction is in your journal."
+                        if self.timeline_done else self.feedback)
+            self.interface.timeline(surface, self.timeline_cards, self.timeline_index, feedback)
+            self.interface.puzzle_controls(surface, self.puzzle_actions, self.pointer)
         elif self.mode == Mode.CHAPTER_COMPLETE:
             self.interface.chapter_complete(surface, self.notice)
+            self.interface.puzzle_controls(surface, self.puzzle_actions, self.pointer)
         elif self.story.dialogue:
             self.interface.dialogue(surface, *self.story.current_line)
 
     def marked_objects(self):
+        if self.difficulty == Difficulty.DETECTIVE:
+            return ()
         collected = self.story.evidence
-        if self.area == "campus":
-            return ("lab_door", "saizo_campus", "directory")
+        visited = self.explored.copy()
+        if self.area == "apartment":
+            if "notes" in collected:
+                visited.add("laptop")
+            if "portrait" in collected:
+                visited.add("photo")
+            if "saizo_text" in collected and not self.story.unknown_pending:
+                visited.add("phone")
+            if self.story.unknown_pending:
+                visited.discard("phone")
         if self.area == "lab":
-            return tuple(target for target, evidence in self.story.awards.items() if evidence not in collected) + (
-                "timeline" if "reconstruction" not in collected else "casefile", "campus_door")
-        marked = []
-        if "notes" not in collected:
-            marked.append("laptop")
-        if "portrait" not in collected:
-            marked.append("photo")
-        if "saizo_text" not in collected or self.story.unknown_pending:
-            marked.append("phone")
+            visited.update(target for target, item in self.story.awards.items() if item in collected)
+            if not self.story.timeline_available or self.timeline_done:
+                visited.add("timeline")
+            if not self.story.ready_to_file(self.solved) or self.story.complete:
+                visited.add("casefile")
+        marked = [item["id"] for item in self.world.room["objects"] if item["id"] not in visited]
+        if self.area == "apartment" and "lula" not in visited:
+            marked.append("lula")
         return marked
 
+    def draw_difficulty(self, surface):
+        self.interface.difficulty(surface, self.difficulty, self.selection, self.difficulty_notice)
+
     def menu_action(self):
+        if self.mode == Mode.DIFFICULTY:
+            if self.selection == 2:
+                self.mode = self.difficulty_return
+                self.selection = 3
+            else:
+                self.difficulty = tuple(Difficulty)[self.selection]
+                try:
+                    self.preferences.write({"difficulty": self.difficulty.value})
+                    self.difficulty_notice = f"{self.difficulty.value} selected."
+                except OSError:
+                    self.difficulty_notice = "Difficulty changed for this session. The preference could not be saved."
+            return
+        if self.selection == 3:
+            self.difficulty_return = self.mode
+            self.mode = Mode.DIFFICULTY
+            self.selection = tuple(Difficulty).index(self.difficulty)
+            self.difficulty_notice = ""
+            return
         if self.mode == Mode.MENU:
             if self.selection == 0:
                 self.new_game()
@@ -181,15 +237,23 @@ class Game:
             return self.interface.menu_buttons
         if self.mode == Mode.PAUSE:
             return self.interface.pause_buttons
+        if self.mode == Mode.DIFFICULTY:
+            return self.interface.difficulty_buttons
         return ()
 
     def mouse_move(self, point):
+        self.pointer = point
         for index, box in enumerate(self.buttons):
             if box.collidepoint(point):
                 self.selection = index
                 break
 
     def click(self, point):
+        self.pointer = point
+        for action, enabled in self.puzzle_actions.items():
+            if enabled and self.interface.action_boxes[action].collidepoint(point):
+                self.puzzle_action(action)
+                return
         for index, box in enumerate(self.buttons):
             if box.collidepoint(point):
                 self.selection = index
@@ -213,6 +277,19 @@ class Game:
                 self.menu_action()
             elif key == keys.ESCAPE and self.mode == Mode.PAUSE:
                 self.mode = Mode.APARTMENT
+            elif key == keys.ESCAPE and self.mode == Mode.DIFFICULTY:
+                self.selection = 2
+                self.menu_action()
+            return
+
+        if self.mode == Mode.HINT:
+            if key == keys.ESCAPE:
+                self.puzzle_action("Close")
+            elif key in (keys.H, keys.RETURN):
+                self.puzzle_action("Next hint")
+            return
+        if key == keys.H and self.mode in (Mode.APARTMENT, Mode.JOURNAL, Mode.TIMELINE, Mode.BOARD):
+            self.open_hint()
             return
 
         if self.mode == Mode.JOURNAL:
@@ -254,6 +331,8 @@ class Game:
             self.mode = Mode.JOURNAL
         elif key == keys.TAB:
             if self.story.board_available:
+                self.feedback = ""
+                self.explanation = ""
                 self.mode = Mode.BOARD
             else:
                 self.notify("The Truth Board opens after the new message.")
@@ -261,7 +340,13 @@ class Game:
     def advance_dialogue(self):
         in_prologue = self.area == "apartment"
         waiting_before = in_prologue and self.story.unknown_pending
+        dialogue = self.story.dialogue
         collected = self.story.advance()
+        target = {"saizo": "phone", "unknown": "phone", "phone_revisit": "phone"}.get(dialogue, dialogue)
+        first_visit = (not self.story.dialogue and target not in self.explored
+                       and (target == "lula" or any(item["id"] == target for item in self.world.room["objects"])))
+        if first_visit:
+            self.explored.add(target)
         if collected == "unknown_text":
             self.notify("Prologue complete")
         elif in_prologue and self.story.unknown_pending and not waiting_before:
@@ -270,12 +355,16 @@ class Game:
                 self.message_sound.play()
         elif collected:
             self.notify("Evidence added to Journal")
-            if not in_prologue:
-                self.save_game()
+        if not in_prologue and (collected or first_visit):
+            self.save_game()
 
     def board_key(self, key):
         if key in (keys.TAB, keys.ESCAPE):
             self.mode = Mode.APARTMENT
+            return
+        elif key == keys.X:
+            if self.explanation:
+                self.feedback = self.explanation
             return
         elif key in (keys.UP, keys.DOWN):
             step = 1 if key == keys.DOWN else -1
@@ -286,6 +375,7 @@ class Game:
         elif key in (pg.K_1, pg.K_2, pg.K_3):
             self.verdict = self.VERDICTS[key - pg.K_1]
         elif key == keys.RETURN:
+            self.explanation = ""
             if self.verdict is None:
                 self.feedback = "Select a verdict with 1, 2, or 3."
                 return
@@ -294,12 +384,73 @@ class Game:
             if correct:
                 is_new = self.claim_index not in self.solved
                 self.solved.add(self.claim_index)
-                if len(self.solved) == len(self.story.claims):
-                    self.feedback = f"{self.feedback} All claims checked."
                 if self.area != "apartment" and is_new:
                     self.save_game()
+            else:
+                self.explanation = deduction_explanation(self.story, self.claim_index, evidence_id, self.verdict)
             return
         self.feedback = ""
+        self.explanation = ""
+
+    @property
+    def board_done(self):
+        required = range(len(self.story.claims)) if self.area == "apartment" else self.story.chapter_claims
+        return self.solved.issuperset(required)
+
+    @property
+    def board_completion(self):
+        if self.area == "apartment":
+            return "Practice complete. Continue to the apartment exit when ready."
+        return ("Chapter I deductions complete. " +
+                ("Review the incident file at the briefing table." if not self.story.complete
+                 else "The incident file is closed."))
+
+    @property
+    def timeline_done(self):
+        return "reconstruction" in self.story.evidence
+
+    @property
+    def puzzle_actions(self):
+        if self.mode == Mode.BOARD:
+            return {"Check": True, "Explain": bool(self.explanation), "Continue": self.board_done, "Close": True}
+        if self.mode == Mode.TIMELINE:
+            return {"Check": not self.timeline_done, "Continue": self.timeline_done, "Close": True}
+        if self.mode == Mode.CHAPTER_COMPLETE:
+            return {"Continue": True, "Close": True}
+        if self.mode == Mode.HINT:
+            return {"Next hint": self.hint_index + 1 < len(self.hints), "Close": True}
+        return {}
+
+    def puzzle_action(self, action):
+        if action == "Next hint":
+            self.hint_index = min(self.hint_index + 1, len(self.hints) - 1)
+        elif action == "Check":
+            self.key_down(keys.RETURN)
+        elif action == "Explain":
+            self.key_down(keys.X)
+        else:
+            self.mode = self.hint_return if self.mode == Mode.HINT else Mode.APARTMENT
+
+    def open_hint(self):
+        if self.story.dialogue:
+            guide = Guide("Finish reading the current exchange.",
+                          "Advance each line with Enter to return to your investigation.",
+                          "The journal will update automatically after the exchange if you collect new evidence.")
+        elif self.mode == Mode.BOARD:
+            guide = deduction_guide(self.story, self.claim_index, self.solved)
+        elif self.mode == Mode.TIMELINE:
+            guide = (Guide("The timeline is complete.", "The reconstruction is now in the journal.",
+                           "Choose Continue to return to the lab, then open the Truth Board with Tab.")
+                     if self.timeline_done else
+                     Guide("Arrange the records from earliest to latest.",
+                           "Compare the printed times. Use Up and Down to select a card.",
+                           "Left moves your selected card earlier. Right moves it later. Enter checks the order."))
+        else:
+            guide = self.guide
+        self.hints = tuple(guide) if self.difficulty == Difficulty.STORY else tuple(guide[:2])
+        self.hint_index = 0
+        self.hint_return = self.mode
+        self.mode = Mode.HINT
 
     def interact(self, target):
         if target == "morning":
@@ -308,8 +459,10 @@ class Game:
         elif self.area == "apartment":
             self.story.interact(target)
         elif target == "lab_door":
+            self.explored.add(target)
             self.travel("lab")
         elif target == "campus_door":
+            self.explored.add(target)
             self.travel("campus")
         elif target == "timeline":
             if self.story.timeline_available:
@@ -352,11 +505,14 @@ class Game:
         if key == keys.ESCAPE:
             self.mode = Mode.APARTMENT
             return
+        if self.timeline_done:
+            if key == keys.RETURN:
+                self.puzzle_action("Continue")
+            return
         if key == keys.RETURN:
             if self.story.check_timeline(self.timeline_cards):
                 if self.story.collect("reconstruction"):
                     self.save_game()
-                self.feedback = "Timeline verified and recorded in your journal."
             else:
                 self.feedback = "Compare the printed times and put the earliest record first."
             return
@@ -378,6 +534,7 @@ class Game:
                 "position": list(self.world.position),
                 "evidence": list(self.story.evidence),
                 "solved": sorted(self.solved),
+                "explored": sorted(self.explored),
                 "complete": self.area != "apartment" and self.story.complete,
             })
         except OSError:
@@ -388,11 +545,16 @@ class Game:
 
     def load_game(self):
         try:
-            story, area, solved, position = self.restore(self.slot.read())
+            state = self.slot.read()
+            story, area, solved, position = self.restore(state)
         except SaveError as error:
             self.menu_notice = str(error)
             return
         self.reset_session(story, area, solved)
+        explored = state.get("explored", [])
+        self.explored = {target for target in explored if isinstance(target, str)} if isinstance(explored, list) else set()
+        if area == "lab" or (area == "campus" and story.RECORDS & story.evidence.keys()):
+            self.explored.add("lab_door")
         self.world.reset()
         self.world.position = position
         if area != "apartment":
