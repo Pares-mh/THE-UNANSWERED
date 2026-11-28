@@ -113,6 +113,21 @@ Run one command in PowerShell from the project root. These previews open directl
 .\.venv\Scripts\python.exe -m tools.finale_play --enable --scene memories
 ```
 
+## Phase 8A asset preview
+
+Run these commands in PowerShell from the project root.
+
+```powershell
+.\.venv\Scripts\python.exe -m tools.asset_preview --enable --list
+.\.venv\Scripts\python.exe -m tools.asset_preview --enable --category characters --item rs --overlays
+.\.venv\Scripts\python.exe -m tools.asset_preview --enable --category rooms --item lab --overlays
+.\.venv\Scripts\python.exe -m tools.asset_preview --enable --category audio --item rain
+```
+
+Use the tabs or Tab to change category, and Up/Down or the on-screen buttons to browse. For characters, Left/Right changes direction and Space cycles idle, walk frames, and the walk loop. A, C, and I toggle anchors, colliders, and interaction points. In Audio, Space plays the item, S stops playback, and 1–3 with Left/Right changes volume. Sliders also accept clicks. Preview preferences write only to `.dev/asset-preview.audio.json`.
+
+The normal title and pause menus have independent Master, Music, and Sound effects sliders under **Audio**. [Asset contracts](ASSET_MANIFEST.md)
+
 ## Project layout
 
 - `main.py` provides the Pygame Zero hooks. `game/` handles the session, apartment, visuals, UI, and story rules.

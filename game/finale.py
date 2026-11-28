@@ -141,8 +141,9 @@ def draw_ending(ui, surface, scene, phase, title, index, played_for, shade, prev
         ui.text(surface, title[0], 87, 25, "mono", AMBER)
         ui.text(surface, title[1], 1193, 25, "mono", MUTED, "topright")
         ui.panel(surface, pg.Rect(83, 440, 1114, 126))
-        ui.text(surface, speaker, 110, 458, "mono", AMBER)
-        ui.wrap(surface, line, 110, 490, 1044, "body", PAPER, 27)
+        x = ui.speaker_art(surface, speaker, 455)
+        ui.text(surface, speaker, x, 458, "mono", AMBER)
+        ui.wrap(surface, line, x, 490, 1154 - x, "body", PAPER, 27)
     else:
         ui.overlay(surface, phase["title"], "")
         ui.wrap(surface, phase["message"], 188, 267, 886, "heading", PAPER, 40)

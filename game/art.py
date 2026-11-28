@@ -4,6 +4,8 @@ from random import Random
 
 import pygame as pg
 
+from game.assets import png
+
 from settings import PIXEL_SIZE
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -370,8 +372,10 @@ def sprite_sheet(draw_frame, directions, cell):
 
 
 def load_sheet(name, directions, cell, draw_frame):
-    path = ROOT / "images" / f"{name}.png"
-    sheet = pg.image.load(str(path)).convert_alpha() if path.exists() else sprite_sheet(draw_frame, directions, cell)
+    size = (cell[0] * 3, cell[1] * len(directions))
+    sheet = png(ROOT, name, size, "rgba")
+    if sheet is None:
+        sheet = sprite_sheet(draw_frame, directions, cell)
     return {
         direction: [sheet.subsurface((col * cell[0], row * cell[1], *cell)) for col in range(3)]
         for row, direction in enumerate(directions)

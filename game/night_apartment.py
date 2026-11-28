@@ -4,7 +4,9 @@ import pygame as pg
 
 from game import art
 from game.apartment import Apartment, Room
+from game.assets import png
 from game.fonts import load_font
+from settings import PIXEL_SIZE
 
 
 def echo_frame(direction, step):
@@ -34,8 +36,9 @@ class NightApartment(Apartment):
     CAT_ID = "night_lula"
 
     def __init__(self, room):
-        super().__init__(room)
+        super().__init__(room, backdrop=None)
         self.shell.fill((155, 170, 200), special_flags=pg.BLEND_RGB_MULT)
+        self.shell = png(art.ROOT, "apartment_night_backdrop", PIXEL_SIZE) or self.shell
         self.moonlight()
         self.echo = art.load_sheet("echo", ("left", "right"), (28, 18), echo_frame)
         self.bowl_pieces = {}

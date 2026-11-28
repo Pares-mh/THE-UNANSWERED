@@ -2,7 +2,21 @@
 
 **Last updated** · 2026-11-28 (Asia/Shanghai)
 
-**Current phase** · Phase 7 finalized on automated verification. The full campaign is playable through credits.
+**Current phase** · Phase 8A asset integration infrastructure verified locally. The complete campaign remains playable through credits.
+
+## Phase 8A infrastructure · 2026-11-28
+
+- Added validated, cached room shells, menu art, wordmarks, portraits and scene illustrations. Existing procedural art, sprite grids, map geometry, floor collision and puzzle inputs remain in place. No production artwork or sound has been added.
+- Added optional scene score and sound effects, 0.65-second music and ambience ramps, and independent persistent Master, Music and Sound effects settings. Rain, message and sunlight remain the shipped audio.
+- Added an isolated asset preview for every room, character direction and pose, portrait, logo, illustration, ending and Memories image, and audio item. Overlay controls show anchors, collision and interaction positions. The preview writes only its own audio preferences when adjusted. All 38 existing save, guidance and ending-profile files were preserved.
+- Passed all 37 regressions with SDL dummy and native Windows video, including all 30 existing tests and seven tests for fallback, geometry, mixer behavior, settings and preview isolation. Native `main.py` reached New Game and saved isolated audio settings with an unavailable audio driver. The native preview opened the room overlays and played rain through the dummy mixer.
+- Benchmarked 150 frames per view at 1280 × 720 after warm-up. Apartment averaged 60.7 FPS, the external lab 60.3 FPS, and the preview with overlays 60.7 FPS. Personal playtesting, manual normal-slot save/load, and audio listening QA remain pending. Production assets and Windows packaging await later phases.
+
+## Phase 8 asset audit · 2026-11-28
+
+- Documented exact sprite sheets, room footprints, external artwork paths, interface dimensions, and audio behavior in the [asset manifest](ASSET_MANIFEST.md). The [art direction](ART_DIRECTION.md) and [production checklist](ASSET_PRODUCTION_CHECKLIST.md) identify proposed exports and the renderer hooks they would need.
+- A read-only SDL dummy smoke check rendered 15 room entries, seven cinematic backgrounds and four Memories views. It checked all three shipped PNG dimensions, decoded all three WAV files, and validated documentation links. Personal playtesting, manual normal-slot save/load, and audio listening QA remain pending.
+- This preparation updated documentation only. Production artwork, runtime integration, and Windows packaging remain pending.
 
 ## Phase 7 checkpoint · 2026-11-28
 
@@ -151,7 +165,7 @@ All UI fonts now load directly through a single cached loader. The bundled faces
 
 **Bug status** · Fixed. The owner confirmed that Phase 1 launches on the Windows laptop that reported the original crash and that they visually inspected the apartment. No open runtime bugs are recorded.
 
-## Visual limitations for art polishing
+## Phase 1 visual baseline
 
 - Rs and Lula use temporary pixel art with a single idle frame and two walk frames per direction. Rs has four facing directions. Lula has left and right only. Echo appears solely as the small procedural framed portrait.
 - Apartment furniture and décor are procedural and arranged for one room. Lighting uses a static light map, and rain is confined to the window. Final character art, additional animation, and broader environmental variation remain for the art-polishing phase. The [graphics architecture](ARCHITECTURE.md#graphics-pipeline) and [sprite contract](ASSET_MANIFEST.md#character-sheet-contract) record the replacement boundaries.
@@ -170,3 +184,5 @@ The playable campaign includes all seven chapters, four endings, credits, and th
 ## Exact next development task
 
 On the demo laptop, play Chapter VII from the normal campaign slot, confirm an ending, then exit and relaunch. Verify that Continue restores the final submission and Endings retains the discovered outcome.
+
+The next art production task is to review one exact-grid Rs sheet against the foot anchor in a 1280 × 720 apartment proof.

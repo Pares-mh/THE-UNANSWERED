@@ -118,3 +118,15 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Re-ran 30 regressions on `009e83f` with dummy and native Windows video. The continuous campaign test reached credits from New Game and exercised all four ending routes.
 - Preserved all 38 existing campaign and developer saves, guidance preferences, and ending profiles.
 - The owner approved the private `phase-7-verified` checkpoint on automated results. Personal playtesting, manual normal-slot save/load, and audio listening QA remain pending.
+
+## 2026-11-28 · Phase 8 asset preparation
+
+- Audited the current sprite, environment, cinematic, interface and audio contracts. Recorded which exports work as direct replacements and which require a presentation or audio hook.
+- Added an art direction brief and prioritized production checklist. Validated existing image and audio dimensions and rendered the current room and gallery views in a documentation smoke check.
+
+## 2026-11-28 · Phase 8A asset integration
+
+- Added validated and cached optional backgrounds, wordmarks, portraits and illustrations. Existing assets and procedural fallbacks remain available.
+- Added optional scene music and effects, smooth mixer transitions, and independent persistent volume settings in the title and pause menus.
+- Added the isolated asset viewer with pose controls, validation status, geometry overlays and audio audition.
+- Passed 37 regressions with dummy and native Windows video. Verified the native game with audio unavailable and checked native preview performance. Existing campaign saves and ending unlocks were preserved.

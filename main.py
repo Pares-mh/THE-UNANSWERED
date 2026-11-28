@@ -1,11 +1,14 @@
 import pgzrun
 from pgzero.constants import mouse
 
+from game.assets import png_asset
 from game.session import Game
 from game.story import ROOT
 from settings import HEIGHT, TITLE, WIDTH
 
-ICON = str(ROOT / "images" / "icon.png")
+icon_path = ROOT / "images" / "icon.png"
+if png_asset(icon_path, (32, 32), "raw")[0] is not None:
+    ICON = str(icon_path)
 game = None
 
 

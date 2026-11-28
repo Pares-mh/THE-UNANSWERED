@@ -4,8 +4,10 @@ import math
 import pygame as pg
 
 from game import art
+from game.assets import DIALOGUE_ART, LOGO_SIZE, PORTRAIT_SIZE, png, portrait_id
+from game.audio import VOLUME_KEYS
 from game.fonts import load_font
-from settings import AMBER, HEIGHT, INK, MUTED, PAPER, STEEL, WIDTH
+from settings import AMBER, HEIGHT, INK, MUTED, PAPER, PIXEL_SIZE, STEEL, WIDTH
 
 
 class Interface:
@@ -24,10 +26,13 @@ class Interface:
         self.veil = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
         self.veil.fill((4, 8, 14, 185))
         self.menu_background = self.build_menu(apartment)
+        self.logos = tuple(self.load_scaled(f"logo_{name}", LOGO_SIZE, "rgba") for name in ("unanswered", "answered"))
         self.menu_rain = art.Rain(727, HEIGHT, 65, 1617)
         self.menu_buttons = [pg.Rect(73, 431 + index * 50, 249, 42) for index in range(4)]
-        self.menu_buttons.extend((pg.Rect(340, 531, 249, 42), pg.Rect(340, 581, 249, 42)))
-        self.pause_buttons = [pg.Rect(469, 296 + index * 51, 342, 44) for index in range(4)]
+        self.menu_buttons.extend((pg.Rect(340, 531, 249, 42), pg.Rect(340, 581, 249, 42), pg.Rect(340, 481, 249, 42)))
+        self.pause_buttons = [pg.Rect(469, 296 + index * 51, 342, 44) for index in range(5)]
+        self.volume_sliders = [pg.Rect(477, 228 + index * 90, 505, 36) for index in range(3)]
+        self.audio_back = pg.Rect(952, 548, 140, 40)
         self.difficulty_buttons = [pg.Rect(188, top, 235, 45) for top in (220, 318, 532)]
         self.objectives_box = pg.Rect(844, 14, 211, 37)
         self.tutorial_box = pg.Rect(704, 14, 126, 37)
@@ -64,6 +69,9 @@ class Interface:
 
     @staticmethod
     def build_menu(apartment):
+        artwork = Interface.load_scaled("menu_background", PIXEL_SIZE)
+        if artwork is not None:
+            return artwork
         scene = pg.Surface((WIDTH, HEIGHT)).convert()
         apartment.draw(scene, 0, [])
         view = scene.subsurface((184, 88, 672, 528))
@@ -76,6 +84,29 @@ class Interface:
             pg.draw.line(gradient, (9, 13, 20, round(255 - 155 * fade)), (x, 0), (x, HEIGHT))
         backdrop.blit(gradient, (0, 0))
         return backdrop
+
+    @staticmethod
+    def load_scaled(name, size, mode="opaque"):
+        image = png(art.ROOT, name, size, mode)
+        if image is not None:
+            return pg.transform.scale(image, (size[0] * 2, size[1] * 2))
+        return None
+
+    @lru_cache(maxsize=12)
+    def illustration(self, name):
+        return self.load_scaled(name, PIXEL_SIZE)
+
+    def dialogue_art(self, scene):
+        name = DIALOGUE_ART.get(scene)
+        return self.illustration(name) if name else None
+
+    def speaker_art(self, surface, speaker, y):
+        identifier = portrait_id(speaker)
+        portrait = png(art.ROOT, f"portrait_{identifier}", PORTRAIT_SIZE, "rgba") if identifier else None
+        if portrait is not None:
+            surface.blit(portrait, (109, y))
+            return 226
+        return 109
 
     @lru_cache(maxsize=768)
     def rendered(self, value, font, color):
@@ -121,16 +152,24 @@ class Interface:
         pg.draw.line(surface, "#293644", (73, 79), (1206, 79))
         pg.draw.line(surface, "#293644", (73, 647), (1206, 647))
         self.text(surface, "PROLOGUE & CHAPTERS I–VII", 74, 107, "mono", glow)
-        self.text(surface, "THE", 67, 174, "title")
-        self.text(surface, "ANSWERED" if answered else "UNANSWERED", 66, 257, "title")
+        logo = self.logos[answered]
+        if logo is not None:
+            surface.blit(logo, (66, 174))
+        else:
+            self.text(surface, "THE", 67, 174, "title")
+            self.text(surface, "ANSWERED" if answered else "UNANSWERED", 66, 257, "title")
         self.text(surface, "Not every answer is the truth.", 75, 374, "heading", "#cfbfaa")
         labels = ("New Game", "Exit", "Continue", "Difficulty", "Endings")
-        for index, label in enumerate((*labels, "Memories") if answered else labels):
-            self.button(surface, self.menu_buttons[index], label, selected == index)
+        labels = (*labels, "Memories", "Audio") if answered else (*labels, "Audio")
+        for index, (box, label) in enumerate(zip(self.menu_choices(answered), labels)):
+            self.button(surface, box, label, selected == index)
         if notice:
             self.panel(surface, pg.Rect(608, 575, 490, 46))
             self.text(surface, notice, 622, 589, "small", AMBER)
         self.text(surface, "Md Pares Mahmud  /  2023521460120", 74, 667, "small", MUTED)
+
+    def menu_choices(self, answered):
+        return self.menu_buttons if answered else (*self.menu_buttons[:5], self.menu_buttons[-1])
 
     def hud(self, surface, location, time, objective, nearby, notice, tutorial=False, step=None):
         self.text(surface, location, 87, 25, "mono", AMBER)
@@ -189,8 +228,9 @@ class Interface:
     def dialogue(self, surface, speaker, line):
         box = pg.Rect(83, 471, 1114, 172)
         self.panel(surface, box)
-        self.text(surface, speaker, 109, 492, "mono", AMBER)
-        self.wrap(surface, line, 109, 522, 1030, "heading", spacing=34)
+        x = self.speaker_art(surface, speaker, 502)
+        self.text(surface, speaker, x, 492, "mono", AMBER)
+        self.wrap(surface, line, x, 522, 1139 - x, "heading", spacing=34)
         self.text(surface, "Enter  Continue", 1172, 618, "small", MUTED, "midright")
 
     def overlay(self, surface, title, hint):
@@ -202,10 +242,28 @@ class Interface:
 
     def pause(self, surface, selected):
         surface.blit(self.veil, (0, 0))
-        self.panel(surface, pg.Rect(427, 195, 426, 345))
+        self.panel(surface, pg.Rect(427, 195, 426, 373))
         self.text(surface, "Paused", 640, 225, "large", PAPER, "midtop")
-        for index, label in enumerate(("Resume", "Main Menu", "Exit", "Difficulty")):
+        for index, label in enumerate(("Resume", "Main Menu", "Exit", "Difficulty", "Audio")):
             self.button(surface, self.pause_buttons[index], label, selected == index)
+
+    def audio_settings(self, surface, audio, selected, notice, preview=False):
+        self.overlay(surface, "Audio", "")
+        for index, (key, label, box) in enumerate(zip(VOLUME_KEYS, ("Master", "Music", "Sound effects"),
+                                                     self.volume_sliders)):
+            volume = audio.volumes[key]
+            color = AMBER if selected == index else MUTED
+            self.text(surface, label, 188, box.centery, "body", color, "midleft")
+            pg.draw.rect(surface, "#293543", (box.x, box.centery - 3, box.width, 6))
+            peg = box.x + round(volume * (box.width - 1))
+            pg.draw.line(surface, color, (box.x, box.centery), (peg, box.centery), 4)
+            pg.draw.circle(surface, color, (peg, box.centery), 8)
+            self.text(surface, f"{volume:.0%}", 1092, box.centery, "mono", PAPER, "midright")
+        if notice:
+            self.text(surface, notice, 188, 496, "small", AMBER)
+        if not preview:
+            self.text(surface, "Up / Down Select    Left / Right Adjust    Click a slider    Esc Back", 188, 557, "small", MUTED)
+            self.button(surface, self.audio_back, "Back", False)
 
     def difficulty(self, surface, current, selected, notice):
         self.overlay(surface, "Difficulty", "Up/Down  Select     Enter  Confirm     Esc  Back")
@@ -345,6 +403,10 @@ class Interface:
         self.fade.set_alpha(min(255, round(elapsed * 340)))
         surface.blit(self.fade, (0, 0))
         if elapsed >= 0.75:
+            illustration = self.illustration(f"cinematic_{chapter.lower().replace(' ', '_')}")
+            if illustration is not None:
+                surface.blit(illustration, (0, 0))
+                surface.blit(self.veil, (0, 0))
             self.text(surface, chapter, WIDTH // 2, 265, "mono", AMBER, "midtop")
             self.text(surface, title, WIDTH // 2, 301, "large", PAPER, "midtop")
             self.text(surface, time, WIDTH // 2, 382, "mono", MUTED, "midtop")

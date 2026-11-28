@@ -12,6 +12,8 @@ This describes the apartment prologue, Chapters I–VII, and the ending gallerie
 | `game/apartment.py` | `Room` provides shared movement, collision, proximity, sprite selection, and compositing. `Apartment` adds the prologue art and Lula's route. |
 | `game/story.py` | Loads local JSON, advances dialogue, validates claims, and defines evidence gates through Chapter IV. |
 | `game/interface.py` | Renders menus, HUD, dialogue, pause, journal, and Truth Board. Owns layout, UI font choices, and a bounded rendered-text cache. |
+| `game/assets.py` | Validates PNG bytes, dimensions and sprite alpha. Caches decoded assets and failed lookups. |
+| `game/audio.py` | Owns offline ambience, two music voices, one-shot effects, independent buses and slot-scoped mixer preferences. |
 | `game/fonts.py` | Loads bundled font files by path, probes rendering, and caches font objects by filename and size. Missing or corrupt files use Pygame's built-in default. |
 | `game/art.py` | Generates apartment surfaces, furniture, lighting, rain, and sprite fallbacks. Loads replaceable PNG sheets. |
 | `game/chapter_art.py` | Caches courtyard and lab scenery, prop layers, and NPC sprites. Animates rain, equipment lights, and the archive monitor. |
@@ -36,6 +38,7 @@ This describes the apartment prologue, Chapters I–VII, and the ending gallerie
 | `tools/build_assets.py` | Generates the Phase 1 sprite PNGs, icon, and two WAV files. |
 | `tools/revelation_play.py` | Opt-in launcher that seeds nine previews under `.dev/` with independent progress and guidance paths. |
 | `tools/finale_play.py` | Opt-in launcher for nine Chapter VII previews with independent campaign, preference, and ending files. |
+| `tools/asset_preview.py` | Opt-in asset browser with pose and room geometry overlays. Uses isolated audio preferences. |
 | `tests/test_vertical_slice.py` | Five `unittest` cases using SDL dummy video/audio by default. Covers prologue, Truth Board, movement, collision, Lula, exit, and both font regressions. |
 | `tests/test_chapter_one.py` | Five cases covering Chapter I, guidance and difficulty, prologue and corrupted saves, and a failed atomic replacement. |
 | `tests/test_chapter_two.py` | Tests full Chapter II completion in both modes from a legacy save, plus rejection of impossible progression. |
@@ -76,6 +79,10 @@ This describes the apartment prologue, Chapters I–VII, and the ending gallerie
 The apartment uses hand-placed procedural artwork and a static light map. It has no general tile-map editor pipeline, dynamic actor shadows, or extended character animation sets. The menu crop has a different scaling ratio from the in-game 2× view.
 
 The courtyard and lab use the same 640 × 360 canvas, player sheet, depth ordering, and interaction radius as the apartment. The room caches tile patterns, architecture, furniture, lighting, and NPC sprites at first visit. Rain and equipment status lights update during exploration.
+
+External room shells replace the visual base only. Room geometry still comes from the original map records. The shared asset loader also serves dialogue portraits, menu art, cinematic images and Memories art. Missing or invalid files take the same procedural or text fallback path as an absent file.
+
+The mixer derives an optional track from the current scene. It crossfades two looping music channels and ramps independent rain and sunlight channels over 0.65 seconds. The Master bus scales both Music and Sound effects. A sibling `*.audio.json` stores user settings. Developer previews derive their own paths and do not run campaign input or save logic.
 
 ## Dependencies and extension boundaries
 

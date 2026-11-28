@@ -6,6 +6,7 @@ from random import Random
 import pygame as pg
 
 from game import art
+from game.assets import png
 from game.apartment import Room
 from game.art import ellipse, line, polygon, rect
 from game.fonts import load_font
@@ -122,7 +123,7 @@ def campus(room):
         rect(surface, "#596c71", 279, 223, 19, 8)
         for top in (225, 228):
             line(surface, "#acb0a0", (282, top), (294, top))
-    return surface, [], []
+    return surface, [], [], None
 
 
 def monitor(surface, x, y, color):
@@ -212,7 +213,7 @@ def lab(room):
                     for top in range(18 + offset % 7, 27 + offset % 7, 3):
                         line(image, "#747976", (offset + 2, top), (offset + 14, top))
         pieces.append((y + h, image, (x, y - 13)))
-    return surface, pieces, lights
+    return surface, pieces, lights, light
 
 
 def npc_frame(color, direction, step):
@@ -231,7 +232,8 @@ class InvestigationRoom(Room):
         super().__init__(room)
         self.rs = rs
         outdoors = name in ("campus", "campus_night", "campus_glitch")
-        self.shell, self.pieces, self.lights = (campus if outdoors else lab)(room)
+        self.shell, self.pieces, self.lights, self.room_light = (campus if outdoors else lab)(room)
+        self.external_shell = False
         self.rain = art.Rain(*PIXEL_SIZE, 138, 742) if outdoors else None
         self.name = name
         self.recurrence = name in ("loop317", "campus_glitch", "lab_glitch")
@@ -270,8 +272,7 @@ class InvestigationRoom(Room):
             line(self.shell, "#3e4b54", (281, 86), (309, 58), 2)
             line(self.shell, "#3b4752", (299, 86), (327, 58), 2)
             self.recording = self.load_recording()
-        if self.recurrence or name in ("campus_night", "lab_night", "restricted", "room317", "control"):
-            self.load_backdrop(name)
+        self.load_backdrop(name)
         if self.recurrence:
             self.distortion = self.shell.subsurface((85, 75, 184, 6)).copy()
         if name == "campus_glitch":
@@ -301,25 +302,15 @@ class InvestigationRoom(Room):
         self.reset()
 
     def load_backdrop(self, name):
-        path = art.ROOT / "images" / f"{name}_backdrop.png"
-        if not path.is_file():
-            return
-        try:
-            replacement = pg.image.load(str(path)).convert()
-        except (OSError, pg.error):
-            return
-        if replacement.get_size() == PIXEL_SIZE:
+        replacement = png(art.ROOT, f"{name}_backdrop", PIXEL_SIZE)
+        if replacement is not None:
             self.shell = replacement
+            self.external_shell = True
 
     def load_recording(self):
-        path = art.ROOT / "images" / "original_rs_recording.png"
-        if path.is_file():
-            try:
-                image = pg.image.load(str(path)).convert_alpha()
-                if image.get_size() == (112, 34):
-                    return image
-            except (OSError, pg.error):
-                pass
+        image = png(art.ROOT, "original_rs_recording", (112, 34), "alpha")
+        if image is not None:
+            return image
         image = pg.Surface((112, 34)).convert()
         image.fill("#222f3b")
         for y in range(2, 34, 3):
@@ -350,6 +341,8 @@ class InvestigationRoom(Room):
     def draw(self, target, elapsed, marked, nearby=None, hidden=(), archive=False, diagnostic_power=False,
              recording=False):
         self.canvas.blit(self.shell, (0, 0))
+        if self.external_shell and self.room_light is not None:
+            self.canvas.blit(self.room_light, (0, 0), special_flags=pg.BLEND_RGB_ADD)
         if self.recurrence and 7.8 < elapsed % 8.0 < 7.94:
             self.canvas.blit(self.distortion, (89, 75))
         if self.name == "campus_glitch":

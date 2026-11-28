@@ -3,9 +3,10 @@ from math import isfinite
 
 import pygame as pg
 from pgzero.constants import keys
-from pgzero.loaders import sounds
 
+from game import art
 from game.apartment import Apartment, Room
+from game.audio import Audio, VOLUME_KEYS
 from game.chapter_art import InvestigationRoom
 from game.comparison import PhoneComparison, PhotoComparison, restricted_room_image
 from game.finale import DECISION_GUIDE, DECISION_HELP, ENDING_IDS, OFFER, Decision, EndingProfile, ending_row
@@ -53,6 +54,7 @@ class Mode(Enum):
     ENDING_SCENE = auto()
     CREDITS = auto()
     MEMORIES = auto()
+    AUDIO = auto()
 
 
 FINALE_VIEWS = (Mode.DECISION, Mode.ENDINGS, Mode.ENDING_SCENE, Mode.CREDITS, Mode.MEMORIES)
@@ -109,14 +111,9 @@ class Game:
         self.elapsed = 0.0
         self.story = None
         self.pointer = (-1, -1)
-        self.message_sound = None
-        self.rain_channel = None
-        self.sunlight_channel = None
-        if pg.mixer.get_init():
-            sounds.rain.set_volume(0.44)
-            self.rain_channel = sounds.rain.play(loops=-1)
-            self.message_sound = sounds.message
-            self.message_sound.set_volume(0.65)
+        self.audio = Audio(art.ROOT, self.slot.path.with_suffix(".audio.json"))
+        self.audio.set_ambience(rain=1.0)
+        self.step_distance = 0.0
 
     def new_game(self):
         self.finale_revisit = False
@@ -142,6 +139,7 @@ class Game:
         self.journal_page = 0
         self.checkpoint_saved = None
         self.reconstruction = None
+        self.step_distance = 0.0
         self.set_rain()
 
     def room(self, area):
@@ -314,29 +312,33 @@ class Game:
                 world.distortion = 0.18 <= self.scene_time <= 0.48
 
     def set_rain(self, quiet=False):
-        if self.sunlight_channel:
-            self.sunlight_channel.stop()
-            self.sunlight_channel = None
-        if self.rain_channel:
-            if self.mode == Mode.MENU:
-                volume = 0.75
-            elif self.mode in (Mode.ENDING_SCENE, Mode.CREDITS, Mode.FINALE_TITLE):
-                volume = 0.0
-            elif self.in_revelation or self.mode == Mode.REVELATION_TITLE:
-                volume = 0.34 if self.area == "campus_glitch" and not quiet else 0.0
-            elif quiet:
-                volume = 0.06 if self.in_chapter_four else 0.24
-            else:
-                volume = {"room317": 0.32, "restricted": 0.48, "night": 0.65}.get(self.area, 1.0)
-            self.rain_channel.set_volume(volume)
-        if self.in_finale and not quiet and self.mode == Mode.APARTMENT:
-            self.play_sunlight(0.21)
+        if self.mode == Mode.MENU:
+            rain = 0.75
+        elif self.mode in (Mode.ENDING_SCENE, Mode.CREDITS, Mode.FINALE_TITLE):
+            rain = 0.0
+        elif self.in_revelation or self.mode == Mode.REVELATION_TITLE:
+            rain = 0.34 if self.area == "campus_glitch" and not quiet else 0.0
+        elif quiet:
+            rain = 0.06 if self.in_chapter_four else 0.24
+        else:
+            rain = {"room317": 0.32, "restricted": 0.48, "night": 0.65}.get(self.area, 1.0)
+        sunlight = 0.21 if self.in_finale and not quiet and self.mode == Mode.APARTMENT else 0.0
+        self.audio.set_ambience(rain, sunlight)
 
-    def play_sunlight(self, volume):
-        if pg.mixer.get_init():
-            self.sunlight_channel = sounds.sunlight.play(loops=-1)
-            if self.sunlight_channel:
-                self.sunlight_channel.set_volume(volume)
+    def soundtrack(self):
+        mode = self.mode
+        if mode == Mode.AUDIO:
+            mode = self.audio_return
+        if mode == Mode.DIFFICULTY:
+            mode = self.difficulty_return
+        if mode == Mode.ENDING_SCENE:
+            return None if self.ending_complete else f"ending_{self.ending_scene}"
+        if mode in (Mode.MENU, Mode.ENDINGS, Mode.CREDITS, Mode.MEMORIES):
+            return mode.name.lower()
+        if mode in (Mode.ECHO_SCENE, Mode.CORRECTION, Mode.WING_BLACKOUT, Mode.FINALE_TITLE,
+                    Mode.CHAPTER_THREE_TITLE, Mode.CHAPTER_FOUR_TITLE, Mode.REVELATION_TITLE):
+            return None
+        return self.area
 
     @property
     def hidden_objects(self):
@@ -378,6 +380,8 @@ class Game:
 
     def update(self, dt, keyboard):
         dt = min(dt, 0.05)
+        self.audio.set_music(self.soundtrack())
+        self.audio.update(dt)
         if self.mode in (Mode.ENDING_SCENE, Mode.CREDITS):
             self.scene_time += dt
             return
@@ -410,6 +414,10 @@ class Game:
         self.world.move(direction, dt)
         if self.world.position != before:
             self.tutorial_event("move")
+            self.step_distance += self.world.position.distance_to(before)
+            if self.step_distance >= 22:
+                self.step_distance -= 22
+                self.audio.effect("footstep", 0.45)
         if self.area in ("apartment", "home", "iv_home", "sunlit"):
             self.world.update_lula(dt)
         elif self.area == "night":
@@ -417,10 +425,13 @@ class Game:
             self.world.update_lula(dt)
 
     def draw(self, surface):
-        if self.mode == Mode.MENU or (self.mode == Mode.DIFFICULTY and self.difficulty_return == Mode.MENU):
+        if (self.mode == Mode.MENU or (self.mode == Mode.DIFFICULTY and self.difficulty_return == Mode.MENU)
+                or (self.mode == Mode.AUDIO and self.audio_return == Mode.MENU)):
             self.interface.menu(surface, self.elapsed, self.selection, self.menu_notice, self.answered)
             if self.mode == Mode.DIFFICULTY:
                 self.draw_difficulty(surface)
+            elif self.mode == Mode.AUDIO:
+                self.draw_audio(surface)
             return
         if self.mode in FINALE_VIEWS and self.mode != Mode.DECISION:
             self.draw_finale(surface)
@@ -477,6 +488,10 @@ class Game:
             elif self.in_chapter_two and self.area == "lab":
                 slipped = self.elapsed % 11 > 10.3 and not self.story.corrected
                 time = "08:05 AM" if slipped else "08:06 AM"
+        if self.mode == Mode.APARTMENT and self.story.dialogue:
+            illustration = self.interface.dialogue_art(self.story.dialogue)
+            if illustration is not None:
+                surface.blit(illustration, (0, 0))
         guide = self.guide
         if self.mode == Mode.APARTMENT and not self.story.dialogue:
             self.navigation(surface)
@@ -487,6 +502,8 @@ class Game:
             self.interface.pause(surface, self.selection)
         elif self.mode == Mode.DIFFICULTY:
             self.draw_difficulty(surface)
+        elif self.mode == Mode.AUDIO:
+            self.draw_audio(surface)
         elif self.mode == Mode.HINT:
             self.interface.hint(surface, self.hints, self.hint_index, self.pointer, self.hint_extra,
                                 self.hint_confirmation, self.puzzle_actions)
@@ -575,6 +592,35 @@ class Game:
     def draw_difficulty(self, surface):
         self.interface.difficulty(surface, self.difficulty, self.selection, self.difficulty_notice)
 
+    def draw_audio(self, surface):
+        self.interface.audio_settings(surface, self.audio, self.audio_index, self.audio_notice)
+
+    def close_audio(self):
+        self.mode = self.audio_return
+
+    def change_volume(self, value):
+        saved = self.audio.set_volume(VOLUME_KEYS[self.audio_index], value)
+        self.audio_notice = "" if saved else "Volume changed for this session. The preference could not be saved."
+
+    def audio_key(self, key):
+        if key in (keys.ESCAPE, keys.RETURN):
+            self.close_audio()
+        elif key in (keys.UP, keys.DOWN):
+            self.audio_index = (self.audio_index + (1 if key == keys.DOWN else -1)) % len(VOLUME_KEYS)
+        elif key in (keys.LEFT, keys.RIGHT):
+            level = self.audio.volumes[VOLUME_KEYS[self.audio_index]]
+            self.change_volume(level + (0.05 if key == keys.RIGHT else -0.05))
+
+    def audio_click(self, point):
+        if self.interface.audio_back.collidepoint(point):
+            self.close_audio()
+            return
+        for index, box in enumerate(self.interface.volume_sliders):
+            if box.collidepoint(point):
+                self.audio_index = index
+                self.change_volume((point[0] - box.x) / (box.width - 1))
+                return
+
     def draw_finale(self, surface):
         ui = self.interface
         captions = {}
@@ -661,7 +707,7 @@ class Game:
         self.scene_time = 0.0
         self.set_rain(quiet=True)
         if self.ending_scene == "ideal":
-            self.play_sunlight(0.17)
+            self.audio.set_ambience(sunlight=0.17)
 
     def advance_ending(self, skip=False):
         if self.ending_complete:
@@ -677,14 +723,11 @@ class Game:
             self.set_rain(quiet=True)
             if not self.ending_complete:
                 if self.ending_scene == "loop":
-                    self.play_sunlight(0.13)
-                if self.ending_scene == "reset" and self.rain_channel:
-                    self.rain_channel.set_volume(0.38)
+                    self.audio.set_ambience(sunlight=0.13)
+                if self.ending_scene in ("reset", "notification"):
+                    self.audio.set_ambience(rain=0.38)
                 if self.ending_scene == "notification":
-                    if self.rain_channel:
-                        self.rain_channel.set_volume(0.38)
-                    if self.message_sound:
-                        self.message_sound.play()
+                    self.audio.effect("message")
 
     def click_finale(self, point):
         if self.mode == Mode.DECISION and not self.decision.confirming:
@@ -734,6 +777,7 @@ class Game:
             self.show_endings()
 
     def menu_action(self):
+        self.audio.effect("interface", 0.45)
         if self.mode == Mode.DIFFICULTY:
             if self.selection == 2:
                 self.mode = self.difficulty_return
@@ -745,6 +789,12 @@ class Game:
                     self.difficulty_notice = f"{self.difficulty.value} selected."
                 except OSError:
                     self.difficulty_notice = "Difficulty changed for this session. The preference could not be saved."
+            return
+        if self.mode in (Mode.MENU, Mode.PAUSE) and self.selection == len(self.buttons) - 1:
+            self.audio_return = self.mode
+            self.audio_index = 0
+            self.audio_notice = "" if self.audio.available else "No audio device. Settings can still be saved."
+            self.mode = Mode.AUDIO
             return
         if self.selection == 3:
             self.difficulty_return = self.mode
@@ -779,7 +829,7 @@ class Game:
     @property
     def buttons(self):
         if self.mode == Mode.MENU:
-            return self.interface.menu_buttons if self.answered else self.interface.menu_buttons[:-1]
+            return self.interface.menu_choices(self.answered)
         if self.mode == Mode.PAUSE:
             return self.interface.pause_buttons
         if self.mode == Mode.DIFFICULTY:
@@ -800,6 +850,9 @@ class Game:
 
     def click(self, point):
         self.pointer = point
+        if self.mode == Mode.AUDIO:
+            self.audio_click(point)
+            return
         for action, enabled in self.puzzle_actions.items():
             if enabled and self.interface.action_boxes[action].collidepoint(point):
                 self.puzzle_action(action)
@@ -846,6 +899,9 @@ class Game:
         self.notice_time = 4.0
 
     def key_down(self, key):
+        if self.mode == Mode.AUDIO:
+            self.audio_key(key)
+            return
         if self.mode in FINALE_VIEWS:
             self.finale_key(key)
             return
@@ -993,8 +1049,7 @@ class Game:
             self.notify("Prologue complete")
         elif in_prologue and self.story.unknown_pending and not waiting_before:
             self.notify("New message  /  11:48 PM")
-            if self.message_sound:
-                self.message_sound.play()
+            self.audio.effect("message")
         elif collected:
             self.notify("Evidence added to Journal")
         if self.in_finale and not self.story.dialogue:
@@ -1097,10 +1152,12 @@ class Game:
         elif key == keys.RETURN:
             self.explanation = ""
             if self.verdict is None:
+                self.audio.effect("puzzle_error")
                 self.feedback = "Select a verdict with 1, 2, or 3."
                 return
             evidence_id = list(self.story.evidence)[self.evidence_index]
             correct, self.feedback = self.story.verify(self.claim_index, evidence_id, self.verdict)
+            self.audio.effect("puzzle_success" if correct else "puzzle_error")
             if correct:
                 is_new = self.claim_index not in self.solved
                 self.solved.add(self.claim_index)
@@ -1115,10 +1172,7 @@ class Game:
                     self.notify("A new warning entry is available on the diagnostic terminal.")
                 elif self.in_chapter_three and not self.in_chapter_four and is_new and self.story.ready_for_message(self.solved):
                     self.notify("New message. Check the phone on the coffee table.")
-                    if self.message_sound:
-                        channel = self.message_sound.play()
-                        if channel:
-                            channel.set_volume(0.36)
+                    self.audio.effect("message", 0.65 * 0.36)
                 if self.in_chapter_two and self.claim_index == self.story.narrator_claim and not self.story.corrected:
                     self.start_correction()
             else:
@@ -1404,6 +1458,7 @@ class Game:
         elif self.in_chapter_three:
             self.interact_night(target)
         elif target == "morning":
+            self.audio.effect("door", 0.55)
             self.morning_time = 0.0
             self.mode = Mode.MORNING
         elif self.area == "apartment":
@@ -1515,6 +1570,8 @@ class Game:
                 self.notify("Pair the access records at the panel to the right.")
                 return
             area, position = self.WING_DOORS[target]
+            self.audio.effect("door", 0.55)
+            self.step_distance = 0
             self.explored.add(target)
             self.area, self.world = area, self.room(area)
             self.world.reset()
@@ -1563,8 +1620,7 @@ class Game:
         self.reset_session(chapter, "campus", self.solved)
         self.world.reset()
         self.claim_index = len(chapter.practice_claims)
-        if self.message_sound:
-            self.message_sound.play()
+        self.audio.effect("message")
 
     def read_chapter_message(self):
         if self.in_finale:
@@ -1599,8 +1655,7 @@ class Game:
         elif not self.in_chapter_two:
             self.mode = Mode.CHAPTER_TWO_TITLE
             self.scene_time = 0.0
-            if self.message_sound:
-                self.message_sound.play()
+            self.audio.effect("message")
         elif not self.story.second_complete and self.story.ready_to_end(self.solved):
             self.story.start("last_message")
 
@@ -1667,10 +1722,7 @@ class Game:
     def start_correction(self):
         self.mode = Mode.CORRECTION
         self.scene_time = 0.0
-        if self.message_sound:
-            channel = self.message_sound.play()
-            if channel:
-                channel.set_volume(0.3)
+        self.audio.effect("message", 0.65 * 0.3)
 
     def open_comparison(self, evidence):
         self.comparison_evidence = evidence
@@ -1711,6 +1763,7 @@ class Game:
             self.puzzle_action("Ask Saizo")
         elif key == keys.RETURN:
             correct, self.feedback = self.comparison.check()
+            self.audio.effect("puzzle_success" if correct else "puzzle_error")
             if correct:
                 self.comparison.done = True
                 self.explanation = ""
@@ -1736,6 +1789,8 @@ class Game:
             self.clear_feedback()
 
     def travel(self, area, position=None):
+        self.audio.effect("door", 0.55)
+        self.step_distance = 0
         self.area = area
         self.world = self.room(area)
         self.world.reset()
@@ -1759,9 +1814,11 @@ class Game:
             return
         if key == keys.RETURN:
             if self.story.check_timeline(self.timeline_cards):
+                self.audio.effect("puzzle_success")
                 if self.story.collect("reconstruction"):
                     self.save_game()
             else:
+                self.audio.effect("puzzle_error")
                 self.feedback = "Compare the printed times and put the earliest record first."
             return
         if key in (keys.UP, keys.DOWN, keys.LEFT, keys.RIGHT):

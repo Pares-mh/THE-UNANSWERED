@@ -1,6 +1,7 @@
 import pygame as pg
 
 from game import art
+from game.assets import png
 from settings import HEIGHT, PIXEL_SIZE, WIDTH
 
 PLAYER_SPEED = 110
@@ -76,9 +77,11 @@ class Room:
 class Apartment(Room):
     CAT_ID = "lula"
 
-    def __init__(self, room):
+    def __init__(self, room, backdrop="apartment_backdrop"):
         super().__init__(room)
-        self.shell = art.apartment_shell(room)
+        self.shell = png(art.ROOT, backdrop, PIXEL_SIZE) if backdrop else None
+        if self.shell is None:
+            self.shell = art.apartment_shell(room)
         self.pieces = art.furniture_images(room)
         self.light = art.light_map()
         self.rain = art.Rain(art.WINDOW.width, art.WINDOW.height, 67, 1148)

@@ -7,28 +7,17 @@ import pygame as pg
 
 from game import art
 from game.apartment import Apartment, Room
+from game.assets import png
 from game.chapter_art import npc_frame
 from game.night_apartment import echo_frame
 from settings import HEIGHT, PIXEL_SIZE, WIDTH
-
-
-def replacement(name, size):
-    path = art.ROOT / "images" / f"{name}.png"
-    if path.is_file():
-        try:
-            image = pg.image.load(str(path)).convert()
-            if image.get_size() == size:
-                return image
-        except (OSError, pg.error):
-            pass
-    return None
 
 
 class SunlitApartment(Apartment):
     CAT_ID = "perfect_lula"
 
     def __init__(self, room):
-        super().__init__(room)
+        super().__init__(room, backdrop=None)
         self.echo = art.load_sheet("echo", ("left", "right"), (28, 18), echo_frame)
         self.saizo = art.load_sheet("npc_saizo", art.DIRECTIONS, (24, 33), partial(npc_frame, "#546944"))
         self.echo_position = pg.Vector2(next(item["point"] for item in room["objects"] if item["id"] == "perfect_echo"))
@@ -40,7 +29,7 @@ class SunlitApartment(Apartment):
                          (art.WINDOW.left, y), (art.WINDOW.right - 1, y))
         art.ellipse(self.shell, "#f8db9e", (350, 55, 22, 22))
         art.window_trim(self.shell)
-        self.shell = replacement("sunlit_apartment_backdrop", PIXEL_SIZE) or self.shell
+        self.shell = png(art.ROOT, "sunlit_apartment_backdrop", PIXEL_SIZE) or self.shell
         self.sunlight = pg.Surface(PIXEL_SIZE).convert()
         self.sunlight.fill("black")
         for x in (302, 343, 383):
@@ -88,7 +77,7 @@ class FinaleArt:
 
     def scene(self, name):
         if name not in self.scenes:
-            native = replacement(f"finale_{name}", PIXEL_SIZE)
+            native = png(art.ROOT, f"finale_{name}", PIXEL_SIZE)
             if native:
                 frame = pg.transform.scale(native, (WIDTH, HEIGHT))
             elif name in ("recognition", "verification"):
@@ -142,7 +131,7 @@ class FinaleArt:
 
     def memory(self, person):
         if person not in self.memories:
-            artboard = replacement(f"memory_{person.lower()}", (332, 192))
+            artboard = png(art.ROOT, f"memory_{person.lower()}", (332, 192))
             if artboard is None:
                 artboard = self.illustration(person)
             self.memories[person] = pg.transform.scale(artboard, (498, 288))
