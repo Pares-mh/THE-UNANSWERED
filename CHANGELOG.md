@@ -86,3 +86,9 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Added an evidence-based access panel, a resettable circuit puzzle, and a local diagnostic file browser with seventeen subject folders.
 - Added six evidence entries, four deductions, an interruptible blackout, and a checkpoint at Chapter IV completion. Added eight isolated developer presets.
 - Verified 20 regressions with dummy and native Windows video. Exercised the Chapter III handoff and Room 317 door in the native game loop.
+
+## 2026-11-28 · Phase 5 verified
+
+- Recorded Md Pares Mahmud's successful Chapter IV playthrough and approval to push to the private repository.
+- Re-ran all 20 tests with dummy and native Windows video. Tagged the approved checkpoint `phase-5-verified`.
+- Manual normal-slot save/load and audio listening QA remain pending.
