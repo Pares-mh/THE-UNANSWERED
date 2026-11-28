@@ -36,6 +36,16 @@ def ping_samples():
         yield tone * envelope * 4400
 
 
+def sunlight_samples():
+    for index in range(RATE * 8):
+        time = index / RATE
+        sway = 0.64 + 0.15 * math.cos(math.tau * time / 8)
+        chord = sum(gain * math.sin(math.tau * pitch * time)
+                    for pitch, gain in ((130.75, 520), (164.75, 310), (196, 360), (261.625, 160)))
+        air = math.sin(math.tau * 392 * time) * (120 + 92 * math.cos(math.tau * time / 4))
+        yield sway * chord + air
+
+
 def main():
     images = art.ROOT / "images"
     images.mkdir(exist_ok=True)
@@ -50,6 +60,7 @@ def main():
     pg.image.save(icon, str(images / "icon.png"))
     wav("rain", rain_samples())
     wav("message", ping_samples())
+    wav("sunlight", sunlight_samples())
 
 
 if __name__ == "__main__":

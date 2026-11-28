@@ -69,8 +69,15 @@ Project-generated art and audio have no separate asset license declared in the w
 - Optional `images/original_rs_recording.png` is a 112 × 34 RGBA image placed at logical `(264, 56)` in the control room. The game uses a scan-lined image of the existing Rs sheet when the replacement is missing or invalid. All new artwork is project-generated.
 - The recurrence courtyard reuses the rain loop at reduced gain. The interiors and recording use silence and subtitles. Audio listening QA remains pending.
 
+## Chapter VII assets
+
+- The final apartment adds procedural golden light, the existing replaceable Rs, Lula, Echo and Saizo sheets, and an optional `images/sunlit_apartment_backdrop.png` at 640 × 360. The renderer applies the sunlight overlay and keeps interaction anchors and collision in the authored maps.
+- Optional 640 × 360 cinematic stills use `images/finale_<scene>.png`, where scene is `ideal`, `original`, `loop`, `recognition`, `verification`, `reset`, or `notification`. Captions, timing, fades, and controls stay in code. A missing or invalid image uses a procedural room or terminal composition.
+- Four fictional illustrated memories use optional 332 × 192 PNGs at `images/memory_rs.png`, `images/memory_lula.png`, `images/memory_echo.png`, and `images/memory_saizo.png`. The game uses cached illustrated pixel-art fallbacks. No personal reference photographs are bundled.
+- `sounds/sunlight.wav` is an original synthesized eight-second ambient loop at 22,050 Hz, mono 16-bit PCM. The apartment and some cinematic beats use it alongside silence and the existing rain and notification cues. Regenerate only this loop with `python -c "from tools.build_assets import wav, sunlight_samples; wav('sunlight', sunlight_samples())"`. Listening QA remains pending.
+
 ## Other planned assets
 
 - Future artwork includes final courtyard and lab art, character portraits, and assets for later locations.
-- The `music/` directory is empty. Additional ambience, puzzle effects, and any score remain planned. Memories gallery assets are planned with the true-ending unlock.
+- The `music/` directory is empty. A final score, additional sound effects, and commissioned illustrations remain planned.
 - Personal photos of Rs, Lula, and Echo are references for later original art. Keep source photographs private and out of distributable builds unless the owner explicitly approves their inclusion.

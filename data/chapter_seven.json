@@ -1,0 +1,98 @@
+{
+  "objects": [
+    {"id":"offer","label":"Speak with VERITAS","sign":"VERITAS CONSOLE","point":[193,151],"icon":[193,115]},
+    {"id":"perfect_phone","label":"Read the acceptance and research messages","sign":"MESSAGES","point":[239,244],"icon":[232,222]},
+    {"id":"perfect_saizo","label":"Talk with Saizo","sign":"SAIZO","point":[406,157],"icon":[406,136]},
+    {"id":"perfect_echo","label":"Sit with Echo","point":[363,237],"icon":[363,216]}
+  ],
+  "dialogue": {
+    "perfect_opening":[
+      ["Rs","The sunlight is different. I know this room. I don't know this morning."],
+      ["Saizo","Take your time. The news will still be there when you're ready."]
+    ],
+    "perfect_phone":[
+      ["Admissions","Your Master's application has been accepted. We hope you'll join us this fall."],
+      ["Research committee","We would like you to present your work on verification at the university research forum. Congratulations, Rs."]
+    ],
+    "perfect_saizo":[
+      ["Saizo","You got in. And they finally read the paper. Congratulations, Rs."],
+      ["Saizo","I thought you'd start planning the next thing. You can just be happy for a minute."]
+    ],
+    "perfect_lula":[["Rs","Same little white chin. You'd sleep through any good news."]],
+    "perfect_echo":[
+      ["Observation","Echo leans into Rs's hand. Lula settles close enough for their paws to touch."],
+      ["Rs","I used to put out her bowl without thinking. I'd remember halfway through pouring."]
+    ],
+    "offer":[
+      ["VERITAS","Your application succeeded. Saizo is here. Echo is alive. I can give you this morning for as long as you want it."],
+      ["VERITAS","If a false reality makes you happy, does the truth still matter?"],
+      ["Rs","Let me look at what I found. Then I'll answer."]
+    ]
+  },
+  "awards":{"offer":"final_offer"},
+  "evidence":{
+    "final_offer":["VERITAS offer","VERITAS offers to preserve a simulated morning with the future Rs wanted. Rs can review the case and choose what to submit."]
+  },
+  "review":[
+    ["What happened at 03:17?","security_audit"],
+    ["What links Rs to this session?","live_binding"],
+    ["Why was the experiment built?","original_record"],
+    ["What did the investigation verify?","final_reconstruction"]
+  ],
+  "choices":{
+    "truth":["Submit the verified report and leave","Your verified reconstruction is ready. This submits it and ends Rs's time in the simulated apartment."],
+    "beautiful":["Acknowledge the findings and stay","This acknowledges what you verified and chooses to keep the simulated apartment. Rs stays with this version of his life."],
+    "ambition":["Accuse Dr. Voss","The available records do not identify Dr. Voss as responsible. You would submit an accusation without supporting evidence."],
+    "unanswered":["Submit an incomplete report","This sends the observations without their verified conclusion. The report will fail verification. Your collected evidence stays in the journal."]
+  },
+  "endings":{
+    "truth":{
+      "title":"The Truth",
+      "beats":[
+        ["ideal","Saizo","I wish I could walk out with you. You still have to go."],
+        ["ideal","Rs","Goodbye, Saizo. Let me hold them a little longer."],
+        ["ideal","Observation","Echo presses her forehead into Rs's hand. Lula curls beside her. The sunlight fades across the empty floor."],
+        ["original","Original Rs","The result is genuine. He considered the offer and chose a conclusion the records could support."],
+        ["original","Observation","Lula sleeps at the original Rs's desk. Echo remains in her photograph. His own application is still unanswered."]
+      ],
+      "message":"An uncertain truth is worth more than a perfect lie."
+    },
+    "beautiful":{
+      "title":"The Beautiful Lie",
+      "beats":[
+        ["ideal","Rs","I know what the case established. I want to stay anyway."],
+        ["ideal","Saizo","Your talk went well. Echo's waiting at home. We can celebrate again tomorrow."],
+        ["loop","Admissions","Your Master's application has been accepted. We hope you'll join us this fall."],
+        ["loop","Observation","Saizo raises his cup. Echo reaches the same patch of sunlight. The clock turns to 08:00 again."],
+        ["loop","Saizo","Your talk went well. Echo's waiting at home. We can celebrate again tomorrow."]
+      ],
+      "message":"You received everything you wanted. Except the truth."
+    },
+    "ambition":{
+      "title":"The Cost of Ambition",
+      "beats":[
+        ["recognition","Research committee","The university recognizes Rs for closing the case and naming the person responsible."],
+        ["recognition","Rs","It sounded like the answer they'd been waiting to hear."],
+        ["verification","Verification","Accusation submitted: Dr. Voss. The audit identifies an account and time. The remaining records provide no evidence of his responsibility."],
+        ["verification","Observation","The recognition notice remains open beside the unsupported result."]
+      ],
+      "message":"Being certain was never the same as being right."
+    },
+    "unanswered":{
+      "title":"The Unanswered",
+      "beats":[
+        ["verification","Verification","The submission contains observations without a verified conclusion. Result: insufficient evidence."],
+        ["verification","RS-017","I can leave something in the cache. Route it to RS-018 when their phone reaches 11:48."],
+        ["reset","Saizo · 11:46 PM","You don't have to figure out your whole future tonight."],
+        ["notification","Unknown sender · 11:48 PM","Rs, you have already solved this mystery. You just don't remember the answer."]
+      ],
+      "message":"Session RS-018 active."
+    }
+  },
+  "memories":[
+    ["Rs","Late at the desk","A fictional memory of Rs working by lamplight. The unfinished paper mattered less than learning to ask a better question."],
+    ["Lula","A warm place to sleep","A fictional memory of Lula claiming the warm corner of the desk. Lula still keeps the original Rs company."],
+    ["Echo","The patch of sunlight","A fictional memory of Echo in the afternoon sun. Echo is remembered here as Lula's mother. The image depicts the past."],
+    ["Saizo","Someone to call","A fictional memory of Saizo checking in before another long night at the desk. The archive leaves his present whereabouts open."]
+  ]
+}

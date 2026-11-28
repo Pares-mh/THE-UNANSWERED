@@ -26,6 +26,7 @@ class Interface:
         self.menu_background = self.build_menu(apartment)
         self.menu_rain = art.Rain(727, HEIGHT, 65, 1617)
         self.menu_buttons = [pg.Rect(73, 431 + index * 50, 249, 42) for index in range(4)]
+        self.menu_buttons.extend((pg.Rect(340, 531, 249, 42), pg.Rect(340, 581, 249, 42)))
         self.pause_buttons = [pg.Rect(469, 296 + index * 51, 342, 44) for index in range(4)]
         self.difficulty_buttons = [pg.Rect(188, top, 235, 45) for top in (220, 318, 532)]
         self.objectives_box = pg.Rect(844, 14, 211, 37)
@@ -50,6 +51,12 @@ class Interface:
             "Toggle route": pg.Rect(579, 582, 189, 34),
             "Start tutorial": pg.Rect(188, 582, 180, 34),
             "Skip tutorial": pg.Rect(382, 582, 178, 34),
+            "Submit choice": pg.Rect(188, 582, 215, 34),
+            "Next record": pg.Rect(693, 503, 174, 34),
+            "Skip scene": pg.Rect(188, 582, 153, 34),
+            "Replay scene": pg.Rect(188, 582, 153, 34),
+            "Decision checkpoint": pg.Rect(188, 582, 245, 34),
+            "Endings": pg.Rect(746, 582, 213, 34),
         }
         self.verdict_boxes = [pg.Rect(x, 463, width, 38) for x, width in ((188, 156), (360, 175), (553, 260))]
         self.fade = pg.Surface((WIDTH, HEIGHT)).convert()
@@ -106,22 +113,23 @@ class Interface:
             pg.draw.lines(surface, AMBER, False, [(box.right - 23, box.centery - 4),
                           (box.right - 19, box.centery), (box.right - 23, box.centery + 4)], 2)
 
-    def menu(self, surface, elapsed, selected, notice):
+    def menu(self, surface, elapsed, selected, notice, answered=False):
         surface.blit(self.menu_background, (0, 0))
         self.menu_rain.draw(surface, elapsed * 0.55, pg.Rect(553, 0, 727, HEIGHT))
         fade = 0.5 + 0.5 * math.sin(elapsed * 1.7)
         glow = "#d6af74" if fade > 0.35 else "#a7855e"
         pg.draw.line(surface, "#293644", (73, 79), (1206, 79))
         pg.draw.line(surface, "#293644", (73, 647), (1206, 647))
-        self.text(surface, "PROLOGUE & CHAPTERS I–IV", 74, 107, "mono", glow)
+        self.text(surface, "PROLOGUE & CHAPTERS I–VII", 74, 107, "mono", glow)
         self.text(surface, "THE", 67, 174, "title")
-        self.text(surface, "UNANSWERED", 66, 257, "title")
+        self.text(surface, "ANSWERED" if answered else "UNANSWERED", 66, 257, "title")
         self.text(surface, "Not every answer is the truth.", 75, 374, "heading", "#cfbfaa")
-        for index, label in enumerate(("New Game", "Exit", "Continue", "Difficulty")):
+        labels = ("New Game", "Exit", "Continue", "Difficulty", "Endings")
+        for index, label in enumerate((*labels, "Memories") if answered else labels):
             self.button(surface, self.menu_buttons[index], label, selected == index)
         if notice:
-            self.panel(surface, pg.Rect(340, 575, 457, 46))
-            self.text(surface, notice, 354, 589, "small", AMBER)
+            self.panel(surface, pg.Rect(608, 575, 490, 46))
+            self.text(surface, notice, 622, 589, "small", AMBER)
         self.text(surface, "Md Pares Mahmud  /  2023521460120", 74, 667, "small", MUTED)
 
     def hud(self, surface, location, time, objective, nearby, notice, tutorial=False, step=None):
@@ -386,7 +394,7 @@ class Interface:
 
     def chapter_complete(self, surface, chapter, tasks, saved, home):
         self.overlay(surface, f"{chapter} Complete", "")
-        summary = ("Reconstruction filed. This build ends here. The checkpoint carries into Chapter VII."
+        summary = ("Your reconstruction is filed. Continue when you're ready to hear VERITAS's offer."
                    if chapter == "Chapter VI" else
                    "The investigation log is filed. Continue when you're ready to enter the control room."
                    if chapter == "Chapter V" else

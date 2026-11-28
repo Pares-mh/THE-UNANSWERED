@@ -1,6 +1,6 @@
 # ARCHITECTURE
 
-This describes the apartment prologue and Chapters I–VI. [Launch and verification commands](README.md) · [Development status](DEVELOPMENT_STATUS.md)
+This describes the apartment prologue, Chapters I–VII, and the ending galleries. [Launch and verification commands](README.md) · [Development status](DEVELOPMENT_STATUS.md)
 
 ## Project layout
 
@@ -19,6 +19,7 @@ This describes the apartment prologue and Chapters I–VI. [Launch and verificat
 | `game/memory.py` | Owns the memory reader's inputs, draft, source validation, and guidance. |
 | `game/room317.py` | Owns the access pairing, reciprocal-port circuit, and authored diagnostic file viewer. |
 | `game/revelation.py` | Owns Chapter V–VI evidence gates, next steps, the live console test, and final reconstruction validation. |
+| `game/finale.py`, `game/finale_art.py` | Own the final choice panel, ending profile, cinematics, credits, galleries, and cached final chapter artwork. |
 | `game/night_apartment.py` | Extends the apartment with cached nighttime art, replaceable Echo frames, and Lula's guide route. |
 | `game/guidance.py` | Derives objectives and hints from location, collected evidence, and completed deductions. |
 | `game/navigation.py` | Selects the next required interaction, builds cached collision-aware route fields, and defines the chapter and tutorial checklists. |
@@ -30,14 +31,17 @@ This describes the apartment prologue and Chapters I–VI. [Launch and verificat
 | `data/chapter_three.json` | Chapter III interaction anchors, Lula waypoints, dialogue, evidence, comparison records, and claims. |
 | `data/chapter_four.json`, `data/chapter_four_rooms.json` | Chapter IV dialogue, evidence, records, claims, doors, and room geometry. |
 | `data/chapter_five.json`, `data/chapter_six.json`, `data/revelation_rooms.json` | Chapter V–VI dialogue, claims, five reconstruction pairs, and signed interaction anchors. |
+| `data/chapter_seven.json` | Final apartment anchors, dialogue, case review, decisions, ending beats, and fictional memories. |
 | `images/`, `sounds/`, `fonts/`, `music/` | Runtime assets and license notices. The music directory is reserved and currently empty. |
 | `tools/build_assets.py` | Generates the Phase 1 sprite PNGs, icon, and two WAV files. |
 | `tools/revelation_play.py` | Opt-in launcher that seeds nine previews under `.dev/` with independent progress and guidance paths. |
+| `tools/finale_play.py` | Opt-in launcher for nine Chapter VII previews with independent campaign, preference, and ending files. |
 | `tests/test_vertical_slice.py` | Five `unittest` cases using SDL dummy video/audio by default. Covers prologue, Truth Board, movement, collision, Lula, exit, and both font regressions. |
 | `tests/test_chapter_one.py` | Five cases covering Chapter I, guidance and difficulty, prologue and corrupted saves, and a failed atomic replacement. |
 | `tests/test_chapter_two.py` | Tests full Chapter II completion in both modes from a legacy save, plus rejection of impossible progression. |
 | `tests/test_chapter_three.py` | Exercises Chapter II-to-III save entry, the investigation in both modes, and isolated checkpoint handling. |
 | `tests/test_revelation.py` | Covers legacy Chapter IV handoff, full routes in both modes, evidence gates, reconstruction, preview slots, and save retry. |
+| `tests/test_finale.py` | Plays the full campaign from New Game to credits, exercises all endings, and checks profile persistence, previews, and save failure recovery. |
 | `requirements.txt`, `.venv/`, `.gitignore` | Pinned direct dependencies, local environment, and generated-file exclusions. |
 
 ## States and data flow
@@ -58,7 +62,9 @@ This describes the apartment prologue and Chapters I–VI. [Launch and verificat
 14. The circuit checks reachability through reciprocal ports and the source and terminal edges. The diagnostic screen selects local authored records by folder number. It has no command-input path.
 15. Chapter V starts from Chapter IV Complete. Three recurrence rooms reuse authored collision geometry. Two checked observations unlock the archive, then a live console input provides a receipt for the final Chapter V claim. Submitting the investigation log checkpoints the chapter.
 16. Chapter VI starts in the control room. Reconstruction displays ten previously collected journal entries as five pairs. Each pair has one supported conclusion. The comparison draft survives closing the interface during the session. The solved result alone is checkpointed.
-17. Saves keep version 1 and append chapter values 5 and 6. The reader reconstructs earlier evidence and the original claim indices before checking later scene, evidence, and claim dependencies. The Chapter VI completion record is the entry checkpoint for future Chapter VII work.
+17. Saves keep version 1 and append chapter values 5–7. The reader reconstructs earlier evidence and claim indices before checking location, evidence, and progression dependencies. The Chapter VI completion record unlocks the Chapter VII apartment.
+18. Hearing the offer checkpoints the final decision. The panel displays relevant records already in the journal. A verified reconstruction is required to enter Chapter VII. Players still choose what to submit. A confirmed incomplete report omits the conclusion from that submission, and an unsupported accusation submits a claim the records cannot verify. Earlier evidence and deductions are preserved by every branch.
+19. Confirmation writes the ending ID and a decision snapshot atomically into the campaign path's sibling `*.endings.json` profile. Gallery replays read that profile. Returning to the final decision from the gallery leaves the current campaign slot available to New Game and Continue.
 
 ## Graphics pipeline
 
@@ -76,4 +82,4 @@ The courtyard and lab use the same 640 × 360 canvas, player sheet, depth orderi
 - Python 3.13.9, Pygame Zero 1.2.1, Pygame 2.6.1, and SDL 2.28.4 were verified on Windows. Pygame Zero brings in NumPy transitively. The gameplay code uses no network services or LLM inference.
 - Pygame Zero owns the event loop and game callbacks. Pygame provides surfaces, drawing, vectors, collision, font rendering, and low-level utilities inside that loop. Keep the current entry point when extending the game.
 - Resolve assets relative to the project. Use the bundled fonts through `game/fonts.py`. Preserve the missing/corrupt-file fallback and keep font lookups independent of Windows font enumeration.
-- Chapter VI is the current campaign endpoint. Changes to persisted identifiers or save structure need a compatible reader or a save version update.
+- Chapter VII is the current campaign endpoint. Changes to persisted identifiers or save structure need a compatible reader or a save version update.

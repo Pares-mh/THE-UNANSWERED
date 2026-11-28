@@ -2,7 +2,15 @@
 
 **Last updated** · 2026-11-28 (Asia/Shanghai)
 
-**Current phase** · Phase 6 verified. Chapter VI remains the playable campaign endpoint.
+**Current phase** · Phase 7 implemented and tested locally. The full campaign is playable through credits. Owner playtest and push approval are pending.
+
+## Phase 7 · Everything You Ever Wanted · 2026-11-28
+
+- Chapter VII continues from Chapter VI Complete into the optional interactions of the sunlit apartment and VERITAS's offer. The final submission includes a four-record case review, progressive hints, and an explicit confirmation for every choice.
+- All four canonical outcomes are reachable from the same in-game checkpoint. Players can replay found endings and return to the saved decision through Endings. Unlocks survive New Game. The canonical evidence-based outcome unlocks the alternate menu title and the fictional Memories gallery.
+- Passed all 30 regression tests with SDL dummy and native Windows video using Python 3.13.9, Pygame Zero 1.2.1, Pygame 2.6.1, and SDL 2.28.4. The continuous automated run went from New Game through credits and exercised all four outcomes without loading a seeded chapter. The suite also covered both difficulty modes, existing saves, confirmation and cancellation, retry after a failed write, replay, and all nine preview profiles.
+- Scripted native `main.py` verification exercised the Chapter VI handoff, walking to the console, and hearing the offer. The native preview exercised submission, credits, Endings, the alternate menu title, and Memories through keyboard and mouse events. At 1280 × 720, 180 measured frames per view averaged 61.1 FPS in the apartment and decision panel, 60.7 in the ending cinematic, and 60.9 in credits and Memories. The decision panel's 95th-percentile frame work was 5.27 ms before frame pacing.
+- The [README](README.md#phase-7-developer-previews) lists all nine isolated previews. Owner playtesting, manual normal-slot save/load and listening QA remain pending. Final artwork and Windows packaging are deferred.
 
 ## Phase 6 checkpoint · 2026-11-28
 
@@ -150,8 +158,8 @@ The Phase 1 repository handoff on 2026-11-26 covered documentation and Git setup
 
 ## Incomplete features
 
-The playable build ends after Chapter VI. Chapter VII, final art, the four endings, and the Memories gallery remain incomplete.
+The playable campaign includes all seven chapters, four endings, credits, and the Memories gallery. Final artwork, remaining audio polish, and Windows packaging are pending.
 
 ## Exact next development task
 
-On the demo laptop, continue from the Chapter IV campaign checkpoint, finish Chapter VI, then exit and relaunch. Verify that Continue restores Chapter VI Complete with both objectives done and the checkpoint confirmed.
+On the demo laptop, play Chapter VII from the normal campaign slot, confirm an ending, then exit and relaunch. Verify that Continue restores the final submission and Endings retains the discovered outcome.

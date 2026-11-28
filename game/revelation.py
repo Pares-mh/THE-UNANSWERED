@@ -38,6 +38,11 @@ class Revelation(ChapterFour):
         self.chapter = 6
         self.start("control_opening")
 
+    def enter_finale(self, content):
+        self.merge(content)
+        self.chapter = 7
+        self.start("perfect_opening")
+
     @property
     def claims(self):
         return self.prior_claims + [claim for claim in self.fifth_content["claims"] if claim["evidence"] in self.evidence]
@@ -64,11 +69,12 @@ class Revelation(ChapterFour):
                          if current in known)
         return (self.fourth_complete and contiguous
                 and (area == "loop317" or "replay_trace" in known)
-                and (area not in ("lab_glitch", "control") or "clock_trace" in known)
+                and (area not in ("lab_glitch", "control", "sunlit") or "clock_trace" in known)
                 and ("sender_cache" not in known or self.cache_unlocked(solved))
                 and ("fifth_log" not in known or self.fifth_claims <= solved)
                 and (self.chapter == 5 or "fifth_log" in known)
-                and ("final_reconstruction" not in known or self.can_reconstruct(steps)))
+                and ("final_reconstruction" not in known or self.can_reconstruct(steps))
+                and (self.chapter != 7 or self.chapter_complete))
 
 
 DOORS = {
@@ -102,9 +108,9 @@ def next_step(area, story, solved):
             return None, Guide("Chapter V complete. Press M to enter the control room.",
                                "Your evidence and checked claims carry over.",
                                "Use Continue to Next Chapter on the completion screen or press M here.")
-        return None, Guide("Chapter VI complete. Press M to review your checkpoint.",
+        return None, Guide("Chapter VI complete. Press M to continue to Chapter VII.",
                            "The investigation reconstruction is in the journal.",
-                           "Chapter VII is unavailable in this build.")
+                           "Continue from the completion screen or press M here.")
     if story.chapter == 6:
         if "original_record" not in known:
             return "original_record", Guide("Play the recording at the north console.",

@@ -105,3 +105,10 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Recorded Md Pares Mahmud's report that he played Phase 6 and found the investigation complex. Chapter VI completion remains unconfirmed in the owner's playthrough.
 - Re-ran all 25 regression tests with dummy and native Windows video. Both difficulty modes reached Chapter VI Complete in automated coverage. Preserved existing normal and developer saves.
 - Marked the approved private checkpoint `phase-6-verified`. Manual normal-slot save/load and audio listening QA remain pending.
+
+## 2026-11-28 · Chapter VII · Everything You Ever Wanted
+
+- Added the sunlit apartment, VERITAS's offer, and the final submission with an embedded case review and explicit confirmation.
+- Added all four canonical endings, skippable cinematics, ownership and asset credits, and the persistent Endings gallery. The final decision is replayable independently of the active campaign.
+- Added a reward with an alternate menu title and four fictional illustrated memories, plus nine isolated developer previews and replaceable artwork.
+- Passed 30 regression tests with dummy and native Windows video. Verified New Game through credits and every ending through the normal submission flow. Manual owner gameplay, normal-slot save/load, and audio listening remain pending.

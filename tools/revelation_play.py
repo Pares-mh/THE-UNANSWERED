@@ -38,7 +38,7 @@ def legacy_checkpoint():
             "disappeared": True, "fourth_complete": True}
 
 
-def prepare(scene, root=ROOT):
+def checkpoint(scene):
     chapter, area, position, records, claims = PREVIEWS[scene]
     state = legacy_checkpoint()
     route = (*Revelation.ROUTE_V, "original_record", "final_reconstruction")
@@ -46,9 +46,31 @@ def prepare(scene, root=ROOT):
     first = state["solved"][-1] + 1
     state["solved"].extend(range(first, first + claims))
     state.update(chapter=chapter, area=area, position=list(position))
+    return state
+
+
+def prepare(scene, root=ROOT):
     slot = SaveSlot(root / ".dev" / f"{scene}.json")
-    slot.write(state)
+    slot.write(checkpoint(scene))
     return slot
+
+
+def run_preview(slot, initialize=None):
+    from game.session import Game
+
+    original_init = Game.__init__
+
+    def use_preview_slot(self):
+        original_init(self, save_path=slot.path)
+        if initialize:
+            initialize(self)
+
+    Game.__init__ = use_preview_slot
+    sys.argv[:] = [str(ROOT / "main.py")]
+    try:
+        runpy.run_path(str(ROOT / "main.py"), run_name="__main__")
+    finally:
+        Game.__init__ = original_init
 
 
 def main():
@@ -64,16 +86,7 @@ def main():
         print(f"Prepared isolated fixture: {slot.path.name}")
         return
 
-    from game.session import Game
-
-    original_init = Game.__init__
-
-    def use_preview_slot(self):
-        original_init(self, save_path=slot.path)
-
-    Game.__init__ = use_preview_slot
-    sys.argv[:] = [str(ROOT / "main.py")]
-    runpy.run_path(str(ROOT / "main.py"), run_name="__main__")
+    run_preview(slot)
 
 
 if __name__ == "__main__":

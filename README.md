@@ -2,7 +2,7 @@
 
 **Not every answer is the truth.**
 
-A top-down psychological mystery by Md Pares Mahmud (2023521460120). The playable build includes the apartment prologue and Chapters I–VI.
+A top-down psychological mystery by Md Pares Mahmud (2023521460120). Play the apartment prologue and all seven chapters through the credits.
 
 ## Launch on Windows
 
@@ -75,7 +75,11 @@ Continue from Chapter III Complete, make the call, then meet Saizo by the courty
 
 ## Play Chapters V and VI
 
-Choose **Continue to Next Chapter** from Chapter IV Complete, or press M after closing its completion screen. Follow the labeled stations and the journal checklist. Chapter VI's reconstruction shows the original journal records next to each pair of choices. Its completion screen saves the campaign at the end of this build.
+Choose **Continue to Next Chapter** from Chapter IV Complete, or press M after closing its completion screen. Follow the labeled stations and the journal checklist. Chapter VI's reconstruction shows the original journal records next to each pair of choices. Continue from its completion screen to Chapter VII.
+
+## Final submission and Endings
+
+Explore the apartment or speak to VERITAS at the signed desk console. The submission panel brings earlier records into view. Select a choice, review its consequences, and confirm. The **Endings** menu replays discovered outcomes and opens your final decision checkpoint after you discover one. Starting a new campaign preserves your Ending gallery and its decision checkpoint.
 
 ## Phase 6 developer previews
 
@@ -91,6 +95,22 @@ Run one command from the project root in PowerShell, then choose **Continue** on
 .\.venv\Scripts\python.exe -m tools.revelation_play --enable --scene chapter6-recording
 .\.venv\Scripts\python.exe -m tools.revelation_play --enable --scene chapter6-reconstruction
 .\.venv\Scripts\python.exe -m tools.revelation_play --enable --scene phase6-complete
+```
+
+## Phase 7 developer previews
+
+Run one command in PowerShell from the project root. These previews open directly and use separate campaign, difficulty, and ending profile files under `.dev/`.
+
+```powershell
+.\.venv\Scripts\python.exe -m tools.finale_play --enable --scene chapter7-start
+.\.venv\Scripts\python.exe -m tools.finale_play --enable --scene perfect-apartment
+.\.venv\Scripts\python.exe -m tools.finale_play --enable --scene final-decision
+.\.venv\Scripts\python.exe -m tools.finale_play --enable --scene ending-truth
+.\.venv\Scripts\python.exe -m tools.finale_play --enable --scene ending-beautiful
+.\.venv\Scripts\python.exe -m tools.finale_play --enable --scene ending-ambition
+.\.venv\Scripts\python.exe -m tools.finale_play --enable --scene ending-unanswered
+.\.venv\Scripts\python.exe -m tools.finale_play --enable --scene credits
+.\.venv\Scripts\python.exe -m tools.finale_play --enable --scene memories
 ```
 
 ## Project layout
