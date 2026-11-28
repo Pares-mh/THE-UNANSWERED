@@ -73,3 +73,9 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Added the memory card, a three-record comparison, five evidence entries, four Truth Board deductions, and the chapter's final message and checkpoint.
 - Kept old checkpoints loadable and added five isolated developer presets. Both cats use replaceable PNG sheets with procedural fallbacks.
 - Passed all 16 tests with dummy and native Windows video. Verified the Chapter II handoff and Echo's scene through the native game loop.
+
+## 2026-11-28 · Phase 4 verified
+
+- Recorded Md Pares Mahmud's successful Chapter III playthrough, with all five objectives complete and the saved-checkpoint confirmation visible.
+- Re-ran all 16 tests with dummy and native Windows video. Tagged the approved private checkpoint `phase-4-verified`.
+- Manual normal-slot save/load and audio listening QA remain pending.

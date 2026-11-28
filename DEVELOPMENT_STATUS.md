@@ -2,7 +2,13 @@
 
 **Last updated** · 2026-11-28 (Asia/Shanghai)
 
-**Current phase** · Phase 4 implemented locally. Chapter III is the playable campaign endpoint. Owner playtest and push approval remain pending.
+**Current phase** · Phase 4 finalized. Chapter III is the playable campaign endpoint.
+
+## Phase 4 checkpoint · 2026-11-28
+
+- Md Pares Mahmud personally reached **Chapter III Complete**, saw all five objectives marked **DONE**, and saw the game's saved-checkpoint confirmation. He approved pushing the `phase-4-verified` milestone to the private GitHub repository.
+- Re-ran all 16 regression tests from gameplay checkpoint `f7f24c9` with dummy and native Windows video. Both runs and the dependency check passed.
+- Manual normal-slot save/load and audio listening QA remain pending. The completion confirmation records a successful save during play. Reloading that save through the normal slot remains a separate manual check.
 
 ## Phase 4 · The Cat That Shouldn't Exist · 2026-11-28
 
