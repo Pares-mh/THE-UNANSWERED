@@ -112,3 +112,8 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Added all four canonical endings, skippable cinematics, ownership and asset credits, and the persistent Endings gallery. The final decision is replayable independently of the active campaign.
 - Added a reward with an alternate menu title and four fictional illustrated memories, plus nine isolated developer previews and replaceable artwork.
 - Passed 30 regression tests with dummy and native Windows video. Verified New Game through credits and every ending through the normal submission flow. Manual owner gameplay, normal-slot save/load, and audio listening remain pending.
+
+## 2026-11-28 · Phase 7 checkpoint verification
+
+- Re-ran 30 regressions on `009e83f` with dummy and native Windows video. The continuous campaign test reached credits from New Game and exercised all four ending routes.
+- Preserved existing campaign and developer saves, guidance preferences, and ending profiles. Owner gameplay coverage, manual save/load, and audio listening QA remain pending confirmation.

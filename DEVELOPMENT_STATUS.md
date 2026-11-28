@@ -2,7 +2,14 @@
 
 **Last updated** · 2026-11-28 (Asia/Shanghai)
 
-**Current phase** · Phase 7 implemented and tested locally. The full campaign is playable through credits. Owner playtest and push approval are pending.
+**Current phase** · Phase 7 automated verification is complete. The full campaign is playable through credits.
+
+## Phase 7 checkpoint · 2026-11-28
+
+- Reviewed implementation commit `009e83f` and confirmed that the private repository's previous `main` and `phase-6-verified` tag resolve to `77a9a9c`.
+- Re-ran all 30 regressions on the implementation checkpoint with SDL dummy and native Windows video. The full campaign test started at New Game, reached credits, and exercised all four confirmed ending choices from the saved in-game decision. Syntax and dependency checks passed.
+- All 38 existing save, guidance, and ending profile files retained their original hashes. The tracked history review found no credential pattern matches. Confidential story documents, personal photographs, and save data remain outside tracked history.
+- Md Pares Mahmud authorized pushing the verified build to his private GitHub repository. His manual Phase 7 gameplay coverage is pending confirmation. Manual save/load and audio listening QA remain pending.
 
 ## Phase 7 · Everything You Ever Wanted · 2026-11-28
 
