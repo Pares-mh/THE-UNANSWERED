@@ -2,7 +2,15 @@
 
 **Last updated** · 2026-11-28 (Asia/Shanghai)
 
-**Current phase** · Phase 6 implemented locally. Chapter VI is the playable campaign endpoint. Owner playthrough and push approval are pending.
+**Current phase** · Phase 6 verified. Chapter VI remains the playable campaign endpoint.
+
+## Phase 6 checkpoint · 2026-11-28
+
+- Reviewed implementation checkpoint `73ae5c4`. Confirmed that the previous remote `main` and the `phase-5-verified` tag resolve to `3c35ce3`.
+- Md Pares Mahmud reported personally playing Phase 6 and finding the investigation complex. The scope of his playthrough and whether he reached Chapter VI Complete are unconfirmed. He authorized pushing the verified build to his private repository.
+- Re-ran all 25 regressions with SDL dummy and native Windows video. Both runs and the dependency check passed. The automated suite completed Chapters V and VI in both difficulty modes, including the Chapter VI checkpoint.
+- Confirmed all existing normal and developer save files retained their original hashes. The tracked history contains project attribution and the university ID already recorded in the project files. Confidential story documents, personal photographs, and saves remain outside tracked history.
+- Manual normal-slot save/load and audio listening QA remain pending.
 
 ## Phase 6 · The Final Revelation · 2026-11-28
 
@@ -12,7 +20,7 @@
 - Added nine opt-in developer previews with independent progress and guidance slots. The command list is in the [README](README.md#phase-6-developer-previews).
 - Passed 25 regression tests with SDL dummy and native Windows video using Python 3.13.9, Pygame Zero 1.2.1, Pygame 2.6.1, and SDL 2.28.4. Syntax and dependency checks passed. Coverage includes both modes, Phase 5 save entry, collision-aware routes, evidence gates, exact hint confirmation, completion save retry, replacement art, and preview isolation.
 - Native `main.py` continued from an isolated Chapter IV checkpoint. The native preview completed and saved the reconstruction through keyboard and mouse events. At 1280 × 720, 180 measured frames per view averaged 60.8 FPS in the courtyard, 60.3 in the live test, 61.0 during the recording, and 60.3 in reconstruction. The reconstruction's 95th-percentile frame work was 5.78 ms before pacing.
-- Manual owner playthrough, normal-slot save/load, and audio listening QA remain pending.
+- Owner confirmation of Chapter VI completion, manual normal-slot save/load, and audio listening QA remain pending.
 
 ## Phase 5 checkpoint · 2026-11-28
 

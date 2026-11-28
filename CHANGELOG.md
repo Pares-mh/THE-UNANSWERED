@@ -99,3 +99,9 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Added a live console test, the VERITAS control room, a recorded scene, and a five-part reconstruction with ten journal records available in the puzzle.
 - Added automatic Chapter V and VI checkpoints, version 1 save compatibility, and nine isolated developer previews. The playable campaign ends at Chapter VI Complete.
 - Passed 25 regression tests with dummy and native Windows video. Verified the Chapter IV handoff and Chapter VI reconstruction in the native game loop. Owner playthrough, manual normal-slot save/load, and audio listening remain pending.
+
+## 2026-11-28 · Phase 6 verified
+
+- Recorded Md Pares Mahmud's report that he played Phase 6 and found the investigation complex. Chapter VI completion remains unconfirmed in the owner's playthrough.
+- Re-ran all 25 regression tests with dummy and native Windows video. Both difficulty modes reached Chapter VI Complete in automated coverage. Preserved existing normal and developer saves.
+- Marked the approved private checkpoint `phase-6-verified`. Manual normal-slot save/load and audio listening QA remain pending.
