@@ -2,7 +2,22 @@
 
 **Last updated** · 2026-11-28 (Asia/Shanghai)
 
-**Current phase** · Phase 3 implemented locally. Chapter II is the playable campaign endpoint. Owner playtest and push approval are pending.
+**Current phase** · Phase 3 finalized. Chapter II is the playable campaign endpoint.
+
+## Phase 3 checkpoint · 2026-11-28
+
+- Md Pares Mahmud manually loaded the isolated Chapter II completion checkpoint, followed the courtyard exit, and reached Rs's apartment. He approved pushing the `phase-3-verified` checkpoint to the private GitHub repository.
+- All 13 regression tests passed with dummy and native Windows video using the Windows project `.venv`, with Python 3.13.9, Pygame 2.6.1, and SDL 2.28.4. Syntax and dependency checks passed.
+- The manual exit test used developer mode. Manual save/load with the normal campaign slot and audio listening QA remain pending. Normal and developer saves are local and excluded from Git.
+
+## Navigation and accessibility · 2026-11-28
+
+- Completed Chapter II saves can now return home. The old courtyard map had no apartment interaction. The new gate is at the south end of the central path, past the directory and between the lamps. It unlocks after the final message and saves the apartment arrival.
+- Signs and contextual prompts work in both modes. Story Mode adds golden required destinations, optional blue markers, and directional arrows with toggleable collision-aware route dots. **Objective / Hints** and the journal's progress button show the current instruction and chapter checklist.
+- All four puzzles have keyboard and mouse input, explicit selection and focus indicators, and Check Answer, Explain, Hint, Close, and Continue. Optional exact answers require confirmation and leave the player to submit the solution.
+- The apartment tutorial uses live actions and can be skipped. Chapter completion panels show checklist and save status. The apartment arrival screen makes the end of the current build explicit.
+- The developer launcher is local to ignored `.dev/`, requires explicit opt-in, and uses an isolated fixture save. The ordinary game has no developer controls.
+- All 13 regression tests passed with dummy and native Windows video in the existing Windows `.venv`. Native `main.py` at 1280 × 720 loaded an older completed Chapter II checkpoint, opened objectives and hints, then walked to the gate and saved the apartment ending. Manual save/load on the owner's laptop and audio listening QA remain pending.
 
 ## Phase 3 · Someone Is Lying
 
@@ -89,4 +104,4 @@ The playable build ends after Chapter II. Later chapters and locations, final ar
 
 ## Exact next development task
 
-On the demo laptop, Continue from a completed Chapter I save, press M, and play to Chapter II Complete. Exit and relaunch after solving the photograph to verify that its findings and the archive objective survive. Then confirm readiness for the next development phase.
+On the demo laptop, use the normal campaign slot to finish Chapter II and reach the apartment. Quit, relaunch, and choose Continue to verify that the apartment ending, evidence, and deductions persist.

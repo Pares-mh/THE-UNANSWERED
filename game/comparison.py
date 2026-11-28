@@ -83,8 +83,8 @@ class PhoneComparison:
         if self.done:
             return Guide("The comparison is recorded.", "The two copies conflict.", "Continue to meet Mira.")
         if self.selected != [self.mismatch] * 2:
-            return Guide("Look for the same exchange on both phones.", "Compare the words at each matching time.",
-                         "Check the two 11:39 PM lines from Rs. Select a line on each device with Space or a click.")
+            return Guide("Look for the same exchange on both phones.", "Compare Rs's outgoing messages.",
+                         "Sender and time establish which entries correspond. Different wording establishes the conflict.")
         return Guide("Decide what the paired lines establish.", "The time and account labels match on both devices.",
                      "A discrepancy alone cannot tell you which copy reflects the original wording.")
 
@@ -99,10 +99,12 @@ class PhoneComparison:
                 selected = self.selected[column] == row
                 focused = self.column == column and self.row == row
                 pg.draw.rect(surface, STEEL if selected else "#151e28", box)
-                pg.draw.rect(surface, AMBER if focused or selected else "#364554", box, 2 if selected else 1)
+                pg.draw.rect(surface, AMBER if selected else "#b8d0d5" if focused else "#364554", box, 2 if selected else 1)
                 ui.text(surface, f"{message['time']}   /   {message['account']}", box.x + 12, box.y + 4, "mono", MUTED)
                 if selected:
                     ui.text(surface, "LINKED", box.right - 10, box.y + 4, "mono", AMBER, "topright")
+                if focused:
+                    pg.draw.rect(surface, "#b8d0d5", box.inflate(-6, -6), 1)
                 ui.wrap(surface, message[self.players[column]], box.x + 12, box.y + 23, box.width - 24,
                         "small", PAPER, 16)
         for index, answer in enumerate(self.answers):
@@ -182,8 +184,8 @@ class PhotoComparison:
             return Guide("The comparison is recorded.", "The photo's attribution remains unresolved.",
                          "Continue, then look for the archive workstation in the lab.")
         return Guide("Compare fixtures in the two images.",
-                     "Read the metadata for the focused region and compare shape, location, and dates.",
-                     "Check the room plaque, the wall above the bench, and where the rack meets the wall.")
+                     "Read the signed survey and installation log below the two images.",
+                     "Use the signed survey for room identity and layout. Use the installation log to test which equipment existed.")
 
     def draw(self, ui, surface, feedback, images):
         ui.overlay(surface, "Examine the Photograph", "")
@@ -196,8 +198,10 @@ class PhotoComparison:
             for index, (name, _, _, _) in enumerate(self.regions):
                 box = self.region_box(column, index)
                 active = index == self.focus
-                color = AMBER if active or index in self.selected else "#668392"
+                color = AMBER if index in self.selected else "#b8d0d5" if active else "#668392"
                 pg.draw.rect(surface, color, box, 2 if active else 1)
+                if active and index in self.selected:
+                    pg.draw.rect(surface, "#b8d0d5", box.inflate(-6, -6), 1)
                 ui.text(surface, f"{index + 1}" + (" +" if index in self.selected else ""),
                         box.x + 3, box.y + 2, "mono", color)
         name, _, reference, suspect = self.regions[self.focus]

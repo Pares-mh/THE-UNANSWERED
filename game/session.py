@@ -10,6 +10,7 @@ from game.chapter_art import InvestigationRoom
 from game.comparison import PhoneComparison, PhotoComparison, restricted_room_image
 from game.guidance import Difficulty, Guide, chapter_two_guide, deduction_explanation, deduction_guide, investigation_guide
 from game.interface import Interface
+from game.navigation import Routes, TUTORIAL_STEPS, chapter_tasks, required_stop
 from game.saves import SaveError, SaveSlot
 from game.story import ChapterOne, ChapterTwo, Prologue, load_content
 
@@ -28,12 +29,15 @@ class Mode(Enum):
     CHAPTER_TWO_TITLE = auto()
     COMPARISON = auto()
     CORRECTION = auto()
+    OBJECTIVES = auto()
+    TUTORIAL = auto()
 
 
 class Game:
     VERDICTS = ("Verified", "Contradicted", "Insufficient Evidence")
 
-    EXIT = {"id": "morning", "label": "Continue to morning", "point": (324, 308), "icon": (324, 311)}
+    EXIT = {"id": "morning", "label": "Continue to morning", "sign": "APARTMENT EXIT",
+            "point": (324, 308), "icon": (324, 311)}
 
     def __init__(self, save_path=None):
         self.apartment = Apartment(load_content("apartment"))
@@ -43,7 +47,11 @@ class Game:
         self.second_content = load_content("chapter_two")
         self.photo_images = None
         self.room_content = load_content("chapter_rooms")
-        self.rooms = {"apartment": self.apartment}
+        self.rooms = {"apartment": self.apartment, "home": self.apartment}
+        self.routes = Routes()
+        self.route_visible = True
+        self.tutorial_status = "offer"
+        self.tutorial_events = set()
         self.slot = SaveSlot(save_path)
         self.preferences = SaveSlot(self.slot.path.with_suffix(".guidance.json"))
         try:
@@ -66,6 +74,8 @@ class Game:
     def new_game(self):
         self.apartment.reset()
         self.explored = set()
+        self.tutorial_status = "offer"
+        self.tutorial_events.clear()
         self.reset_session(Prologue(self.content), "apartment", set())
 
     def reset_session(self, story, area, solved):
@@ -82,6 +92,7 @@ class Game:
         self.feedback = ""
         self.explanation = ""
         self.journal_page = 0
+        self.checkpoint_saved = None
 
     def room(self, area):
         if area not in self.rooms:
@@ -102,6 +113,8 @@ class Game:
         return self.guide.objective
 
     def nearby(self):
+        if self.area == "home":
+            return None
         if self.area == "apartment":
             return self.world.nearby((self.EXIT,) if self.story.complete else ())
         item = self.world.nearby(hidden=self.hidden_objects)
@@ -122,7 +135,36 @@ class Game:
 
     @property
     def hidden_objects(self):
-        return () if self.in_chapter_two and "phone_comparison" in self.story.evidence else ("mira_private",)
+        hidden = []
+        if not self.in_chapter_two or "phone_comparison" not in self.story.evidence:
+            hidden.append("mira_private")
+        if not self.in_chapter_two or not self.story.second_complete:
+            hidden.append("home_gate")
+        return hidden
+
+    @property
+    def tutorial_step(self):
+        if self.tutorial_status != "active":
+            return None
+        seen = self.tutorial_events | self.story.evidence.keys()
+        return next((text for item, text in TUTORIAL_STEPS if item not in seen), "Tutorial complete.")
+
+    def tutorial_event(self, event):
+        if self.tutorial_status == "active":
+            self.tutorial_events.add(event)
+
+    def navigation(self, surface):
+        objects = [] if self.area == "home" else [
+            item for item in self.world.room["objects"] if item["id"] not in self.hidden_objects]
+        if self.area == "apartment" and self.story.complete:
+            objects.append(self.EXIT)
+        stop = required_stop(self) if self.difficulty == Difficulty.STORY else None
+        target = next((item for item in objects if item["id"] == stop), None)
+        if target and target["id"] == "bench" and self.in_chapter_two:
+            target = {**target, "sign": "ARCHIVE WORKSTATION"}
+            objects = [target if item["id"] == "bench" else item for item in objects]
+        route = self.routes.path(self.world, target["point"]) if target and self.route_visible else ()
+        self.interface.navigation(surface, self.world.position, objects, target, route)
 
     def update(self, dt, keyboard):
         dt = min(dt, 0.05)
@@ -146,8 +188,11 @@ class Game:
             int(keyboard.d or keyboard.right) - int(keyboard.a or keyboard.left),
             int(keyboard.s or keyboard.down) - int(keyboard.w or keyboard.up),
         )
+        before = self.world.position
         self.world.move(direction, dt)
-        if self.area == "apartment":
+        if self.world.position != before:
+            self.tutorial_event("move")
+        if self.area in ("apartment", "home"):
             self.apartment.update_lula(dt)
 
     def draw(self, surface):
@@ -158,7 +203,7 @@ class Game:
             return
         nearby = self.nearby() if self.mode == Mode.APARTMENT and not self.story.dialogue else None
         marked = self.marked_objects()
-        if self.area == "apartment":
+        if self.area in ("apartment", "home"):
             self.world.draw(surface, self.elapsed, marked, nearby)
         else:
             archive = self.in_chapter_two and "photo_findings" in self.story.evidence
@@ -175,9 +220,8 @@ class Game:
         if self.area == "apartment":
             location = "RS'S APARTMENT"
             time = "11:48 PM" if self.story.unknown_pending or self.story.board_available else "11:46 PM"
-            if self.story.complete and (self.difficulty == Difficulty.STORY or nearby is self.EXIT):
-                art_point = (self.EXIT["icon"][0] * 2, (self.EXIT["icon"][1] - 22) * 2)
-                self.interface.exit_marker(surface, art_point, nearby is self.EXIT)
+        elif self.area == "home":
+            location, time = "RS'S APARTMENT", "MORNING"
         else:
             location = self.world.room["label"]
             time = self.world.room["time"]
@@ -185,20 +229,29 @@ class Game:
                 slipped = self.elapsed % 11 > 10.3 and not self.story.corrected
                 time = "08:05 AM" if slipped else "08:06 AM"
         guide = self.guide
+        if self.mode == Mode.APARTMENT and not self.story.dialogue:
+            self.navigation(surface)
+        show_tutorial = self.area == "apartment" or self.tutorial_status == "active"
         self.interface.hud(surface, location, time, guide.objective, nearby,
-                           self.notice if self.notice_time > 0 else "")
+                           self.notice if self.notice_time > 0 else "", show_tutorial, self.tutorial_step)
         if self.mode == Mode.PAUSE:
             self.interface.pause(surface, self.selection)
         elif self.mode == Mode.DIFFICULTY:
             self.draw_difficulty(surface)
         elif self.mode == Mode.HINT:
-            self.interface.hint(surface, self.hints, self.hint_index, self.pointer)
+            self.interface.hint(surface, self.hints, self.hint_index, self.pointer, self.hint_extra,
+                                self.hint_confirmation, self.puzzle_actions)
+        elif self.mode == Mode.OBJECTIVES:
+            self.interface.objectives(surface, *chapter_tasks(self), guide, self.route_visible,
+                                      self.puzzle_actions, self.pointer)
+        elif self.mode == Mode.TUTORIAL:
+            self.interface.tutorial(surface, self.tutorial_step, self.puzzle_actions, self.pointer)
         elif self.mode == Mode.JOURNAL:
-            self.interface.journal(surface, self.story, guide, self.journal_page)
+            self.interface.journal(surface, self.story, guide, self.journal_page, chapter_tasks(self)[1])
         elif self.mode == Mode.BOARD:
             feedback = self.feedback or (self.board_completion if self.board_done else "")
             self.interface.board(surface, self.story, self.claim_index, self.evidence_index,
-                                 self.verdict, self.solved, feedback, self.board_done)
+                                 self.verdict, self.solved, feedback, self.board_done, self.difficulty == Difficulty.STORY)
             self.interface.puzzle_controls(surface, self.puzzle_actions, self.pointer)
         elif self.mode == Mode.TIMELINE:
             feedback = ("Timeline complete. The reconstruction is in your journal."
@@ -206,8 +259,10 @@ class Game:
             self.interface.timeline(surface, self.timeline_cards, self.timeline_index, feedback)
             self.interface.puzzle_controls(surface, self.puzzle_actions, self.pointer)
         elif self.mode == Mode.CHAPTER_COMPLETE:
-            self.interface.chapter_complete(surface, self.notice, self.in_chapter_two)
-            self.interface.puzzle_controls(surface, self.puzzle_actions, self.pointer)
+            self.interface.chapter_complete(surface, *chapter_tasks(self), self.checkpoint_saved, self.area == "home")
+            caption = ("Find the Apartment Exit" if self.in_chapter_two and self.area != "home"
+                       else "Continue to Next Chapter")
+            self.interface.puzzle_controls(surface, self.puzzle_actions, self.pointer, {"Continue": caption})
         elif self.mode == Mode.COMPARISON:
             if isinstance(self.comparison, PhotoComparison):
                 self.comparison.draw(self.interface, surface, self.feedback, self.photo_images)
@@ -218,7 +273,7 @@ class Game:
             self.interface.dialogue(surface, *self.story.current_line)
 
     def marked_objects(self):
-        if self.difficulty == Difficulty.DETECTIVE:
+        if self.difficulty == Difficulty.DETECTIVE or self.area == "home":
             return ()
         collected = self.story.evidence
         visited = self.explored.copy()
@@ -316,6 +371,15 @@ class Game:
             if enabled and self.interface.action_boxes[action].collidepoint(point):
                 self.puzzle_action(action)
                 return
+        if self.mode in (Mode.APARTMENT, Mode.JOURNAL) and not self.story.dialogue:
+            box = self.interface.objectives_box if self.mode == Mode.APARTMENT else self.interface.journal_tasks
+            if box.collidepoint(point):
+                self.open_objectives()
+                return
+            if (self.mode == Mode.APARTMENT and self.interface.tutorial_box.collidepoint(point)
+                    and (self.area == "apartment" or self.tutorial_status == "active")):
+                self.mode = Mode.TUTORIAL
+                return
         if self.mode == Mode.COMPARISON and self.comparison.click(point):
             self.clear_feedback()
             return
@@ -340,7 +404,10 @@ class Game:
 
     def key_down(self, key):
         if key == keys.F5 and self.mode in (Mode.APARTMENT, Mode.PAUSE) and not self.story.dialogue:
-            self.save_game(announce=True)
+            previous = self.tutorial_events.copy()
+            self.tutorial_event("save")
+            if not self.save_game(announce=True):
+                self.tutorial_events = previous
             return
         if self.buttons:
             if key in (keys.UP, keys.W):
@@ -360,10 +427,34 @@ class Game:
             if key == keys.ESCAPE:
                 self.puzzle_action("Close")
             elif key in (keys.H, keys.RETURN):
-                self.puzzle_action("Next hint")
+                if self.hint_confirmation:
+                    if key == keys.RETURN:
+                        self.puzzle_action("Reveal answer")
+                else:
+                    for action in ("Next hint", "More help", "Show answer"):
+                        if self.puzzle_actions.get(action):
+                            self.puzzle_action(action)
+                            break
             return
-        if key == keys.H and self.mode in (Mode.APARTMENT, Mode.JOURNAL, Mode.TIMELINE, Mode.BOARD, Mode.COMPARISON):
+        if key == keys.H and self.mode in (Mode.APARTMENT, Mode.JOURNAL, Mode.TIMELINE, Mode.BOARD, Mode.COMPARISON, Mode.OBJECTIVES):
             self.open_hint()
+            return
+        if self.mode == Mode.OBJECTIVES:
+            if key in (keys.ESCAPE, keys.O):
+                self.puzzle_action("Close")
+            elif key == keys.G:
+                self.puzzle_action("Toggle route")
+            return
+        if self.mode == Mode.TUTORIAL:
+            if key in (keys.ESCAPE, keys.T):
+                self.puzzle_action("Close")
+            elif key == keys.RETURN:
+                self.puzzle_action("Start tutorial")
+            elif key == keys.S:
+                self.puzzle_action("Skip tutorial")
+            return
+        if key == keys.O and self.mode in (Mode.APARTMENT, Mode.JOURNAL) and not self.story.dialogue:
+            self.open_objectives()
             return
 
         if self.mode == Mode.JOURNAL:
@@ -410,6 +501,9 @@ class Game:
         elif key == keys.J:
             self.journal_page = 0
             self.mode = Mode.JOURNAL
+            self.tutorial_event("journal")
+        elif key == keys.T and (self.area == "apartment" or self.tutorial_status == "active"):
+            self.mode = Mode.TUTORIAL
         elif key == keys.M and self.area != "apartment" and self.story.complete:
             self.read_chapter_message()
         elif key == keys.TAB:
@@ -417,6 +511,7 @@ class Game:
                 self.feedback = ""
                 self.explanation = ""
                 self.mode = Mode.BOARD
+                self.tutorial_event("board")
             else:
                 self.notify("The Truth Board opens after the new message.")
 
@@ -456,7 +551,7 @@ class Game:
             elif dialogue == "last_message":
                 self.story.second_complete = True
                 self.notify("Chapter II complete")
-                self.save_game()
+                self.checkpoint_saved = self.save_game()
                 self.mode = Mode.CHAPTER_COMPLETE
 
     def board_key(self, key):
@@ -464,8 +559,8 @@ class Game:
             self.mode = Mode.APARTMENT
             return
         elif key == keys.X:
-            if self.explanation:
-                self.feedback = self.explanation
+            self.feedback = (self.explanation or "Link a collected record and decide whether it supports, conflicts with, "
+                             "or leaves the claim unclear.")
             return
         elif key in (keys.UP, keys.DOWN):
             step = 1 if key == keys.DOWN else -1
@@ -535,26 +630,58 @@ class Game:
     @property
     def puzzle_actions(self):
         if self.mode == Mode.BOARD:
-            return {"Check": True, "Explain": bool(self.explanation), "Prev evidence": True, "Next evidence": True,
+            return {"Check": True, "Explain": True, "Hint": True, "Prev evidence": True, "Next evidence": True,
                     "Continue": self.board_done, "Close": True}
         if self.mode == Mode.TIMELINE:
-            return {"Check": not self.timeline_done, "Earlier": not self.timeline_done, "Later": not self.timeline_done,
+            return {"Check": not self.timeline_done, "Explain": True, "Hint": True,
+                    "Earlier": not self.timeline_done, "Later": not self.timeline_done,
                     "Continue": self.timeline_done, "Close": True}
         if self.mode == Mode.COMPARISON:
-            actions = {"Check": not self.comparison.done, "Explain": bool(self.explanation),
+            actions = {"Check": not self.comparison.done, "Explain": True, "Hint": True,
                        "Continue": self.comparison.done, "Close": True}
             if isinstance(self.comparison, PhoneComparison):
                 actions["Ask Saizo"] = True
             return actions
         if self.mode == Mode.CHAPTER_COMPLETE:
-            return {"Continue": True, "Close": True}
+            return {"Continue": self.area != "home", "Close": True}
         if self.mode == Mode.HINT:
-            return {"Next hint": self.hint_index + 1 < len(self.hints), "Close": True}
+            if self.hint_confirmation:
+                return {"Reveal answer": True, "Close": True}
+            if self.hint_extra:
+                return {"Close": True}
+            if self.hint_index + 1 < len(self.hints):
+                return {"Next hint": True, "Close": True}
+            if self.hint_more:
+                return {"More help": True, "Close": True}
+            if self.hint_solution:
+                return {"Show answer": True, "Close": True}
+            return {"Next hint": False, "Close": True}
+        if self.mode == Mode.OBJECTIVES:
+            return {"Hint": True, "Toggle route": self.difficulty == Difficulty.STORY, "Close": True}
+        if self.mode == Mode.TUTORIAL:
+            return {"Start tutorial": self.tutorial_status != "active", "Skip tutorial": True, "Close": True}
         return {}
 
     def puzzle_action(self, action):
         if action == "Next hint":
             self.hint_index = min(self.hint_index + 1, len(self.hints) - 1)
+        elif action == "More help":
+            self.hints += (self.hint_more,)
+            self.hint_more = None
+            self.hint_index += 1
+        elif action == "Show answer":
+            self.hint_confirmation = True
+        elif action == "Reveal answer":
+            self.hint_extra = self.hint_solution
+            self.hint_confirmation = False
+        elif action == "Hint":
+            self.open_hint()
+        elif action == "Toggle route":
+            if self.difficulty == Difficulty.STORY:
+                self.route_visible = not self.route_visible
+        elif action in ("Start tutorial", "Skip tutorial"):
+            self.tutorial_status = "active" if action == "Start tutorial" else "skipped"
+            self.mode = Mode.APARTMENT
         elif action == "Check":
             self.key_down(keys.RETURN)
         elif action == "Explain":
@@ -566,13 +693,28 @@ class Game:
             self.key_down(keys.LEFT if action in ("Prev evidence", "Earlier") else keys.RIGHT)
         elif action == "Continue" and (
                 self.mode == Mode.CHAPTER_COMPLETE or self.mode == Mode.BOARD and self.in_chapter_two):
+            if self.mode == Mode.CHAPTER_COMPLETE and self.area == "home":
+                return
             self.mode = Mode.APARTMENT
             if not self.in_chapter_two or not self.story.second_complete:
                 self.read_chapter_message()
         else:
-            self.mode = self.hint_return if self.mode == Mode.HINT else Mode.APARTMENT
+            if self.mode == Mode.HINT:
+                self.mode = self.hint_return
+            elif self.mode == Mode.OBJECTIVES:
+                self.mode = self.objectives_return
+            else:
+                self.mode = Mode.APARTMENT
+
+    def open_objectives(self):
+        self.objectives_return = self.mode
+        self.mode = Mode.OBJECTIVES
 
     def open_hint(self):
+        self.tutorial_event("hint")
+        self.hint_solution = self.solution_text()
+        self.hint_confirmation = False
+        self.hint_extra = ""
         if self.story.dialogue:
             guide = Guide("Finish reading the current exchange.",
                           "Advance each line with Enter to return to your investigation.",
@@ -586,14 +728,35 @@ class Game:
                            "Choose Continue to return to the lab, then open the Truth Board with Tab.")
                      if self.timeline_done else
                      Guide("Arrange the records from earliest to latest.",
-                           "Compare the printed times. Use Up and Down to select a card.",
-                           "Left moves your selected card earlier. Right moves it later. Enter checks the order."))
+                           "Select a card, then move it with Earlier or Later, or with Left or Right.",
+                           "Compare the printed hours and minutes. A later observation cannot come before an earlier one."))
         else:
             guide = self.guide
-        self.hints = tuple(guide) if self.difficulty == Difficulty.STORY else tuple(guide[:2])
+        if self.difficulty == Difficulty.DETECTIVE and self.mode == Mode.BOARD and self.hint_solution:
+            self.hints = (guide.objective, "Ask whether a collected record supports the claim, conflicts with it, or leaves it unclear.")
+        else:
+            self.hints = tuple(guide) if self.difficulty == Difficulty.STORY else tuple(guide[:2])
+        self.hint_more = guide.hint if self.difficulty == Difficulty.DETECTIVE else None
         self.hint_index = 0
         self.hint_return = self.mode
         self.mode = Mode.HINT
+
+    def solution_text(self):
+        if self.mode == Mode.BOARD and self.claim_index not in self.solved:
+            claim = self.story.claims[self.claim_index]
+            evidence = self.story.evidence.get(claim["evidence"])
+            if evidence:
+                return f"Link {evidence[0]}, select {claim['verdict']}, then choose Check Answer."
+        if self.mode == Mode.TIMELINE and not self.timeline_done:
+            order = sorted(self.timeline_cards, key=lambda card: card["order"])
+            return "Order the cards " + ", ".join(card["time"] for card in order) + "."
+        if self.mode == Mode.COMPARISON and not self.comparison.done:
+            if isinstance(self.comparison, PhoneComparison):
+                time = self.comparison.messages[self.comparison.mismatch]["time"]
+                return f"Link the {time} message on each phone and choose answer 2."
+            names = [self.comparison.regions[i][0] for i in sorted(self.comparison.mismatches)]
+            return "Mark " + ", ".join(names[:-1]) + " and " + names[-1] + "."
+        return ""
 
     def interact(self, target):
         if target == "morning":
@@ -607,6 +770,10 @@ class Game:
         elif target == "campus_door":
             self.explored.add(target)
             self.travel("campus")
+        elif target == "home_gate" and self.in_chapter_two and self.story.second_complete:
+            self.explored.add(target)
+            self.travel("home")
+            self.mode = Mode.CHAPTER_COMPLETE
         elif target == "timeline":
             if self.story.timeline_available:
                 self.timeline_cards = list(self.chapter_content["timeline"])
@@ -623,7 +790,7 @@ class Game:
             elif self.story.ready_to_file(self.solved):
                 self.story.complete = True
                 self.notify("Incident file saved.")
-                self.save_game()
+                self.checkpoint_saved = self.save_game()
                 self.mode = Mode.CHAPTER_COMPLETE
             else:
                 self.notify("Finish the timeline and check all four Chapter I claims first.")
@@ -697,8 +864,10 @@ class Game:
         if key == keys.ESCAPE or (key == keys.RETURN and self.comparison.done):
             self.mode = Mode.APARTMENT
         elif key == keys.X:
-            if self.explanation:
-                self.feedback = self.explanation
+            self.feedback = self.explanation or (
+                "Compare both copies for a conflict before choosing what the records prove."
+                if isinstance(self.comparison, PhoneComparison) else
+                "Mark a fixture only if the photograph conflicts with the signed reference and its metadata.")
         elif key == keys.Q and isinstance(self.comparison, PhoneComparison):
             self.puzzle_action("Ask Saizo")
         elif key == keys.RETURN:
@@ -721,11 +890,17 @@ class Game:
         self.world.reset()
         if area == "campus":
             self.world.position.update(320, 171)
-        self.save_game()
+        self.checkpoint_saved = self.save_game()
 
     def timeline_key(self, key):
         if key == keys.ESCAPE:
             self.mode = Mode.APARTMENT
+            return
+        if key == keys.X:
+            inversion = next(((left["time"], right["time"]) for left, right in
+                              zip(self.timeline_cards, self.timeline_cards[1:]) if left["order"] > right["order"]), None)
+            self.feedback = (f"{inversion[0]} is later than {inversion[1]}. Put the earlier time first."
+                             if inversion else "The earliest time is first, and the later records follow in order.")
             return
         if self.timeline_done:
             if key == keys.RETURN:
@@ -759,14 +934,18 @@ class Game:
                 "explored": sorted(self.explored),
                 "complete": self.area != "apartment" and self.story.complete,
             }
+            if self.tutorial_status != "offer":
+                state["tutorial"] = {"status": self.tutorial_status, "events": sorted(self.tutorial_events)}
             if self.in_chapter_two:
                 state.update(chapter=2, corrected=self.story.corrected, second_complete=self.story.second_complete)
             self.slot.write(state)
         except OSError:
             self.notify("Could not write the save. Press F5 to retry.")
+            return False
         else:
             if announce:
                 self.notify("Progress saved.")
+            return True
 
     def load_game(self):
         try:
@@ -776,6 +955,18 @@ class Game:
             self.menu_notice = str(error)
             return
         self.reset_session(story, area, solved)
+        self.tutorial_status = "offer"
+        self.tutorial_events = set()
+        tutorial = state.get("tutorial")
+        if isinstance(tutorial, dict):
+            status = tutorial.get("status")
+            if status in ("active", "skipped"):
+                self.tutorial_status = status
+            events = tutorial.get("events")
+            if isinstance(events, list):
+                self.tutorial_events = {event for event in events if isinstance(event, str)}
+            if "save" in self.tutorial_events:
+                self.tutorial_event("continue")
         explored = state.get("explored", [])
         self.explored = {target for target in explored if isinstance(target, str)} if isinstance(explored, list) else set()
         if area == "lab" or (area == "campus" and story.RECORDS & story.evidence.keys()):
@@ -791,12 +982,15 @@ class Game:
         if self.in_chapter_two and story.narrator_claim in solved and not story.corrected:
             self.claim_index = story.narrator_claim
             self.start_correction()
+        elif self.area == "home":
+            self.checkpoint_saved = True
+            self.mode = Mode.CHAPTER_COMPLETE
 
     def restore(self, state):
         area, evidence, solved, complete, position = (
             state.get(field) for field in ("area", "evidence", "solved", "complete", "position")
         )
-        if not isinstance(area, str) or area not in ("apartment", *self.room_content):
+        if not isinstance(area, str) or area not in ("apartment", "home", *self.room_content):
             raise SaveError("The saved location is invalid.")
         if (not isinstance(evidence, list) or any(type(item) is not str for item in evidence)
                 or len(set(evidence)) != len(evidence)
@@ -834,6 +1028,8 @@ class Game:
                 if (type(story.corrected) is not bool or type(story.second_complete) is not bool
                         or not story.valid_progress(set(solved))):
                     raise SaveError("The saved Chapter II progression is invalid.")
+        if area == "home" and (not isinstance(story, ChapterTwo) or not story.second_complete):
+            raise SaveError("The apartment return requires a completed Chapter II.")
         if (set(evidence) != story.evidence.keys()
                 or any(not 0 <= index < len(story.claims) or
                        story.claims[index]["evidence"] not in story.evidence for index in solved)

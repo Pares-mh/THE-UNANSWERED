@@ -35,6 +35,8 @@ The verified Windows setup uses Python 3.13.9, Pygame Zero 1.2.1, Pygame 2.6.1, 
 | Enter | Continue dialogue, select a menu option, or check a claim |
 | J | Open or close the journal |
 | H | Open a hint, then press again for more detail |
+| O | Open the current objective and chapter checklist |
+| T | Open the optional apartment tutorial |
 | M | Open the next chapter message when the journal prompts you |
 | Tab | Open or close the Truth Board after the unknown message |
 | Esc | Close an overlay or pause and resume |
@@ -59,6 +61,9 @@ Chapter I saves after the summons, room changes, new evidence, new correct deduc
 1. Choose **Continue** on the Chapter I completion screen. From a completed Chapter I save, press M. After reading the message, leave the lab and meet Saizo at the courtyard shelter.
 2. Compare the phones, then speak to Mira near the east planter. Inspect the photograph and survey with the mouse or arrow keys and Space. H offers a hint in either puzzle.
 3. Return to the lab workstation, collect its records, and check the four Chapter II claims on the Truth Board. Continue after the deductions to read the final message.
+4. Leave the lab for the courtyard and follow the central path south to the **APARTMENT** sign. Press E at the gate. Arrival saves your progress and shows the end of the current build.
+
+In Story Mode, follow the golden marker for the next required location. Open **Objective / Hints** and use **G** or the Route button there to toggle route dots. Each puzzle has an Explain and Hint button. You can request and confirm an exact answer after the regular hints.
 
 ## Project layout
 

@@ -75,15 +75,23 @@ def deduction_guide(story, index, solved):
         return Guide("Gather more evidence for this claim.", "Review the journal objective for a task you can do now.",
                      "Close the board to investigate. You can check other claims while you gather records.")
     return Guide("Consider the exact wording of the claim.",
-                 "Ask whether the record supports the statement, rules it out, or leaves it open.",
+                 f"Look for {evidence[0]} among your collected records.",
                  f"Try reading {evidence[0]} closely. Separate what the record observes from what someone says it means.")
 
 
 def chapter_two_guide(area, story, solved):
     evidence = story.evidence
     if story.second_complete:
-        return Guide("Return to the apartment.", "Chapter II is complete. The journal and deductions remain available.",
-                     "Rs wants to check the familiar things he can see for himself. The next chapter starts from that decision.")
+        if area == "home":
+            return Guide("You are home · Chapter II complete.", "This development build ends here.",
+                         "Use J to review your evidence or F5 to save. Continue will return you to the apartment.")
+        if area == "lab":
+            return Guide("Return to the apartment via the courtyard.",
+                         "Use the COURTYARD door at the bottom of the lab, then cross the courtyard south.",
+                         "Follow the wide central path to the APARTMENT sign at the bottom. Press E at each doorway.")
+        return Guide("Return to the apartment through the south gate.",
+                     "Follow the wide path to the APARTMENT sign at the bottom of the courtyard.",
+                     "Go south of the courtyard directory and press E at the gate, between the two lamps.")
     if "phone_comparison" not in evidence:
         if area == "lab":
             return Guide("Meet Saizo in the courtyard.", "Leave the lab for the courtyard shelter.",

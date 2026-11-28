@@ -178,6 +178,9 @@ class ChapterOneTest(unittest.TestCase):
         self.use("timeline")
         self.assertEqual(game.mode, Mode.TIMELINE)
         self.assertEqual(game.difficulty, difficulty)
+        self.assertTrue(all(game.puzzle_actions[action] for action in ("Check", "Explain", "Hint", "Close")))
+        self.click_action("Explain")
+        self.assertIn("earlier", game.feedback)
         first_layout = list(game.timeline_cards)
         game.key_down(keys.H)
         self.assertIn("earliest", game.hints[0])
@@ -308,6 +311,7 @@ class ChapterOneTest(unittest.TestCase):
         claim_before = game.claim_index
         game.key_down(keys.H)
         self.assertIn("more evidence", game.hints[0])
+        self.assertFalse(game.hint_solution)
         self.assertNotIn("03:17", " ".join(game.hints))
         self.click_action("Close")
         self.assertEqual(game.mode, Mode.BOARD)

@@ -17,6 +17,7 @@ This describes the apartment prologue, Chapter I, and Chapter II. [Launch and ve
 | `game/chapter_art.py` | Caches courtyard and lab scenery, prop layers, and NPC sprites. Animates rain, equipment lights, and the archive monitor. |
 | `game/comparison.py` | Owns the two comparison puzzle drafts, hitboxes, validation, and cached photograph imagery. |
 | `game/guidance.py` | Derives objectives and hints from location, collected evidence, and completed deductions. |
+| `game/navigation.py` | Selects the next required interaction, builds cached collision-aware route fields, and defines the chapter and tutorial checklists. |
 | `game/saves.py` | Reads a versioned local JSON slot and atomically replaces it after successful writes. |
 | `data/apartment.json` | Logical floor rectangle, player spawn, furniture kinds and collision rectangles, interaction points and markers, and Lula's waypoint loop. |
 | `data/prologue.json` | Dialogue as speaker/text pairs, evidence as ID-keyed label/description pairs, and claim definitions with expected evidence ID, verdict, and reason. |
@@ -41,6 +42,7 @@ This describes the apartment prologue, Chapter I, and Chapter II. [Launch and ve
 8. The Chapter I completion screen or M opens Saizo's private message and starts Chapter II. Chapter II extends the existing investigation and retains the earlier claim indices. New claims appear in sequence once their evidence exists.
 9. The phone puzzle verifies a pair of conflicting entries and the player's conclusion. The photograph puzzle compares matching room regions against the survey and installation metadata. Solving each unlocks the next evidence source. Correctly checking the narrator's claim starts the correction scene. The final message requires all four Chapter II deductions and the correction.
 10. The version 1 save accepts optional Chapter II fields. Older saves keep their original meaning. The loader validates the evidence order and correction state, and resumes an interrupted correction from its saved deduction.
+11. Completed Chapter II exposes the south courtyard gate from the room data. Arrival reuses the apartment world under a distinct `home` save location. Earlier completed Chapter II saves can use the gate and retain evidence, deductions, and preferences. Objectives, tutorial state, and solution confirmation do not change any evidence gate.
 
 ## Graphics pipeline
 

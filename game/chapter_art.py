@@ -257,6 +257,10 @@ class InvestigationRoom(Room):
             color = "#9dc39a" if (int(elapsed * 4) + index * 3) % 7 < 4 else "#45685f"
             rect(self.canvas, color, x, y, 2, 1)
         if self.rain:
+            if "home_gate" not in hidden:
+                rect(self.canvas, "#435864", 296, 319, 48, 4)
+                line(self.canvas, "#9b8870", (296, 322), (344, 322))
+                polygon(self.canvas, "#b7a383", [(315, 313), (325, 313), (320, 317)])
             self.rain.draw(self.canvas, elapsed, self.canvas.get_rect())
         self.draw_markers(elapsed, marked, nearby)
         self.present(target)

@@ -17,7 +17,8 @@
       {"kind": "lamp", "box": [383, 279, 6, 6]}
     ],
     "objects": [
-      {"id": "lab_door", "label": "Enter research wing", "point": [320, 149], "icon": [320, 119]},
+      {"id": "lab_door", "label": "Enter research wing", "sign": "RESEARCH LAB", "point": [320, 149], "icon": [320, 119]},
+      {"id": "home_gate", "label": "Leave campus for Rs's apartment", "sign": "APARTMENT  ↓", "point": [320, 319], "icon": [320, 320]},
       {"id": "library", "label": "Read library hours", "point": [117, 153], "icon": [117, 126]},
       {"id": "directory", "label": "Read campus directory", "point": [288, 244], "icon": [288, 232]},
       {"id": "walkway", "label": "Inspect covered walk", "point": [572, 158], "icon": [572, 131]},
@@ -42,7 +43,7 @@
       {"kind": "chair", "box": [479, 282, 20, 18]}
     ],
     "objects": [
-      {"id": "campus_door", "label": "Return to courtyard", "point": [319, 322], "icon": [319, 324]},
+      {"id": "campus_door", "label": "Return to courtyard", "sign": "COURTYARD  ↓", "point": [319, 322], "icon": [319, 324]},
       {"id": "terminal", "label": "Read the security audit", "point": [145, 161], "icon": [145, 133]},
       {"id": "bench", "label": "Inspect equipment", "point": [321, 163], "icon": [321, 144]},
       {"id": "rack", "label": "Inspect the staging mirror", "point": [545, 185], "icon": [545, 163]},

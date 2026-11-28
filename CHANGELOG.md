@@ -54,3 +54,15 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Added the archive workstation, five evidence entries, four deductions, the narrator correction, and a final message pointing Rs home.
 - Added mouse selection for timeline cards and Truth Board evidence and verdicts. Preserved both difficulty modes, earlier evidence and deductions, and compatibility with Phase 2 saves.
 - Passed all 12 regression tests with dummy and native Windows video. Verified the legacy-save Chapter II entry in the native game loop and measured both comparison views and the lab at roughly 60 FPS.
+
+## 2026-11-28 · Navigation and puzzle accessibility
+
+- Connected the signed south courtyard gate to the Chapter II apartment return and a saved end-of-build screen.
+- Added a chapter checklist, objective markers, optional route dots, shared puzzle controls, and confirmed solution hints.
+- Added an optional prologue tutorial and an isolated local developer preview launcher.
+
+## 2026-11-28 · Phase 3 verified
+
+- Recorded Md Pares Mahmud's successful manual apartment-return test from the isolated Chapter II completion checkpoint and his approval to push the verified milestone to the private repository.
+- Passed all 13 regression tests with dummy and native Windows video. Syntax and dependency checks passed.
+- Tagged the build `phase-3-verified`. Manual normal-slot save/load and audio listening QA remain pending.
