@@ -113,7 +113,8 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Added a reward with an alternate menu title and four fictional illustrated memories, plus nine isolated developer previews and replaceable artwork.
 - Passed 30 regression tests with dummy and native Windows video. Verified New Game through credits and every ending through the normal submission flow. Manual owner gameplay, normal-slot save/load, and audio listening remain pending.
 
-## 2026-11-28 · Phase 7 checkpoint verification
+## 2026-11-28 · Phase 7 verified by automated testing
 
 - Re-ran 30 regressions on `009e83f` with dummy and native Windows video. The continuous campaign test reached credits from New Game and exercised all four ending routes.
-- Preserved existing campaign and developer saves, guidance preferences, and ending profiles. Owner gameplay coverage, manual save/load, and audio listening QA remain pending confirmation.
+- Preserved all 38 existing campaign and developer saves, guidance preferences, and ending profiles.
+- The owner approved the private `phase-7-verified` checkpoint on automated results. Personal playtesting, manual normal-slot save/load, and audio listening QA remain pending.
