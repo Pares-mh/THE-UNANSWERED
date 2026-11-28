@@ -1,6 +1,6 @@
 # ARCHITECTURE
 
-This describes the apartment prologue and Chapter I. [Launch and verification commands](README.md) · [Development status](DEVELOPMENT_STATUS.md)
+This describes the apartment prologue, Chapter I, and Chapter II. [Launch and verification commands](README.md) · [Development status](DEVELOPMENT_STATUS.md)
 
 ## Project layout
 
@@ -10,30 +10,37 @@ This describes the apartment prologue and Chapter I. [Launch and verification co
 | `settings.py` | Title, 1280 × 720 window size, 640 × 360 world canvas size, and shared palette. |
 | `game/session.py` | `Game` owns mode, active location, input, audio, progression, overlays, and save snapshots. |
 | `game/apartment.py` | `Room` provides shared movement, collision, proximity, sprite selection, and compositing. `Apartment` adds the prologue art and Lula's route. |
-| `game/story.py` | Loads local JSON. `Investigation` advances dialogue and validates claims. `Prologue` and `ChapterOne` define evidence gates and objectives. |
+| `game/story.py` | Loads local JSON, advances dialogue, validates claims, and defines the evidence gates for the prologue and both chapters. |
 | `game/interface.py` | Renders menus, HUD, dialogue, pause, journal, and Truth Board. Owns layout, UI font choices, and a bounded rendered-text cache. |
 | `game/fonts.py` | Loads bundled font files by path, probes rendering, and caches font objects by filename and size. Missing or corrupt files use Pygame's built-in default. |
 | `game/art.py` | Generates apartment surfaces, furniture, lighting, rain, and sprite fallbacks. Loads replaceable PNG sheets. |
-| `game/chapter_art.py` | Caches courtyard and lab scenery, prop layers, and NPC sprites. Animates rain and equipment lights. |
+| `game/chapter_art.py` | Caches courtyard and lab scenery, prop layers, and NPC sprites. Animates rain, equipment lights, and the archive monitor. |
+| `game/comparison.py` | Owns the two comparison puzzle drafts, hitboxes, validation, and cached photograph imagery. |
+| `game/guidance.py` | Derives objectives and hints from location, collected evidence, and completed deductions. |
 | `game/saves.py` | Reads a versioned local JSON slot and atomically replaces it after successful writes. |
 | `data/apartment.json` | Logical floor rectangle, player spawn, furniture kinds and collision rectangles, interaction points and markers, and Lula's waypoint loop. |
 | `data/prologue.json` | Dialogue as speaker/text pairs, evidence as ID-keyed label/description pairs, and claim definitions with expected evidence ID, verdict, and reason. |
 | `data/chapter_rooms.json`, `data/chapter_one.json` | Courtyard and lab geometry, objects, NPC positions, dialogue awards, evidence, timeline cards, and Chapter I claims. |
+| `data/chapter_two.json` | Chapter II dialogue, phone records, evidence, and four claims. |
 | `images/`, `sounds/`, `fonts/`, `music/` | Runtime assets and license notices. The music directory is reserved and currently empty. |
 | `tools/build_assets.py` | Generates the Phase 1 sprite PNGs, icon, and two WAV files. |
 | `tests/test_vertical_slice.py` | Five `unittest` cases using SDL dummy video/audio by default. Covers prologue, Truth Board, movement, collision, Lula, exit, and both font regressions. |
-| `tests/test_chapter_one.py` | Three cases covering an end-to-end investigation, prologue save and corrupted-save recovery, and a failed atomic replacement. |
+| `tests/test_chapter_one.py` | Five cases covering Chapter I, guidance and difficulty, prologue and corrupted saves, and a failed atomic replacement. |
+| `tests/test_chapter_two.py` | Tests full Chapter II completion in both modes from a legacy save, plus rejection of impossible progression. |
 | `requirements.txt`, `.venv/`, `.gitignore` | Pinned direct dependencies, local environment, and generated-file exclusions. |
 
 ## States and data flow
 
 1. Pygame Zero sets up the window and forwards its normal callbacks to `Game`. The session loads the map and story JSON and builds the reusable apartment and UI resources once.
-2. `MENU` offers New Game and Exit. New Game resets the room and board state, constructs `Prologue`, and enters `APARTMENT` with the arrival dialogue. Exit posts a Pygame quit event.
+2. `MENU` offers New Game, Continue, Difficulty, and Exit. New Game resets the room and board state, constructs `Prologue`, and enters `APARTMENT` with the arrival dialogue. Exit posts a Pygame quit event.
 3. In `APARTMENT`, input updates movement with normalized vectors and a bounded time step. Axis-wise checks test the player's foot rectangle against the floor and furniture boxes. Lula follows authored waypoints with waits. E selects the closest interactable within range. During dialogue, Enter advances lines and movement is suspended.
 4. Finishing an evidence-bearing dialogue adds its evidence ID once and updates the objective. When the laptop, portrait, and Saizo text are collected, the second phone conversation becomes available. Finishing it completes the prologue and unlocks the board. The journal and board read the same in-memory evidence collection.
 5. The completed prologue adds an exit interaction. The morning title card advances to the courtyard and the phone summons. `APARTMENT` is the existing exploration mode and covers all three locations. `Game.area` selects the active room. Lab and courtyard doors reset Rs at their arrival points.
 6. Journal, board, pause, and timeline overlays suspend movement. Dialogue runs inside exploration. The board sends a claim index, evidence ID, and verdict to the investigation model. The timeline validates four fixed records by chronological rank. Chapter I completion requires the timeline and all four Chapter I deductions, followed by reviewing the incident file. Prologue practice deductions remain available.
 7. Chapter I saves after key milestones and doors. F5 writes during exploration or pause between dialogues. Continue reads `.saves/progress.json`, reconstructs evidence from its IDs, and validates location, deductions, and completion gates. The save persists Rs's position with a collision-safe entrance fallback. Modal selection, drafts, and transient animation are recreated on load.
+8. The Chapter I completion screen or M opens Saizo's private message and starts Chapter II. Chapter II extends the existing investigation and retains the earlier claim indices. New claims appear in sequence once their evidence exists.
+9. The phone puzzle verifies a pair of conflicting entries and the player's conclusion. The photograph puzzle compares matching room regions against the survey and installation metadata. Solving each unlocks the next evidence source. Correctly checking the narrator's claim starts the correction scene. The final message requires all four Chapter II deductions and the correction.
+10. The version 1 save accepts optional Chapter II fields. Older saves keep their original meaning. The loader validates the evidence order and correction state, and resumes an interrupted correction from its saved deduction.
 
 ## Graphics pipeline
 
@@ -51,4 +58,4 @@ The courtyard and lab use the same 640 × 360 canvas, player sheet, depth orderi
 - Python 3.13.9, Pygame Zero 1.2.1, Pygame 2.6.1, and SDL 2.28.4 were verified on Windows. Pygame Zero brings in NumPy transitively. The gameplay code uses no network services or LLM inference.
 - Pygame Zero owns the event loop and game callbacks. Pygame provides surfaces, drawing, vectors, collision, font rendering, and low-level utilities inside that loop. Keep the current entry point when extending the game.
 - Resolve assets relative to the project. Use the bundled fonts through `game/fonts.py`. Preserve the missing/corrupt-file fallback and keep font lookups independent of Windows font enumeration.
-- Chapter I is the current campaign endpoint. Changes to persisted identifiers or save structure need a compatible reader or a save version update.
+- Chapter II is the current campaign endpoint. Changes to persisted identifiers or save structure need a compatible reader or a save version update.

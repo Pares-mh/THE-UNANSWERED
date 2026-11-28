@@ -23,6 +23,14 @@ Project-generated art and audio have no separate asset license declared in the w
 | `game/chapter_art.py` | Cached 640 × 360 scenery, courtyard rain, lab furniture layers, static lighting, and animated status lights. | Project-generated temporary pixel art. Room footprints and interactable positions live in `data/chapter_rooms.json`. |
 | `images/npc_saizo.png`, `images/npc_mira.png`, `images/npc_dr_voss.png` | Optional transparent humanoid sprite sheets using the contract below. | When absent, the game generates coat-color variants of the procedural humanoid. NPCs currently stand in the down-facing idle pose. |
 
+## Chapter II assets
+
+| File or source | Format and use | Status and provenance |
+| --- | --- | --- |
+| `game/comparison.py` | A signed room survey and a suspicious photograph drawn at 224 × 100 px and cached at 2× scale. | Original fictional pixel art generated in code. Both images share a viewpoint. The photo uses the currently loaded Rs sheet. |
+| `data/chapter_two.json` | Fictional phone records, evidence labels, and narrative text. | Project-authored. |
+| `game/chapter_art.py`, `sounds/message.wav` | Cached archive display frames and a quiet correction cue. | Uses the existing procedural lab art, Mira sheet contract, and synthesized notification. |
+
 ## Character sheet contract
 
 | Actor | PNG path | Cell and sheet | Direction rows, top to bottom | Anchor from cell top-left | Status |

@@ -79,6 +79,40 @@ def deduction_guide(story, index, solved):
                  f"Try reading {evidence[0]} closely. Separate what the record observes from what someone says it means.")
 
 
+def chapter_two_guide(area, story, solved):
+    evidence = story.evidence
+    if story.second_complete:
+        return Guide("Return to the apartment.", "Chapter II is complete. The journal and deductions remain available.",
+                     "Rs wants to check the familiar things he can see for himself. The next chapter starts from that decision.")
+    if "phone_comparison" not in evidence:
+        if area == "lab":
+            return Guide("Meet Saizo in the courtyard.", "Leave the lab for the courtyard shelter.",
+                         "The lab exit is at the bottom. Saizo is by the shelter southwest of the central path.")
+        if "saizo_account" in evidence:
+            return Guide("Compare the two phone records.", "Ask Saizo to reopen both copies of the exchange.",
+                         "Press E at Saizo. Look for the same sender and time on both phones.")
+        return Guide("Speak privately with Saizo.", "Find him by the courtyard shelter.",
+                     "Follow the courtyard's center path south, then head left to the shelter.")
+    if "photo_findings" not in evidence:
+        if area == "lab":
+            return Guide("Meet Mira in the courtyard.", "She is waiting away from the main lab entrance.",
+                         "Leave the lab and follow the path along the courtyard's east side.")
+        if "restricted_photo" in evidence:
+            return Guide("Compare the photograph to the signed survey.", "Ask Mira to reopen the comparison.",
+                         "Press E beside Mira and compare the room fixtures and their metadata.")
+        return Guide("Speak privately with Mira.", "She is waiting near the east planter.",
+                     "Follow the east path past the planter. Mira is on the path below it.")
+    if "archive_provenance" not in evidence:
+        return Guide("Inspect the archive workstation.", "Return to the research lab and check the equipment bench.",
+                     "The archive is open on the upper-middle workstation, between the audit terminal and racks.")
+    if not story.ready_to_end(solved):
+        return Guide(f"Check Chapter II claims ({len(story.second_claims & solved)}/{len(story.second_claims)}).",
+                     "Use the collected accounts and provenance entries to check what the records establish.",
+                     "Open the Truth Board with Tab. The last claim is the narrator's statement about the archive.")
+    return Guide("Read the new message.", "Use M, or Continue on the completed Truth Board.",
+                 "Read the message to the end to finish Chapter II.")
+
+
 def deduction_explanation(story, index, evidence_id, verdict):
     claim = story.claims[index]
     if claim["evidence"] not in story.evidence:

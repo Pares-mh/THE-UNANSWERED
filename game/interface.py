@@ -34,7 +34,13 @@ class Interface:
             "Continue": pg.Rect(820, 582, 139, 34),
             "Next hint": pg.Rect(820, 582, 139, 34),
             "Close": pg.Rect(971, 582, 123, 34),
+            "Prev evidence": pg.Rect(768, 375, 152, 30),
+            "Next evidence": pg.Rect(936, 375, 158, 30),
+            "Earlier": pg.Rect(326, 582, 135, 34),
+            "Later": pg.Rect(475, 582, 123, 34),
+            "Ask Saizo": pg.Rect(475, 582, 139, 34),
         }
+        self.verdict_boxes = [pg.Rect(x, 463, width, 38) for x, width in ((188, 156), (360, 175), (553, 260))]
         self.fade = pg.Surface((WIDTH, HEIGHT)).convert()
         self.fade.fill(INK)
 
@@ -96,7 +102,7 @@ class Interface:
         glow = "#d6af74" if fade > 0.35 else "#a7855e"
         pg.draw.line(surface, "#293644", (73, 79), (1206, 79))
         pg.draw.line(surface, "#293644", (73, 647), (1206, 647))
-        self.text(surface, "PROLOGUE & CHAPTER I", 74, 107, "mono", glow)
+        self.text(surface, "PROLOGUE & CHAPTERS I–II", 74, 107, "mono", glow)
         self.text(surface, "THE", 67, 174, "title")
         self.text(surface, "UNANSWERED", 66, 257, "title")
         self.text(surface, "Not every answer is the truth.", 75, 374, "heading", "#cfbfaa")
@@ -185,7 +191,7 @@ class Interface:
             self.text(surface, "DEDUCTIONS COMPLETE", 1094, 151, "mono", AMBER, "topright")
         claims = story.claims
         entries = list(story.evidence.values())
-        first = min(max(0, claim_index - 1), len(claims) - 3)
+        first = self.first_board_row(story, claim_index)
         for index in range(first, first + 3):
             claim = claims[index]
             top = 196 + (index - first) * 59
@@ -200,13 +206,22 @@ class Interface:
         self.text(surface, f"Evidence {evidence_index + 1}/{len(entries)}   {label}", 188, 382, "button", AMBER)
         self.wrap(surface, detail, 188, 411, 880, "small", MUTED, 22)
         choices = ("Verified", "Contradicted", "Insufficient Evidence")
-        for x, index, choice in zip((188, 360, 553), range(1, 4), choices):
+        for box, index, choice in zip(self.verdict_boxes, range(1, 4), choices):
             color = AMBER if verdict == choice else MUTED
-            self.text(surface, f"{index}  {choice}", x, 473, "body", color)
+            pg.draw.rect(surface, color if verdict == choice else "#364554", box, 1)
+            self.text(surface, f"{index}  {choice}", box.x + 8, box.centery, "body", color, "midleft")
         if feedback:
             self.wrap(surface, feedback, 188, 511, 883, "small", PAPER, 21)
         self.text(surface, "Up/Down  Claim     Left/Right  Evidence     1–3  Verdict     Enter  Check     H  Hint",
                   188, 556, "small", MUTED)
+
+    @staticmethod
+    def first_board_row(story, claim_index):
+        return min(max(0, claim_index - 1), len(story.claims) - 3)
+
+    @staticmethod
+    def board_row(row):
+        return pg.Rect(186, 196 + row * 59, 908, 52)
 
     def puzzle_controls(self, surface, actions, pointer):
         for label, enabled in actions.items():
@@ -228,12 +243,15 @@ class Interface:
         self.puzzle_controls(surface, {"Next hint": index + 1 < len(hints), "Close": True}, pointer)
 
     def morning(self, surface, elapsed):
+        self.chapter_card(surface, elapsed, "CHAPTER I", "The Missing Experiment", "THE FOLLOWING MORNING")
+
+    def chapter_card(self, surface, elapsed, chapter, title, time):
         self.fade.set_alpha(min(255, round(elapsed * 340)))
         surface.blit(self.fade, (0, 0))
         if elapsed >= 0.75:
-            self.text(surface, "CHAPTER I", WIDTH // 2, 265, "mono", AMBER, "midtop")
-            self.text(surface, "The Missing Experiment", WIDTH // 2, 301, "large", PAPER, "midtop")
-            self.text(surface, "THE FOLLOWING MORNING", WIDTH // 2, 382, "mono", MUTED, "midtop")
+            self.text(surface, chapter, WIDTH // 2, 265, "mono", AMBER, "midtop")
+            self.text(surface, title, WIDTH // 2, 301, "large", PAPER, "midtop")
+            self.text(surface, time, WIDTH // 2, 382, "mono", MUTED, "midtop")
             self.text(surface, "Enter  Continue", 1194, 668, "small", MUTED, "topright")
 
     @staticmethod
@@ -246,8 +264,8 @@ class Interface:
         self.overlay(surface, "Reconstruct the Timeline", "")
         self.text(surface, "Arrange the records from earliest to latest.", 188, 200, "body", AMBER)
         for index, card in enumerate(cards):
-            y = 241 + index * 65
-            box = pg.Rect(188, y, 904, 56)
+            box = self.timeline_row(index)
+            y = box.y
             pg.draw.rect(surface, STEEL if index == selected else "#151e28", box)
             pg.draw.rect(surface, AMBER if index == selected else "#364554", box, 1)
             self.text(surface, card["time"], 209, y + 17, "mono", AMBER)
@@ -257,9 +275,29 @@ class Interface:
         self.text(surface, "Up/Down  Select     Left/Right  Move     Enter  Check or continue     H  Hint",
                   188, 556, "small", MUTED)
 
-    def chapter_complete(self, surface, notice):
-        self.overlay(surface, "Chapter I Complete", "")
-        self.text(surface, "The Missing Experiment", 188, 216, "heading", AMBER)
-        self.wrap(surface, "The incident file separates the accepted credentials from the unresolved question of who used them. The project's disappearance is still unexplained.",
-                  188, 280, 810)
+    @staticmethod
+    def timeline_row(index):
+        return pg.Rect(188, 241 + index * 65, 904, 56)
+
+    def correction(self, surface, elapsed):
+        self.overlay(surface, "Archive Review", "")
+        if elapsed < 0.58:
+            for index in range(3):
+                x = 189 + int(elapsed * 110) + index * 24
+                pg.draw.rect(surface, ("#334656", "#405260", "#354453")[index],
+                             (x, 253 + index * 25, 560 - index * 42, 2))
+        else:
+            self.text(surface, "Correction accepted.", 188, 260, "heading", AMBER)
+            if elapsed >= 1.28:
+                self.text(surface, "Previous explanation withdrawn.", 188, 310, "heading")
+        self.text(surface, "Enter or Esc  Continue", 1092, 577, "small", MUTED, "topright")
+
+    def chapter_complete(self, surface, notice, second=False):
+        self.overlay(surface, "Chapter II Complete" if second else "Chapter I Complete", "")
+        title = "Someone Is Lying" if second else "The Missing Experiment"
+        self.text(surface, title, 188, 216, "heading", AMBER)
+        summary = ("The records disagree about last night. Rs decides to return to his apartment."
+                   if second else
+                   "The incident file leaves open who used the credentials. Saizo has sent a private message.")
+        self.wrap(surface, summary, 188, 280, 810)
         self.text(surface, notice, 188, 419, "body", MUTED)

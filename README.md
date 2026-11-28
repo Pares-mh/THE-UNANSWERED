@@ -2,7 +2,7 @@
 
 **Not every answer is the truth.**
 
-A top-down psychological mystery by Md Pares Mahmud (2023521460120). The playable build includes the apartment prologue and Chapter I, The Missing Experiment.
+A top-down psychological mystery by Md Pares Mahmud (2023521460120). The playable build includes the apartment prologue and Chapters I–II.
 
 ## Launch on Windows
 
@@ -34,6 +34,8 @@ The verified Windows setup uses Python 3.13.9, Pygame Zero 1.2.1, Pygame 2.6.1, 
 | E | Interact with the nearby object or pet Lula |
 | Enter | Continue dialogue, select a menu option, or check a claim |
 | J | Open or close the journal |
+| H | Open a hint, then press again for more detail |
+| M | Open the next chapter message when the journal prompts you |
 | Tab | Open or close the Truth Board after the unknown message |
 | Esc | Close an overlay or pause and resume |
 | Mouse or Up/Down | Select a menu option |
@@ -51,6 +53,12 @@ The verified Windows setup uses Python 3.13.9, Pygame Zero 1.2.1, Pygame 2.6.1, 
 4. Use Tab to check the four Chapter I claims. Review the incident file on the briefing table to finish.
 
 Chapter I saves after the summons, room changes, new evidence, new correct deductions, and completion. Choose **Continue** on the title screen to restore the single local slot. Saves use `.saves/progress.json` and omit dialogue and puzzle drafts. F5 can also save the prologue.
+
+## Play Chapter II
+
+1. Choose **Continue** on the Chapter I completion screen. From a completed Chapter I save, press M. After reading the message, leave the lab and meet Saizo at the courtyard shelter.
+2. Compare the phones, then speak to Mira near the east planter. Inspect the photograph and survey with the mouse or arrow keys and Space. H offers a hint in either puzzle.
+3. Return to the lab workstation, collect its records, and check the four Chapter II claims on the Truth Board. Continue after the deductions to read the final message.
 
 ## Project layout
 

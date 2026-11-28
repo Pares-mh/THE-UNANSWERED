@@ -46,8 +46,8 @@ class Room:
                 self.position = proposal
         self.walk_time = self.walk_time + dt if before != self.position else 0.0
 
-    def nearby(self, extra=()):
-        candidates = (*self.room["objects"], *extra)
+    def nearby(self, extra=(), hidden=()):
+        candidates = [target for target in (*self.room["objects"], *extra) if target["id"] not in hidden]
         item = min(candidates, key=lambda target: self.position.distance_squared_to(target["point"]))
         return item if self.position.distance_squared_to(item["point"]) <= INTERACT_DISTANCE**2 else None
 
@@ -63,9 +63,10 @@ class Room:
 
     def draw_markers(self, elapsed, marked, nearby):
         for item in self.room["objects"]:
-            if item["id"] in marked or item is nearby:
+            active = nearby is not None and nearby["id"] == item["id"]
+            if item["id"] in marked or active:
                 x, y = item["icon"]
-                art.draw_mark(self.canvas, (x, y - 17), elapsed, item is nearby)
+                art.draw_mark(self.canvas, (x, y - 17), elapsed, active)
 
     def present(self, target):
         pg.transform.scale(self.canvas, (WIDTH, HEIGHT), self.frame)

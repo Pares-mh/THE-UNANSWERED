@@ -21,7 +21,8 @@
       {"id": "library", "label": "Read library hours", "point": [117, 153], "icon": [117, 126]},
       {"id": "directory", "label": "Read campus directory", "point": [288, 244], "icon": [288, 232]},
       {"id": "walkway", "label": "Inspect covered walk", "point": [572, 158], "icon": [572, 131]},
-      {"id": "saizo_campus", "label": "Talk to Saizo", "point": [192, 285], "icon": [192, 266], "actor": "saizo"}
+      {"id": "saizo_campus", "label": "Talk to Saizo", "point": [192, 285], "icon": [192, 266], "actor": "saizo"},
+      {"id": "mira_private", "label": "Speak privately with Mira", "point": [550, 253], "icon": [550, 235], "actor": "mira"}
     ]
   },
   "lab": {

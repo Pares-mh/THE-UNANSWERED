@@ -230,19 +230,29 @@ class InvestigationRoom(Room):
         self.rs = rs
         self.shell, self.pieces, self.lights = (campus if name == "campus" else lab)(room)
         self.rain = art.Rain(*PIXEL_SIZE, 138, 742) if name == "campus" else None
+        self.archive_screens = []
+        if name == "lab":
+            for tint in ("#87adab", "#75999b"):
+                image = pg.Surface((33, 32), pg.SRCALPHA)
+                monitor(image, 0, 0, tint)
+                self.archive_screens.append((154, image, (304, 100)))
         self.people = []
         for item in room["objects"]:
             if "actor" in item:
                 actor = item["actor"]
                 frames = art.load_sheet(f"npc_{actor}", art.DIRECTIONS, (24, 33),
                                         partial(npc_frame, self.COATS[actor]))
-                self.people.append(self.sprite_piece(frames, "down", 0, pg.Vector2(item["point"]), (12, 30)))
+                piece = self.sprite_piece(frames, "down", 0, pg.Vector2(item["point"]), (12, 30))
+                self.people.append((item["id"], piece))
         self.reset()
 
-    def draw(self, target, elapsed, marked, nearby=None):
+    def draw(self, target, elapsed, marked, nearby=None, hidden=(), archive=False):
         self.canvas.blit(self.shell, (0, 0))
         player = self.sprite_piece(self.rs, self.facing, self.walk_time, self.position, (12, 30))
-        self.draw_pieces([*self.pieces, *self.people, player])
+        visible_people = [piece for name, piece in self.people if name not in hidden]
+        if archive and self.archive_screens:
+            visible_people.append(self.archive_screens[int(elapsed % 9.5 > 9.2)])
+        self.draw_pieces([*self.pieces, *visible_people, player])
         for index, (x, y) in enumerate(self.lights):
             color = "#9dc39a" if (int(elapsed * 4) + index * 3) % 7 < 4 else "#45685f"
             rect(self.canvas, color, x, y, 2, 1)

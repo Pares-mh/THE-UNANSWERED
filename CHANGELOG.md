@@ -47,3 +47,10 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Recorded Md Pares Mahmud's successful personal playthrough to **Chapter I Complete** and his approval to publish the checkpoint to the private repository.
 - Re-ran all ten regression tests with dummy and native Windows video, checked compilation and dependencies, and verified the native hint and difficulty controls.
 - Tagged the verified build `phase-2-verified`. Manual save/load and audio listening QA remain pending.
+
+## 2026-11-28 · Chapter II · Someone Is Lying
+
+- Added Saizo's private message and courtyard conversation, a side-by-side phone puzzle, and Mira's photograph and survey comparison.
+- Added the archive workstation, five evidence entries, four deductions, the narrator correction, and a final message pointing Rs home.
+- Added mouse selection for timeline cards and Truth Board evidence and verdicts. Preserved both difficulty modes, earlier evidence and deductions, and compatibility with Phase 2 saves.
+- Passed all 12 regression tests with dummy and native Windows video. Verified the legacy-save Chapter II entry in the native game loop and measured both comparison views and the lab at roughly 60 FPS.

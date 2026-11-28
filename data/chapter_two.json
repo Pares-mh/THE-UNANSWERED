@@ -1,0 +1,60 @@
+﻿{
+  "dialogue": {
+    "private_request": [
+      ["Saizo · private message", "Can you come out to the courtyard? By the shelter. I want to ask you something away from the lab."],
+      ["Rs", "I'll be there."]
+    ],
+    "saizo_private": [
+      ["Saizo", "When you said you might go into the lab last night, did you actually go?"],
+      ["Rs", "I remember asking you about university applications. I don't remember saying anything about going in."],
+      ["Saizo", "I thought you were trying to talk yourself out of another late night. I kept the chat. Look."],
+      ["Rs", "Same account, same minute. Mine says applications. Can we keep copies and work out what we each saw?"],
+      ["Saizo", "Yeah. I trust you. I was sure I remembered it because I'd just read it again this morning. Now I don't know which part I'm remembering."]
+    ],
+    "saizo_question": [
+      ["Rs", "Can you remember hearing me say it, or is the line on your phone what comes back?"],
+      ["Saizo", "The line on the screen. I wish I could tell you more than that."],
+      ["Rs", "That helps. Let's keep both copies."]
+    ],
+    "mira_private": [
+      ["Mira", "Rs. Could we talk here a minute? I found a folder of records about events and conversations I can't verify."],
+      ["Mira", "This was in it. The caption puts you inside the restricted research room last night."],
+      ["Rs", "I don't remember entering it. There's writing on the back."],
+      ["Back of the photograph", "You asked the wrong question."],
+      ["Mira", "I pulled the signed layout for that date. Compare it before you decide what the picture is. The archive is open on the equipment workstation if you need the source labels."]
+    ],
+    "archive": [
+      ["Archive workstation · review notes", "Several event entries have blank observer fields. These copies carry review labels, and their source files are absent."],
+      ["Archive workstation · provenance", "One export alternates between 'captured' and 'reconstructed'. Another row is marked 'generated draft' in the source index and 'observed' in the incident export. The reviewer left both unresolved."],
+      ["Narrator", "The records settle it. Every recorded event in this archive was independently observed."],
+      ["Rs", "There should be something in the records that establishes that. I'll check the claim on the Truth Board."]
+    ],
+    "last_message": [
+      ["Unknown sender · new message", "You keep looking for what was taken. Try asking which part of last night you remember without a record to remind you."],
+      ["Rs", "I need to go home. Start with what I can see for myself."]
+    ]
+  },
+  "awards": {
+    "saizo_private": "saizo_account",
+    "mira_private": "restricted_photo",
+    "archive": "archive_provenance"
+  },
+  "evidence": {
+    "saizo_account": ["Saizo's recollection", "Saizo remembers a late lab visit being discussed. Rs remembers applications. Saizo reread his copy this morning and cannot separate the message from his memory of it."],
+    "phone_comparison": ["Paired phone records", "The same Rs and Saizo account pair and 11:39 PM timestamp appear on both devices, with different wording. Neither copy independently authenticates the other's contents."],
+    "restricted_photo": ["Restricted-room photograph", "The caption places Rs in R-204 at 11:52 PM. Rs does not remember entering. The back reads: 'You asked the wrong question.'"],
+    "photo_findings": ["Photograph comparison notes", "The plate, rack and wall display conflict with the signed R-204 survey and installation log. This comparison does not identify who made the photograph."],
+    "archive_provenance": ["Archive provenance review", "Observer fields are blank for some events. Source labels conflict between captured and reconstructed. One generated draft is classified as observed in the export."]
+  },
+  "phone": [
+    {"time": "11:36 PM", "account": "SAIZO", "rs": "Still at your desk?", "saizo": "Still at your desk?"},
+    {"time": "11:39 PM", "account": "RS", "rs": "I might revise my university applications tonight.", "saizo": "I might go to the lab tonight to check on VERITAS."},
+    {"time": "11:41 PM", "account": "SAIZO", "rs": "Tell me how it goes in the morning.", "saizo": "Tell me how it goes in the morning."}
+  ],
+  "claims": [
+    {"text": "The two 11:39 PM messages have identical wording.", "evidence": "phone_comparison", "verdict": "Contradicted", "reason": "The timestamps and accounts match. The words on the two devices differ."},
+    {"text": "Saizo's memory proves that Rs announced a lab visit.", "evidence": "saizo_account", "verdict": "Insufficient Evidence", "reason": "Saizo cannot separate his recollection from rereading the record."},
+    {"text": "The photo's room details match the signed survey and installation log.", "evidence": "photo_findings", "verdict": "Contradicted", "reason": "The room plate, rack position and wall display conflict with the documented reference."},
+    {"text": "Narrator: Every recorded event in this archive was independently observed.", "evidence": "archive_provenance", "verdict": "Insufficient Evidence", "reason": "The archive lacks corroboration for some events and contains unresolved source labels."}
+  ]
+}

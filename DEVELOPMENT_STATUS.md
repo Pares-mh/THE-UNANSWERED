@@ -1,8 +1,25 @@
 ﻿# DEVELOPMENT STATUS
 
-**Last updated** · 2026-11-26 (Asia/Shanghai)
+**Last updated** · 2026-11-28 (Asia/Shanghai)
 
-**Current phase** · Phase 2 finalized. Chapter I is the playable campaign endpoint.
+**Current phase** · Phase 3 implemented locally. Chapter II is the playable campaign endpoint. Owner playtest and push approval are pending.
+
+## Phase 3 · Someone Is Lying
+
+- Continue from the Chapter I completion screen or press M from a completed Chapter I save. Read Saizo's private message and return to the courtyard shelter.
+- Compare matching phone timestamps and account labels, speak privately with Mira, and check three visual discrepancies against the signed room survey and installation log. The archive workstation opens after the photograph comparison.
+- The chapter adds five evidence entries, four deductions, an archive correction, and a final message directing Rs home. Both comparison puzzles support keyboard and mouse controls, progressive hints, optional explanations, and retries.
+- Version 1 saves keep their original behavior. Chapter II saves add optional progression fields and can recover an interrupted correction. Manual save/load on the demo laptop and audio listening QA remain pending.
+- Verification on 2026-11-28 used the Windows project `.venv` with Python 3.13.9, Pygame 2.6.1, and SDL 2.28.4. All 12 tests passed with dummy and native Windows video. Coverage includes both full Chapter II runs, earlier chapters, legacy saves, retry and close flows, evidence gates, and reloading during and after Chapter II. Compilation and `pip check` passed.
+- The native 1280 × 720 `main.py` run used injected input to Continue from a Phase 2 save and open Chapter II and its hint overlay. Visually checked the comparison and correction screens. In 60 FPS-paced runs of 200 measured frames per view, the phone puzzle averaged 60.4 FPS, the photograph 60.6 FPS, and the lab with dialogue 60.7 FPS. Mean update, draw, and display flip costs were 4.21 ms, 2.73 ms, and 2.03 ms respectively.
+- Checkpoints restore completed evidence and deductions. Unsubmitted puzzle selections are session-only. The chapter ends with the objective to return home.
+
+## Phase 3 handoff · 2026-11-28
+
+- Confirmed that local and private GitHub `main` and the `phase-2-verified` tag resolve to `909a317`. No Phase 2 Git tasks remain.
+- Re-ran all ten regression tests in the Windows project `.venv` with SDL dummy video and audio. All passed. The owner's successful Chapter I playthrough and the native Windows check are recorded below.
+- Manual QA remains open for audio listening and for saving after collecting the three lab records, exiting, and using Continue to restore the records and timeline objective.
+- This handoff preceded the Phase 3 implementation. The canonical Chapter II account in `STORY_BIBLE.md` governs the reveal order.
 
 ## Phase 2 checkpoint · 2026-11-26
 
@@ -68,8 +85,8 @@ The Phase 1 repository handoff on 2026-11-26 covered documentation and Git setup
 
 ## Incomplete features
 
-The playable build ends after Chapter I. Later chapters and locations, final art, the four endings, and the Memories gallery remain incomplete.
+The playable build ends after Chapter II. Later chapters and locations, final art, the four endings, and the Memories gallery remain incomplete.
 
 ## Exact next development task
 
-On the demo laptop, collect the three lab records, press F5, exit the game, relaunch, and choose Continue. Verify that Rs returns to the lab with all three records in the journal and that the timeline is the current objective.
+On the demo laptop, Continue from a completed Chapter I save, press M, and play to Chapter II Complete. Exit and relaunch after solving the photograph to verify that its findings and the archive objective survive. Then confirm readiness for the next development phase.

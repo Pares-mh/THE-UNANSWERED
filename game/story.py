@@ -89,6 +89,7 @@ class ChapterOne(Investigation):
         super().__init__(story, "summons", story["awards"])
         self.evidence.update(prologue.evidence)
         self.practice_claims = prologue.claims
+        self.chapter_end = len(self.practice_claims) + len(story["claims"])
         self.complete = False
 
     @property
@@ -101,7 +102,7 @@ class ChapterOne(Investigation):
 
     @property
     def chapter_claims(self):
-        return set(range(len(self.practice_claims), len(self.claims)))
+        return set(range(len(self.practice_claims), self.chapter_end))
 
     @property
     def timeline_available(self):
@@ -112,3 +113,49 @@ class ChapterOne(Investigation):
 
     def ready_to_file(self, solved):
         return "reconstruction" in self.evidence and self.chapter_claims <= solved
+
+
+class ChapterTwo(ChapterOne):
+    ROUTE = ("saizo_account", "phone_comparison", "restricted_photo", "photo_findings", "archive_provenance")
+
+    def __init__(self, first, content):
+        self.chapter_end = first.chapter_end
+        self.practice_claims = first.practice_claims
+        self.chapter_one_claims = first.claims
+        self.content = content
+        combined = {
+            **first.story,
+            "dialogue": first.story["dialogue"] | content["dialogue"],
+            "evidence": first.story["evidence"] | content["evidence"],
+        }
+        Investigation.__init__(self, combined, "private_request", first.awards | content["awards"])
+        self.evidence.update(first.evidence)
+        self.complete = first.complete
+        self.corrected = False
+        self.second_complete = False
+
+    @property
+    def claims(self):
+        claims = self.chapter_one_claims.copy()
+        for claim in self.content["claims"]:
+            if claim["evidence"] not in self.evidence:
+                break
+            claims.append(claim)
+        return claims
+
+    @property
+    def second_claims(self):
+        return set(range(self.chapter_end, self.narrator_claim + 1))
+
+    @property
+    def narrator_claim(self):
+        return self.chapter_end + len(self.content["claims"]) - 1
+
+    def ready_to_end(self, solved):
+        return self.corrected and self.second_claims <= solved
+
+    def valid_progress(self, solved):
+        keys = self.evidence.keys()
+        contiguous = all(previous in keys for previous, current in zip(self.ROUTE, self.ROUTE[1:]) if current in keys)
+        return (contiguous and (not self.corrected or self.narrator_claim in solved)
+                and (not self.second_complete or self.ready_to_end(solved)))
