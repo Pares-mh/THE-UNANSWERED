@@ -8,6 +8,7 @@ import pygame as pg
 from game import art
 from game.apartment import Room
 from game.art import ellipse, line, polygon, rect
+from game.fonts import load_font
 from settings import PIXEL_SIZE
 
 
@@ -116,10 +117,11 @@ def campus(room):
         rect(surface, "#253340", left + 2, top - 27, 3, 32)
         rect(surface, "#705e4e", left - 3, top - 29, 13, 5)
         rect(surface, "#ceb587", left - 1, top - 27, 9, 2)
-    rect(surface, "#263746", 281, 226, 15, 15)
-    rect(surface, "#596c71", 279, 223, 19, 8)
-    for top in (225, 228):
-        line(surface, "#acb0a0", (282, top), (294, top))
+    if not room.get("missing_directory"):
+        rect(surface, "#263746", 281, 226, 15, 15)
+        rect(surface, "#596c71", 279, 223, 19, 8)
+        for top in (225, 228):
+            line(surface, "#acb0a0", (282, top), (294, top))
     return surface, [], []
 
 
@@ -228,10 +230,11 @@ class InvestigationRoom(Room):
     def __init__(self, name, room, rs):
         super().__init__(room)
         self.rs = rs
-        outdoors = name in ("campus", "campus_night")
+        outdoors = name in ("campus", "campus_night", "campus_glitch")
         self.shell, self.pieces, self.lights = (campus if outdoors else lab)(room)
         self.rain = art.Rain(*PIXEL_SIZE, 138, 742) if outdoors else None
         self.name = name
+        self.recurrence = name in ("loop317", "campus_glitch", "lab_glitch")
         if name in ("campus_night", "lab_night", "restricted", "room317"):
             tint = (114, 132, 164) if name.endswith("_night") else (153, 85, 106)
             self.shell.fill(tint, special_flags=pg.BLEND_RGB_MULT)
@@ -250,8 +253,31 @@ class InvestigationRoom(Room):
             for x in range(94, 333, 47):
                 rect(self.shell, "#242436", x, 65, 36, 17)
                 line(self.shell, "#634953", (x + 4, 80), (x + 30, 80))
-        if name in ("campus_night", "lab_night", "restricted", "room317"):
+        elif self.recurrence:
+            tint = (132, 143, 171) if outdoors else (150, 139, 162)
+            self.shell.fill(tint, special_flags=pg.BLEND_RGB_MULT)
+            if name == "loop317":
+                self.paint_conduit()
+                rect(self.shell, "#3a3546", 373, 109, 22, 28)
+                rect(self.shell, "#171b25", 376, 111, 16, 23)
+                for y in range(115, 132, 4):
+                    line(self.shell, "#675b68", (378, y), (390, y))
+        elif name == "control":
+            self.shell.fill((115, 133, 151), special_flags=pg.BLEND_RGB_MULT)
+            rect(self.shell, "#1c2934", 212, 49, 216, 48)
+            rect(self.shell, "#64717b", 218, 55, 204, 36)
+            rect(self.shell, "#303b46", 222, 58, 196, 29)
+            line(self.shell, "#3e4b54", (281, 86), (309, 58), 2)
+            line(self.shell, "#3b4752", (299, 86), (327, 58), 2)
+            self.recording = self.load_recording()
+        if self.recurrence or name in ("campus_night", "lab_night", "restricted", "room317", "control"):
             self.load_backdrop(name)
+        if self.recurrence:
+            self.distortion = self.shell.subsurface((85, 75, 184, 6)).copy()
+        if name == "campus_glitch":
+            clock_font = load_font("IBMPlexMono-Regular.ttf", 11)
+            self.clock_faces = tuple(clock_font.render(f"03:17:{second:02d}", False, "#d5b486")
+                                     for second in range(3))
         self.monitor_faces = [
             pg.Rect(x + offset + 3, y - 10, 27, 13)
             for item in room["furniture"] if item["kind"] == "terminal"
@@ -285,6 +311,26 @@ class InvestigationRoom(Room):
         if replacement.get_size() == PIXEL_SIZE:
             self.shell = replacement
 
+    def load_recording(self):
+        path = art.ROOT / "images" / "original_rs_recording.png"
+        if path.is_file():
+            try:
+                image = pg.image.load(str(path)).convert_alpha()
+                if image.get_size() == (112, 34):
+                    return image
+            except (OSError, pg.error):
+                pass
+        image = pg.Surface((112, 34)).convert()
+        image.fill("#222f3b")
+        for y in range(2, 34, 3):
+            line(image, "#2e3f4a", (0, y), (111, y))
+        portrait = self.rs["down"][0].copy()
+        portrait.fill((173, 191, 205, 255), special_flags=pg.BLEND_RGBA_MULT)
+        image.blit(portrait, (44, 5))
+        rect(image, "#ae8779", 7, 6, 3, 2)
+        rect(image, "#4b6173", 89, 24, 15, 2)
+        return image
+
     def paint_door(self, x, frame):
         rect(self.shell, frame, x - 23, 54, 46, 52)
         rect(self.shell, "#131723", x - 20, 57, 40, 48)
@@ -301,8 +347,21 @@ class InvestigationRoom(Room):
         for x in range(225, 420, 8):
             line(self.shell, "#65404b", (x, 313), (x + 4, 309))
 
-    def draw(self, target, elapsed, marked, nearby=None, hidden=(), archive=False, diagnostic_power=False):
+    def draw(self, target, elapsed, marked, nearby=None, hidden=(), archive=False, diagnostic_power=False,
+             recording=False):
         self.canvas.blit(self.shell, (0, 0))
+        if self.recurrence and 7.8 < elapsed % 8.0 < 7.94:
+            self.canvas.blit(self.distortion, (89, 75))
+        if self.name == "campus_glitch":
+            rect(self.canvas, "#212731", 249, 109, 59, 19)
+            rect(self.canvas, "#4b555d", 250, 110, 57, 17)
+            rect(self.canvas, "#212731", 251, 111, 55, 15)
+            self.canvas.blit(self.clock_faces[int(elapsed) % 3], (253, 111))
+        if self.name == "control":
+            if recording:
+                self.canvas.blit(self.recording, (264, 56))
+            else:
+                rect(self.canvas, "#b99373", 361, 73, 3, 2)
         player = self.sprite_piece(self.rs, self.facing, self.walk_time, self.position, (12, 30))
         visible_people = [piece for name, piece in self.people if name not in hidden]
         if archive and self.archive_screens:
@@ -319,7 +378,7 @@ class InvestigationRoom(Room):
             color = palette[(int(elapsed * 3) + index * 3) % 7 >= 4]
             rect(self.canvas, color, x, y, 2, 1)
         if self.rain:
-            if self.name == "campus_night" or "home_gate" not in hidden:
+            if self.name in ("campus_night", "campus_glitch") or "home_gate" not in hidden:
                 rect(self.canvas, "#435864", 296, 319, 48, 4)
                 line(self.canvas, "#9b8870", (296, 322), (344, 322))
                 polygon(self.canvas, "#b7a383", [(315, 313), (325, 313), (320, 317)])

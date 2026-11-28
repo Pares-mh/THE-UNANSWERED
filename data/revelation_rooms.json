@@ -1,0 +1,41 @@
+{
+  "loop317": {
+    "base":"room317", "label":"ROOM 317 · RECURRENCE", "start":[319,222],
+    "objects":[
+      {"id":"replay_trace","label":"Check Saizo's last position","sign":"RACK SPEAKER","point":[383,179],"icon":[383,155]},
+      {"id":"loop_exit","label":"Go to the university courtyard","sign":"COURTYARD  ↓","point":[319,322],"icon":[319,324]}
+    ]
+  },
+  "campus_glitch": {
+    "base":"campus", "label":"UNIVERSITY COURTYARD · RECURRENCE", "start":[320,282], "missing_directory":true,
+    "objects":[
+      {"id":"loop_entry","label":"Return to Room 317","sign":"ROOM 317  ↓","point":[320,319],"icon":[320,320]},
+      {"id":"clock_trace","label":"Observe the courtyard clock","sign":"COURTYARD CLOCK","point":[276,181],"icon":[276,155]},
+      {"id":"loop_lab","label":"Enter the research lab","sign":"RESEARCH LAB","point":[320,149],"icon":[320,119]}
+    ]
+  },
+  "lab_glitch": {
+    "base":"lab", "label":"VERITAS RESEARCH LAB · RECURRENCE", "start":[319,299],
+    "objects":[
+      {"id":"loop_campus","label":"Return to the university courtyard","sign":"COURTYARD  ↓","point":[319,322],"icon":[319,324]},
+      {"id":"sender_cache","label":"Read the preserved message cache","sign":"MESSAGE CACHE","point":[145,164],"icon":[145,135]},
+      {"id":"live_binding","label":"Run the live identity test","sign":"LIVE SESSION TEST","point":[322,167],"icon":[322,144]},
+      {"id":"fifth_log","label":"Finish the investigation log","sign":"INVESTIGATION LOG","point":[477,226],"icon":[477,219]}
+    ]
+  },
+  "control": {
+    "label":"VERITAS CONTROL ROOM", "floor":[45,105,550,223], "start":[319,284],
+    "furniture":[
+      {"kind":"rack","box":[73,105,32,75]},
+      {"kind":"rack","box":[124,105,32,75]},
+      {"kind":"terminal","box":[249,116,143,41]},
+      {"kind":"rack","box":[488,105,32,75]},
+      {"kind":"rack","box":[539,105,32,75]},
+      {"kind":"briefing","box":[405,236,143,38]}
+    ],
+    "objects":[
+      {"id":"original_record","label":"Play the original Rs recording","sign":"RECORDING PLAYER","point":[320,171],"icon":[320,138]},
+      {"id":"final_reconstruction","label":"Reconstruct the VERITAS investigation","sign":"RECONSTRUCTION TABLE","point":[472,223],"icon":[472,213]}
+    ]
+  }
+}

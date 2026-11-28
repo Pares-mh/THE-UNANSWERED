@@ -92,3 +92,10 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Recorded Md Pares Mahmud's successful Chapter IV playthrough and approval to push to the private repository.
 - Re-ran all 20 tests with dummy and native Windows video. Tagged the approved checkpoint `phase-5-verified`.
 - Manual normal-slot save/load and audio listening QA remain pending.
+
+## 2026-11-28 · Chapters V and VI · The Final Revelation
+
+- Continued from Room 317 into three recurrence areas with a looping 03:17 clock, observable contradictions, and evidence-led Truth Board deductions.
+- Added a live console test, the VERITAS control room, a recorded scene, and a five-part reconstruction with ten journal records available in the puzzle.
+- Added automatic Chapter V and VI checkpoints, version 1 save compatibility, and nine isolated developer previews. The playable campaign ends at Chapter VI Complete.
+- Passed 25 regression tests with dummy and native Windows video. Verified the Chapter IV handoff and Chapter VI reconstruction in the native game loop. Owner playthrough, manual normal-slot save/load, and audio listening remain pending.

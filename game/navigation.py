@@ -4,6 +4,8 @@ from collections import deque
 
 import pygame as pg
 
+from game.revelation import tasks as revelation_tasks
+
 
 class Routes:
     STEP = 8
@@ -51,6 +53,8 @@ class Routes:
 
 def required_stop(game):
     evidence = game.story.evidence
+    if game.in_revelation:
+        return game.revelation_step[0]
     if game.in_chapter_four:
         return game.wing_target
     if game.in_chapter_three:
@@ -89,6 +93,8 @@ def required_stop(game):
 
 def chapter_tasks(game):
     evidence = game.story.evidence
+    if game.in_revelation:
+        return revelation_tasks(game.story, game.solved)
     if game.in_chapter_four:
         return "Chapter IV", (
             ("Meet Saizo at the courtyard shelter", game.story.met_saizo),

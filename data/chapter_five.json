@@ -1,0 +1,50 @@
+{
+  "dialogue": {
+    "loop_opening": [
+      ["Rs", "Saizo? I won't leave without checking."],
+      ["VERITAS", "The lights are back. Your companion is waiting by the racks."],
+      ["Rs", "The exit sign says courtyard. We came in through a corridor."]
+    ],
+    "replay_trace": [
+      ["Saizo · speaker", "I'll stay by the racks. Let me know when you can read the screen."],
+      ["Rs", "Saizo, can you hear me?"],
+      ["Saizo · speaker", "I'll stay by the racks. Let me know when you can read the screen."],
+      ["Observation", "The speaker repeats the same breath and words. No one is beside the racks."]
+    ],
+    "clock_trace": [
+      ["VERITAS", "The courtyard clock is running normally. You are early."],
+      ["Observation", "03:17:00. 03:17:01. 03:17:02. Then 03:17:00 again. The wall where the courtyard directory stood is bare."],
+      ["Rs", "I'll record what I see. I don't have to agree with the explanation."]
+    ],
+    "sender_cache": [
+      ["Receipt archive · 11:48 PM", "‘Tomorrow, they will ask you what happened at 03:17 AM.’ ‘You keep looking for what was taken.’ ‘Memories are not evidence of the present.’"],
+      ["Cache export", "All three receipts match the messages Rs received. Export author: RS-016. Destination: next simulated subject."],
+      ["RS-016 · saved message", "I was the one who warned you. I copied my drafts to an outgoing cache that survives the reset. The next session picks them up when its clock reaches 11:48."],
+      ["RS-016 · saved message", "I couldn't finish. I left the message so you'd have something I didn't: a reason to check the story before it felt like yours."],
+      ["Rs", "You knew I'd want to believe it."]
+    ],
+    "fifth_log": [
+      ["Rs", "RS-017. I wanted a name that meant the room was wrong about me."],
+      ["Rs", "I still remember Saizo beside the rack. I can write down what I saw and leave space for what I don't know."],
+      ["Session log", "Investigation recorded. The live session can open the VERITAS control room."]
+    ]
+  },
+  "awards": {
+    "replay_trace": "replay_trace",
+    "clock_trace": "clock_trace",
+    "sender_cache": "sender_cache",
+    "fifth_log": "fifth_log"
+  },
+  "evidence": {
+    "replay_trace": ["Empty rack and audio loop", "After the light drop Saizo was absent from the racks. The speaker repeated the same breath and words without answering. His fate is unverified."],
+    "clock_trace": ["Repeating courtyard clock", "The courtyard clock went from 03:17:00 to 03:17:02 and back to 03:17:00. The courtyard directory was absent."],
+    "sender_cache": ["RS-016 outgoing cache", "Three 11:48 PM receipts match the anonymous messages. The attributed export identifies RS-016 as the previous simulated subject. Queued drafts survive reset and are delivered to the next session at 11:48."],
+    "live_binding": ["Live response receipt", "The isolated live-input channel echoed the symbol Rs had just chosen. The receipt binds that input to RS-017, the same subject marked ACTIVE in the separate folder index."],
+    "fifth_log": ["Chapter V investigation log", "Rs recorded his verified session identity and kept Saizo's fate open. The control room access is available."]
+  },
+  "claims": [
+    {"text":"Saizo is beside the racks and speaking to Rs now.","evidence":"replay_trace","verdict":"Contradicted","reason":"The rack area was empty. The identical audio is a replay, and Saizo's whereabouts are unknown."},
+    {"text":"The courtyard clock advanced normally during the observation.","evidence":"clock_trace","verdict":"Contradicted","reason":"It returned to 03:17:00 within seconds."},
+    {"text":"RS-017 identifies the simulated subject carrying out the live test.","evidence":"live_binding","verdict":"Verified","reason":"The receipt ties Rs's new input to the same active identity. A static folder alone could not establish that."}
+  ]
+}

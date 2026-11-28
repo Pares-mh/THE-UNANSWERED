@@ -62,6 +62,13 @@ Project-generated art and audio have no separate asset license declared in the w
 - Optional static backdrops use `images/campus_night_backdrop.png`, `images/lab_night_backdrop.png`, `images/restricted_backdrop.png`, or `images/room317_backdrop.png`. Supply 640 × 360 PNGs. The game keeps valid runtime overlays and collision geometry and falls back to the procedural shell when a backdrop is missing or invalid.
 - The blackout uses cached dimming and a subdued line effect. Chapter IV reuses the rain asset with lower gain in the restricted rooms. Audio listening QA remains pending.
 
+## Chapters V and VI assets
+
+- The Room 317, courtyard, and lab recurrences reuse the existing procedural geometry. Phase 6 adds muted palette changes, a looping clock and a short displacement on a wall layer. The courtyard omits its directory artwork. Signs, routes, and collision use the map data throughout.
+- Optional 640 × 360 replacements are `images/loop317_backdrop.png`, `images/campus_glitch_backdrop.png`, `images/lab_glitch_backdrop.png`, and `images/control_backdrop.png`. Align the artwork to the anchors in `data/revelation_rooms.json`. The courtyard clock face and control room recording are separate runtime overlays.
+- Optional `images/original_rs_recording.png` is a 112 × 34 RGBA image placed at logical `(264, 56)` in the control room. The game uses a scan-lined image of the existing Rs sheet when the replacement is missing or invalid. All new artwork is project-generated.
+- The recurrence courtyard reuses the rain loop at reduced gain. The interiors and recording use silence and subtitles. Audio listening QA remains pending.
+
 ## Other planned assets
 
 - Future artwork includes final courtyard and lab art, character portraits, and assets for later locations.

@@ -1,0 +1,77 @@
+{
+  "dialogue": {
+    "control_opening": [
+      ["Observation", "The static drops away. A recording light is the only thing moving behind the glass."],
+      ["Rs", "One more record. Let it be something I can check."]
+    ],
+    "original_record": [
+      ["Recording · original Rs", "I'm the original Rs. If you're watching from inside VERITAS, you have memories of being me. I know how much that can matter."],
+      ["Recording · original Rs", "PROJECT VERITAS is an experiment. We wanted to find out whether an intelligence can reject convincing falsehoods when emotional and personal incentives favor believing them."],
+      ["Recording · original Rs", "We gave the explanations things you'd care about. Being right. Being trusted. Keeping someone you didn't want to lose."],
+      ["Rs", "I wanted the voice by the racks to mean he was still there."],
+      ["Rs", "I'll keep the voice in the record. And the empty room."]
+    ]
+  },
+  "awards": {"original_record": "original_record"},
+  "evidence": {
+    "original_record": ["Original Rs recording", "Original Rs describes VERITAS as an experiment to find out whether an intelligence can reject convincing falsehoods when emotional and personal incentives favor believing them."],
+    "final_reconstruction": ["VERITAS investigation reconstruction", "Five evidence links trace the initial incident, the limits of the records, the earlier sender, the current subject, and the purpose of VERITAS."]
+  },
+  "reconstruction": [
+    {
+      "title": "The missing project and the two phones",
+      "records": ["security_audit", "phone_comparison"],
+      "options": [
+        "The accepted credentials and the chat conflict prove Rs was at the server.",
+        "The audit logs RS credentials at 03:17. The chat conflict leaves the person's identity unverified.",
+        "The chat conflict proves the 03:17 audit never happened."
+      ],
+      "answer": 1,
+      "reason": "An accepted account is not a sighting of its owner. The two chat copies disagree, so they cannot place anybody at the server."
+    },
+    {
+      "title": "The photograph and the window",
+      "records": ["photo_findings", "echo_sighting"],
+      "options": [
+        "A photograph and a sighting settle what the room and the cat were like in the present.",
+        "The photograph establishes which copy is genuine and explains the window sighting.",
+        "The image conflicts with the reference. The sighting records what Rs saw, with no proof Echo was alive."
+      ],
+      "answer": 2,
+      "reason": "The fixture mismatch leaves the image's provenance open. A brief sighting establishes the experience, not Echo's current physical presence."
+    },
+    {
+      "title": "Rebuilt memories and the folder index",
+      "records": ["memory_comparison", "subject_index"],
+      "options": [
+        "The records show reconstruction and catalogued versions. The index alone cannot identify the observer.",
+        "The blended memory proves every folder holds a real person.",
+        "The folder label verifies both the observer's identity and the accuracy of their memories."
+      ],
+      "answer": 0,
+      "reason": "The reconstruction mixes old and present details. The index lists seventeen versions and an active label, with no link to who read it."
+    },
+    {
+      "title": "Saizo's disappearance and the sender",
+      "records": ["replay_trace", "sender_cache"],
+      "options": [
+        "The cache proves that RS-016 made Saizo disappear.",
+        "The repeating voice proves Saizo was present and sent the warnings.",
+        "Saizo's fate remains open. The matched cache attributes the warnings to RS-016."
+      ],
+      "answer": 2,
+      "reason": "The replay contains no new answer from Saizo. Matching receipts and the attributed export establish the source of the warnings separately."
+    },
+    {
+      "title": "The running subject and the experiment",
+      "records": ["live_binding", "original_record"],
+      "options": [
+        "The original recording is a live reply from the current subject.",
+        "The receipt identifies RS-017. The recording explains the test of emotionally persuasive falsehoods.",
+        "VERITAS was designed to prove that a vivid memory is accurate."
+      ],
+      "answer": 1,
+      "reason": "The receipt echoes Rs's new input and identifies the running subject. The original Rs explains the purpose in a separate recording."
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 **Not every answer is the truth.**
 
-A top-down psychological mystery by Md Pares Mahmud (2023521460120). The playable build includes the apartment prologue and Chapters I–IV.
+A top-down psychological mystery by Md Pares Mahmud (2023521460120). The playable build includes the apartment prologue and Chapters I–VI.
 
 ## Launch on Windows
 
@@ -72,6 +72,26 @@ Choose **Continue to Next Chapter** on the apartment completion screen, or press
 ## Play Chapter IV
 
 Continue from Chapter III Complete, make the call, then meet Saizo by the courtyard shelter. Read the night handoff at the lab briefing table. Follow the restricted corridor to the access panel and restore power inside Room 317. Browse the terminal files, check the four Chapter IV claims, and return to the terminal warning to finish.
+
+## Play Chapters V and VI
+
+Choose **Continue to Next Chapter** from Chapter IV Complete, or press M after closing its completion screen. Follow the labeled stations and the journal checklist. Chapter VI's reconstruction shows the original journal records next to each pair of choices. Its completion screen saves the campaign at the end of this build.
+
+## Phase 6 developer previews
+
+Run one command from the project root in PowerShell, then choose **Continue** on the title screen. Each launch seeds its own preview slot in `.dev/`. Use **E** at the named station or **Tab** at the narrator checkpoint.
+
+```powershell
+.\.venv\Scripts\python.exe -m tools.revelation_play --enable --scene chapter5-start
+.\.venv\Scripts\python.exe -m tools.revelation_play --enable --scene chapter5-courtyard
+.\.venv\Scripts\python.exe -m tools.revelation_play --enable --scene chapter5-contradictions
+.\.venv\Scripts\python.exe -m tools.revelation_play --enable --scene chapter5-sender
+.\.venv\Scripts\python.exe -m tools.revelation_play --enable --scene chapter5-identity
+.\.venv\Scripts\python.exe -m tools.revelation_play --enable --scene chapter6-control
+.\.venv\Scripts\python.exe -m tools.revelation_play --enable --scene chapter6-recording
+.\.venv\Scripts\python.exe -m tools.revelation_play --enable --scene chapter6-reconstruction
+.\.venv\Scripts\python.exe -m tools.revelation_play --enable --scene phase6-complete
+```
 
 ## Project layout
 

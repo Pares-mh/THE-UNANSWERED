@@ -16,6 +16,7 @@ from game.interface import Interface
 from game.memory import MemoryComparison
 from game.navigation import Routes, TUTORIAL_STEPS, chapter_tasks, required_stop
 from game.night_apartment import NightApartment
+from game.revelation import DOORS, IdentityTest, Reconstruction, Revelation, next_step
 from game.room317 import AccessPuzzle, CircuitPuzzle, DiagnosticViewer
 from game.saves import SaveError, SaveSlot
 from game.story import ChapterFour, ChapterOne, ChapterThree, ChapterTwo, Prologue, load_content
@@ -42,6 +43,7 @@ class Mode(Enum):
     CHAPTER_FOUR_TITLE = auto()
     DIAGNOSTICS = auto()
     WING_BLACKOUT = auto()
+    REVELATION_TITLE = auto()
 
 
 class Game:
@@ -69,6 +71,9 @@ class Game:
         self.third_content = load_content("chapter_three")
         self.fourth_content = load_content("chapter_four")
         self.fourth_rooms = load_content("chapter_four_rooms")
+        self.fifth_content = load_content("chapter_five")
+        self.sixth_content = load_content("chapter_six")
+        self.revelation_rooms = load_content("revelation_rooms")
         self.photo_images = None
         self.room_content = load_content("chapter_rooms")
         self.rooms = {"apartment": self.apartment, "home": self.apartment}
@@ -118,6 +123,7 @@ class Game:
         self.explanation = ""
         self.journal_page = 0
         self.checkpoint_saved = None
+        self.reconstruction = None
         self.set_rain()
 
     def room(self, area):
@@ -128,6 +134,12 @@ class Game:
                 self.rooms[area] = NightApartment(room)
             elif area == "iv_home":
                 self.rooms[area] = Apartment({**self.apartment.room, **self.fourth_rooms[area]})
+            elif area in self.revelation_rooms:
+                room = self.revelation_rooms[area]
+                base = room.get("base")
+                source = self.room_content.get(base, self.fourth_rooms.get(base, {}))
+                self.rooms[area] = InvestigationRoom(area, {**source, **room, "time": "03:17 AM"},
+                                                      self.apartment.rs)
             elif area in self.fourth_rooms:
                 source = self.room_content.get(area.removesuffix("_night"), {})
                 self.rooms[area] = InvestigationRoom(area, {**source, **self.fourth_rooms[area], "time": "NIGHT"},
@@ -138,6 +150,8 @@ class Game:
 
     @property
     def guide(self):
+        if self.in_revelation:
+            return self.revelation_step[1]
         if self.in_chapter_four:
             return chapter_four_guide(self.area, self.story, self.solved, self.wing_target)
         if self.in_chapter_three:
@@ -189,6 +203,14 @@ class Game:
     @property
     def in_chapter_four(self):
         return isinstance(self.story, ChapterFour)
+
+    @property
+    def in_revelation(self):
+        return isinstance(self.story, Revelation)
+
+    @property
+    def revelation_step(self):
+        return next_step(self.area, self.story, self.solved)
 
     @property
     def wing_target(self):
@@ -248,7 +270,9 @@ class Game:
 
     def set_rain(self, quiet=False):
         if self.rain_channel:
-            if quiet:
+            if self.in_revelation or self.mode == Mode.REVELATION_TITLE:
+                volume = 0.34 if self.area == "campus_glitch" and not quiet else 0.0
+            elif quiet:
                 volume = 0.06 if self.in_chapter_four else 0.24
             else:
                 volume = {"room317": 0.32, "restricted": 0.48, "night": 0.65}.get(self.area, 1.0)
@@ -300,11 +324,11 @@ class Game:
             self.morning_time += dt
             if self.morning_time >= 3.4:
                 self.start_chapter()
-        if self.mode in (Mode.CHAPTER_TWO_TITLE, Mode.CHAPTER_THREE_TITLE, Mode.CHAPTER_FOUR_TITLE,
+        if self.mode in (Mode.CHAPTER_TWO_TITLE, Mode.CHAPTER_THREE_TITLE, Mode.CHAPTER_FOUR_TITLE, Mode.REVELATION_TITLE,
                          Mode.CORRECTION, Mode.ECHO_SCENE, Mode.WING_BLACKOUT):
             self.scene_time += dt
             duration = {Mode.CHAPTER_TWO_TITLE: 2.0, Mode.CHAPTER_THREE_TITLE: 2.25,
-                        Mode.CHAPTER_FOUR_TITLE: 2.25, Mode.WING_BLACKOUT: 2.0,
+                        Mode.CHAPTER_FOUR_TITLE: 2.25, Mode.REVELATION_TITLE: 2.25, Mode.WING_BLACKOUT: 2.0,
                         Mode.CORRECTION: 3.2, Mode.ECHO_SCENE: 1.35 if getattr(self, "echo_arriving", False) else 0.90}
             if self.scene_time >= duration[self.mode]:
                 self.finish_scene()
@@ -343,7 +367,8 @@ class Game:
         else:
             archive = self.in_chapter_two and "photo_findings" in self.story.evidence
             self.world.draw(surface, self.elapsed, marked, nearby, self.hidden_objects, archive=archive,
-                            diagnostic_power="power317" in self.story.evidence)
+                            diagnostic_power="power317" in self.story.evidence,
+                            recording=self.story.dialogue == "original_record" and self.story.line < 3)
         if self.mode == Mode.MORNING:
             self.interface.morning(surface, self.morning_time)
             return
@@ -355,6 +380,11 @@ class Game:
             return
         if self.mode == Mode.CHAPTER_FOUR_TITLE:
             self.interface.chapter_card(surface, self.scene_time, "CHAPTER IV", "Room 317", "LATER THAT NIGHT")
+            return
+        if self.mode == Mode.REVELATION_TITLE:
+            chapter, title = ("CHAPTER VI", "The Real Question") if self.in_revelation else (
+                "CHAPTER V", "The Seventeenth Version")
+            self.interface.chapter_card(surface, self.scene_time, chapter, title, "03:17 AM")
             return
         if self.mode == Mode.WING_BLACKOUT:
             self.interface.wing_blackout(surface, self.scene_time)
@@ -372,7 +402,9 @@ class Game:
         else:
             location = self.world.room["label"]
             time = self.world.room["time"]
-            if self.in_chapter_two and self.area == "lab":
+            if self.area == "campus_glitch":
+                time = f"03:17:{int(self.elapsed) % 3:02d} AM"
+            elif self.in_chapter_two and self.area == "lab":
                 slipped = self.elapsed % 11 > 10.3 and not self.story.corrected
                 time = "08:05 AM" if slipped else "08:06 AM"
         guide = self.guide
@@ -407,7 +439,8 @@ class Game:
             self.interface.puzzle_controls(surface, self.puzzle_actions, self.pointer)
         elif self.mode == Mode.CHAPTER_COMPLETE:
             self.interface.chapter_complete(surface, *chapter_tasks(self), self.checkpoint_saved, self.area == "home")
-            caption = ("Find the Apartment Exit" if self.in_chapter_two and self.area in ("lab", "campus")
+            caption = ("Chapter VII unavailable" if self.in_revelation and self.story.chapter == 6 else
+                       "Find the Apartment Exit" if self.in_chapter_two and self.area in ("lab", "campus")
                        else "Continue to Next Chapter")
             self.interface.puzzle_controls(surface, self.puzzle_actions, self.pointer, {"Continue": caption})
         elif self.mode == Mode.COMPARISON:
@@ -415,7 +448,9 @@ class Game:
                 self.comparison.draw(self.interface, surface, self.feedback, self.photo_images)
             else:
                 self.comparison.draw(self.interface, surface, self.feedback)
-            self.interface.puzzle_controls(surface, self.puzzle_actions, self.pointer)
+            captions = {"Earlier": "Prev pair", "Later": "Next pair"} if isinstance(
+                self.comparison, Reconstruction) else None
+            self.interface.puzzle_controls(surface, self.puzzle_actions, self.pointer, captions)
         elif self.mode == Mode.DIAGNOSTICS:
             self.diagnostics.draw(self.interface, surface, self.feedback)
             self.interface.puzzle_controls(surface, self.puzzle_actions, self.pointer)
@@ -426,6 +461,9 @@ class Game:
         if self.difficulty == Difficulty.DETECTIVE or self.area == "home":
             return ()
         collected = self.story.evidence
+        if self.in_revelation:
+            return tuple(item["id"] for item in self.world.room["objects"]
+                         if item["id"] not in self.explored and item["id"] not in collected)
         if self.in_chapter_four:
             return tuple(item["id"] for item in self.world.room["objects"] if
                          item["id"] not in self.explored and item["id"] not in self.hidden_objects)
@@ -564,8 +602,11 @@ class Game:
         if key == keys.F5 and self.mode in (Mode.APARTMENT, Mode.PAUSE) and not self.story.dialogue:
             previous = self.tutorial_events.copy()
             self.tutorial_event("save")
-            if not self.save_game(announce=True):
+            saved = self.save_game(announce=True)
+            if not saved:
                 self.tutorial_events = previous
+            if self.in_revelation and self.story.chapter_complete:
+                self.checkpoint_saved = saved
             return
         if self.buttons:
             if key in (keys.UP, keys.W):
@@ -648,13 +689,13 @@ class Game:
             elif self.diagnostics.move(key):
                 self.open_diagnostic_file()
             return
-        if self.mode in (Mode.CHAPTER_TWO_TITLE, Mode.CHAPTER_THREE_TITLE, Mode.CHAPTER_FOUR_TITLE,
+        if self.mode in (Mode.CHAPTER_TWO_TITLE, Mode.CHAPTER_THREE_TITLE, Mode.CHAPTER_FOUR_TITLE, Mode.REVELATION_TITLE,
                          Mode.CORRECTION, Mode.ECHO_SCENE, Mode.WING_BLACKOUT):
             if key in (keys.RETURN, keys.ESCAPE):
                 self.finish_scene()
             return
         if self.mode == Mode.CHAPTER_COMPLETE:
-            if key in (keys.RETURN, keys.ESCAPE):
+            if key == keys.ESCAPE or key == keys.RETURN and self.puzzle_actions["Continue"]:
                 self.puzzle_action("Continue" if key == keys.RETURN else "Close")
             return
 
@@ -706,7 +747,15 @@ class Game:
                 self.message_sound.play()
         elif collected:
             self.notify("Evidence added to Journal")
-        if self.in_chapter_four and not self.story.dialogue:
+        if self.in_revelation and not self.story.dialogue:
+            if collected in ("clock_trace", "replay_trace"):
+                self.select_fifth_claim()
+            if collected == "fifth_log":
+                self.mode = Mode.CHAPTER_COMPLETE
+                self.checkpoint_saved = self.save_game()
+            elif collected or first_visit:
+                self.save_game()
+        elif self.in_chapter_four and not self.story.dialogue:
             self.finish_wing_dialogue(dialogue, collected, first_visit)
         elif self.in_chapter_three and not self.story.dialogue:
             self.finish_night_dialogue(dialogue, collected, first_visit)
@@ -757,6 +806,11 @@ class Game:
         if available:
             self.claim_index = min(available - self.solved, default=min(available))
 
+    def select_fifth_claim(self):
+        available = self.story.fifth_claims.intersection(range(len(self.story.claims)))
+        if available:
+            self.claim_index = min(available - self.solved, default=max(available))
+
     def finish_wing_dialogue(self, dialogue, collected, first_visit):
         if dialogue == "meet317":
             self.story.met_saizo = True
@@ -795,7 +849,12 @@ class Game:
                 self.solved.add(self.claim_index)
                 if self.area != "apartment" and is_new:
                     self.save_game()
-                if self.in_chapter_four and is_new and self.story.ready_for_warning(self.solved):
+                if self.in_revelation and is_new and self.claim_index in self.story.fifth_claims:
+                    if self.story.fifth_claims <= self.solved:
+                        self.notify("Identity verified. The investigation log is ready.")
+                    elif self.story.cache_unlocked(self.solved):
+                        self.notify("Message cache unlocked in the research lab.")
+                elif self.in_chapter_four and is_new and self.story.ready_for_warning(self.solved):
                     self.notify("A new warning entry is available on the diagnostic terminal.")
                 elif self.in_chapter_three and not self.in_chapter_four and is_new and self.story.ready_for_message(self.solved):
                     self.notify("New message. Check the phone on the coffee table.")
@@ -827,6 +886,9 @@ class Game:
 
     @property
     def board_done(self):
+        if self.in_revelation:
+            active_claims = self.story.fifth_claims & set(range(len(self.story.claims)))
+            return bool(active_claims) and active_claims <= self.solved
         if self.in_chapter_four:
             return self.story.ready_for_warning(self.solved)
         if self.in_chapter_three:
@@ -838,6 +900,8 @@ class Game:
 
     @property
     def board_completion(self):
+        if self.in_revelation:
+            return "Available claims checked. Close the board and follow the current objective."
         if self.in_chapter_four:
             return ("Chapter IV deductions complete. Read the warning at the diagnostic terminal."
                     if not self.story.fourth_complete else "Chapter IV deductions complete.")
@@ -875,12 +939,14 @@ class Game:
                 actions["Ask Saizo"] = True
             if isinstance(self.comparison, CircuitPuzzle):
                 actions["Reset"] = not self.comparison.done
+            if isinstance(self.comparison, Reconstruction):
+                actions.update(Earlier=True, Later=True)
             return actions
         if self.mode == Mode.DIAGNOSTICS:
             return {"Explain": True, "Hint": True,
                     "Continue": self.diagnostics.selected == 19 and not self.story.disappeared, "Close": True}
         if self.mode == Mode.CHAPTER_COMPLETE:
-            return {"Continue": not self.in_chapter_four, "Close": True}
+            return {"Continue": not self.in_revelation or self.story.chapter == 5, "Close": True}
         if self.mode == Mode.HINT:
             if self.hint_confirmation:
                 return {"Reveal answer": True, "Close": True}
@@ -932,6 +998,9 @@ class Game:
             self.key_down(keys.LEFT if action in ("Prev evidence", "Earlier") else keys.RIGHT)
         elif action == "Continue" and self.mode == Mode.DIAGNOSTICS:
             self.continue_diagnostics()
+        elif (action in ("Continue", "Close") and self.mode == Mode.COMPARISON
+              and isinstance(self.comparison, Reconstruction) and self.comparison.done):
+            self.mode = Mode.CHAPTER_COMPLETE
         elif action == "Continue" and (
                 self.mode == Mode.CHAPTER_COMPLETE or self.mode == Mode.BOARD and self.in_chapter_two):
             if self.mode == Mode.CHAPTER_COMPLETE and self.in_chapter_three:
@@ -941,6 +1010,8 @@ class Game:
                 self.start_chapter_three()
                 return
             self.mode = Mode.APARTMENT
+            if self.in_revelation:
+                return
             if self.in_chapter_four:
                 if not self.story.fourth_complete:
                     self.notify("Open the terminal to read the new warning.")
@@ -1006,7 +1077,7 @@ class Game:
             order = sorted(self.timeline_cards, key=lambda card: card["order"])
             return "Order the cards " + ", ".join(card["time"] for card in order) + "."
         if self.mode == Mode.COMPARISON and not self.comparison.done:
-            if isinstance(self.comparison, (MemoryComparison, AccessPuzzle, CircuitPuzzle)):
+            if isinstance(self.comparison, (MemoryComparison, AccessPuzzle, CircuitPuzzle, Reconstruction, IdentityTest)):
                 return self.comparison.solution
             if isinstance(self.comparison, PhoneComparison):
                 time = self.comparison.messages[self.comparison.mismatch]["time"]
@@ -1016,7 +1087,9 @@ class Game:
         return ""
 
     def interact(self, target):
-        if self.in_chapter_four:
+        if self.in_revelation:
+            self.interact_revelation(target)
+        elif self.in_chapter_four:
             self.interact_wing(target)
         elif self.in_chapter_three:
             self.interact_night(target)
@@ -1094,6 +1167,34 @@ class Game:
         else:
             self.story.start(target)
 
+    def interact_revelation(self, target):
+        evidence = self.story.evidence
+        blocked = {
+            "loop_exit": ("replay_trace" in evidence, "Check the rack speaker before leaving Room 317."),
+            "loop_lab": ("clock_trace" in evidence, "Observe the courtyard clock left of this door first."),
+            "sender_cache": (self.story.cache_unlocked(self.solved),
+                             "Check both narrator claims on the Truth Board to unlock this cache."),
+            "live_binding": ("sender_cache" in evidence, "Read the preserved message cache at the upper-left desk."),
+            "fifth_log": (self.story.fifth_claims <= self.solved,
+                          "Run the live test and verify the receipt on the Truth Board first."),
+            "final_reconstruction": (self.story.can_reconstruct(self.sixth_content["reconstruction"]),
+                                     "Play the recording at the north console to complete the evidence set."),
+        }
+        allowed, reason = blocked.get(target, (True, ""))
+        if not allowed:
+            self.notify(reason)
+        elif target in DOORS:
+            area, position = DOORS[target]
+            self.explored.add(target)
+            self.travel(area, position)
+            self.set_rain()
+        elif target in ("live_binding", "final_reconstruction"):
+            self.open_comparison(target)
+        elif target == "fifth_log" and self.story.chapter_complete:
+            self.mode = Mode.CHAPTER_COMPLETE
+        elif target in self.story.awards:
+            self.story.start(target)
+
     def interact_wing(self, target):
         evidence = self.story.evidence
         if target in self.WING_DOORS:
@@ -1156,7 +1257,16 @@ class Game:
             self.message_sound.play()
 
     def read_chapter_message(self):
+        if self.in_revelation:
+            if self.story.chapter_complete:
+                if self.story.chapter == 5:
+                    self.start_revelation()
+                else:
+                    self.mode = Mode.CHAPTER_COMPLETE
+            return
         if self.in_chapter_four:
+            if self.story.fourth_complete:
+                self.start_revelation()
             return
         if self.in_chapter_three:
             if self.story.third_complete:
@@ -1176,8 +1286,23 @@ class Game:
         elif not self.story.second_complete and self.story.ready_to_end(self.solved):
             self.story.start("last_message")
 
+    def start_revelation(self):
+        self.mode = Mode.REVELATION_TITLE
+        self.scene_time = 0.0
+        self.set_rain(quiet=True)
+
     def finish_scene(self):
-        if self.mode == Mode.CHAPTER_FOUR_TITLE:
+        if self.mode == Mode.REVELATION_TITLE:
+            if self.in_revelation:
+                self.story.enter_control(self.sixth_content)
+                self.reset_session(self.story, "control", self.solved)
+                self.select_fifth_claim()
+            else:
+                self.reset_session(Revelation(self.story, self.fifth_content), "loop317", self.solved)
+                self.select_fourth_claim()
+            self.world.reset()
+            self.save_game()
+        elif self.mode == Mode.CHAPTER_FOUR_TITLE:
             self.reset_session(ChapterFour(self.story, self.fourth_content), "iv_home", self.solved)
             self.world.reset()
         elif self.mode == Mode.WING_BLACKOUT:
@@ -1234,6 +1359,12 @@ class Game:
             self.comparison = AccessPuzzle(self.story.evidence["service_notice"], self.story.access_open)
         elif evidence == "power317":
             self.comparison = CircuitPuzzle(done)
+        elif evidence == "live_binding":
+            self.comparison = IdentityTest(done)
+        elif evidence == "final_reconstruction":
+            if self.reconstruction is None:
+                self.reconstruction = Reconstruction(self.sixth_content["reconstruction"], self.story.evidence, done)
+            self.comparison = self.reconstruction
         else:
             self.comparison = PhotoComparison(done)
             if self.photo_images is None:
@@ -1244,12 +1375,13 @@ class Game:
 
     def comparison_key(self, key):
         if key == keys.ESCAPE or (key == keys.RETURN and self.comparison.done):
-            self.mode = Mode.APARTMENT
+            self.puzzle_action("Close" if key == keys.ESCAPE else "Continue")
         elif key == keys.X:
             self.feedback = self.explanation or (
                 "Compare both copies for a conflict before choosing what the records prove."
                 if isinstance(self.comparison, PhoneComparison) else
-                self.comparison.explanation if isinstance(self.comparison, (MemoryComparison, AccessPuzzle, CircuitPuzzle)) else
+                self.comparison.explanation if isinstance(
+                    self.comparison, (MemoryComparison, AccessPuzzle, CircuitPuzzle, IdentityTest, Reconstruction)) else
                 "Mark a fixture only if the photograph conflicts with the signed reference and its metadata.")
         elif key == keys.Q and isinstance(self.comparison, PhoneComparison):
             self.puzzle_action("Ask Saizo")
@@ -1262,25 +1394,29 @@ class Game:
                     self.story.access_open = True
                 else:
                     self.story.collect(self.comparison_evidence)
-                if self.in_chapter_four:
+                if self.in_revelation:
+                    self.select_fifth_claim()
+                elif self.in_chapter_four:
                     self.select_fourth_claim()
                 elif self.in_chapter_three:
                     self.select_third_claim()
                 else:
                     self.claim_index = self.story.chapter_end
                 self.notify(self.comparison.issue)
-                self.save_game()
+                saved = self.save_game()
+                if isinstance(self.comparison, Reconstruction):
+                    self.checkpoint_saved = saved
             else:
                 self.explanation = self.comparison.explanation
         elif self.comparison.key(key):
             self.clear_feedback()
 
-    def travel(self, area):
+    def travel(self, area, position=None):
         self.area = area
         self.world = self.room(area)
         self.world.reset()
-        if area == "campus":
-            self.world.position.update(320, 171)
+        if position or area == "campus":
+            self.world.position.update(position or (320, 171))
         self.checkpoint_saved = self.save_game()
 
     def timeline_key(self, key):
@@ -1334,6 +1470,8 @@ class Game:
             if self.in_chapter_four:
                 state.update(chapter=4, met_saizo=self.story.met_saizo, access_open=self.story.access_open,
                              disappeared=self.story.disappeared, fourth_complete=self.story.fourth_complete)
+            if self.in_revelation:
+                state["chapter"] = self.story.chapter
             self.slot.write(state)
         except OSError:
             self.notify("Could not write the save. Press F5 to retry.")
@@ -1371,7 +1509,10 @@ class Game:
         self.world.position = position
         if area != "apartment":
             self.claim_index = len(story.practice_claims)
-        if self.in_chapter_four:
+        if self.in_revelation:
+            self.select_fourth_claim()
+            self.select_fifth_claim()
+        elif self.in_chapter_four:
             self.select_fourth_claim()
         elif self.in_chapter_three:
             self.select_third_claim()
@@ -1379,7 +1520,15 @@ class Game:
             self.claim_index = min(story.second_claims & set(range(len(story.claims))) - solved,
                                    default=story.chapter_end)
         self.notify("Progress loaded.")
-        if self.in_chapter_four:
+        if self.in_revelation:
+            if story.chapter_complete:
+                self.checkpoint_saved = True
+                self.mode = Mode.CHAPTER_COMPLETE
+            elif story.chapter == 5 and "replay_trace" not in story.evidence:
+                story.start("loop_opening")
+            elif story.chapter == 6 and "original_record" not in story.evidence:
+                story.start("control_opening")
+        elif self.in_chapter_four:
             if story.fourth_complete:
                 self.checkpoint_saved = True
                 self.mode = Mode.CHAPTER_COMPLETE
@@ -1398,7 +1547,8 @@ class Game:
         area, evidence, solved, complete, position = (
             state.get(field) for field in ("area", "evidence", "solved", "complete", "position")
         )
-        if not isinstance(area, str) or area not in ("apartment", "home", "night", *self.room_content, *self.fourth_rooms):
+        if not isinstance(area, str) or area not in (
+                "apartment", "home", "night", *self.room_content, *self.fourth_rooms, *self.revelation_rooms):
             raise SaveError("The saved location is invalid.")
         if (not isinstance(evidence, list) or any(type(item) is not str for item in evidence)
                 or len(set(evidence)) != len(evidence)
@@ -1406,8 +1556,10 @@ class Game:
                 or type(complete) is not bool):
             raise SaveError("The saved investigation is invalid.")
         chapter = state.get("chapter", 1)
-        if (type(chapter) is not int or chapter not in (1, 2, 3, 4) or (chapter >= 2 and not complete)
-                or (chapter == 3) != (area == "night") or (chapter == 4) != (area in self.fourth_rooms)):
+        if (type(chapter) is not int or chapter not in range(1, 7) or (chapter >= 2 and not complete)
+                or (chapter == 3) != (area == "night") or (chapter == 4) != (area in self.fourth_rooms)
+                or (chapter == 5) != (area in self.revelation_rooms and area != "control")
+                or (chapter == 6) != (area == "control")):
             raise SaveError("The saved chapter marker is invalid.")
         prologue = Prologue(self.content)
         for item in evidence:
@@ -1445,7 +1597,7 @@ class Game:
                 story.fed_lula = state.get("fed_lula", False)
                 if type(story.fed_lula) is not bool or not story.valid_memory_progress(set(solved)):
                     raise SaveError("The saved Chapter III progression is invalid.")
-            if chapter == 4:
+            if chapter >= 4:
                 story = ChapterFour(story, self.fourth_content)
                 for item in evidence:
                     if item in self.fourth_content["evidence"]:
@@ -1457,6 +1609,18 @@ class Game:
                     setattr(story, flag, value)
                 if not story.valid_wing_progress(set(solved), area):
                     raise SaveError("The saved Chapter IV progression is invalid.")
+            if chapter >= 5:
+                story = Revelation(story, self.fifth_content)
+                for item in evidence:
+                    if item in self.fifth_content["evidence"]:
+                        story.collect(item)
+                if chapter == 6:
+                    story.enter_control(self.sixth_content)
+                    for item in evidence:
+                        if item in self.sixth_content["evidence"]:
+                            story.collect(item)
+                if not story.valid_revelation(set(solved), area, self.sixth_content["reconstruction"]):
+                    raise SaveError("The saved Chapter V or VI progression is invalid.")
         if area == "home" and (not isinstance(story, ChapterTwo) or not story.second_complete):
             raise SaveError("The apartment return requires a completed Chapter II.")
         if (set(evidence) != story.evidence.keys()

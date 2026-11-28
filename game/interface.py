@@ -386,7 +386,11 @@ class Interface:
 
     def chapter_complete(self, surface, chapter, tasks, saved, home):
         self.overlay(surface, f"{chapter} Complete", "")
-        summary = ("The terminal's records are in the journal. Saizo is missing. This development build ends here."
+        summary = ("Reconstruction filed. This build ends here. The checkpoint carries into Chapter VII."
+                   if chapter == "Chapter VI" else
+                   "The investigation log is filed. Continue when you're ready to enter the control room."
+                   if chapter == "Chapter V" else
+                   "The terminal's records are in the journal. Continue when you're ready to follow the next clue."
                    if chapter == "Chapter IV" else
                    "Rs and Lula are safe at home. Continue when you're ready to meet Saizo."
                    if chapter == "Chapter III" else

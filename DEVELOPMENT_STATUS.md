@@ -2,7 +2,17 @@
 
 **Last updated** · 2026-11-28 (Asia/Shanghai)
 
-**Current phase** · Phase 5 finalized. Chapter IV is the playable campaign endpoint.
+**Current phase** · Phase 6 implemented locally. Chapter VI is the playable campaign endpoint. Owner playthrough and push approval are pending.
+
+## Phase 6 · The Final Revelation · 2026-11-28
+
+- Chapter V continues from the Chapter IV checkpoint into the recurrence rooms. Two observable contradictions unlock a preserved message archive. A live console input produces evidence for a third Truth Board deduction and the Chapter V checkpoint.
+- Chapter VI opens the VERITAS control room. Players view a recording and connect ten existing evidence entries across five reconstruction pairs. Chapter VI Complete shows the checklist and checkpoint result. This checkpoint prepares Chapter VII.
+- Story and Detective modes use the same progression and validation. Signed stations, Story Mode routes, objectives, progressive hints, exact-answer confirmation, and mouse and keyboard puzzle controls carry over. Version 1 saves preserve earlier evidence and claim indices.
+- Added nine opt-in developer previews with independent progress and guidance slots. The command list is in the [README](README.md#phase-6-developer-previews).
+- Passed 25 regression tests with SDL dummy and native Windows video using Python 3.13.9, Pygame Zero 1.2.1, Pygame 2.6.1, and SDL 2.28.4. Syntax and dependency checks passed. Coverage includes both modes, Phase 5 save entry, collision-aware routes, evidence gates, exact hint confirmation, completion save retry, replacement art, and preview isolation.
+- Native `main.py` continued from an isolated Chapter IV checkpoint. The native preview completed and saved the reconstruction through keyboard and mouse events. At 1280 × 720, 180 measured frames per view averaged 60.8 FPS in the courtyard, 60.3 in the live test, 61.0 during the recording, and 60.3 in reconstruction. The reconstruction's 95th-percentile frame work was 5.78 ms before pacing.
+- Manual owner playthrough, normal-slot save/load, and audio listening QA remain pending.
 
 ## Phase 5 checkpoint · 2026-11-28
 
@@ -132,8 +142,8 @@ The Phase 1 repository handoff on 2026-11-26 covered documentation and Git setup
 
 ## Incomplete features
 
-The playable build ends after Chapter IV. Later chapters and locations, final art, the four endings, and the Memories gallery remain incomplete.
+The playable build ends after Chapter VI. Chapter VII, final art, the four endings, and the Memories gallery remain incomplete.
 
 ## Exact next development task
 
-On the demo laptop, continue from the completed Chapter III campaign slot, restore power in Room 317, then exit and relaunch. Verify that Continue restores the powered terminal and the objective to collect its records before finishing Chapter IV.
+On the demo laptop, continue from the Chapter IV campaign checkpoint, finish Chapter VI, then exit and relaunch. Verify that Continue restores Chapter VI Complete with both objectives done and the checkpoint confirmed.
