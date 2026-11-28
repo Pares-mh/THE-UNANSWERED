@@ -2,7 +2,7 @@
 
 **Not every answer is the truth.**
 
-A top-down psychological mystery by Md Pares Mahmud (2023521460120). The playable build includes the apartment prologue and Chapters I–III.
+A top-down psychological mystery by Md Pares Mahmud (2023521460120). The playable build includes the apartment prologue and Chapters I–IV.
 
 ## Launch on Windows
 
@@ -67,7 +67,11 @@ In Story Mode, follow the golden marker for the next required location. Open **O
 
 ## Play Chapter III
 
-Choose **Continue to Next Chapter** on the apartment completion screen, or press **M** after closing it. Feed Lula at the labeled bowl, inspect Echo's bowl, and follow the journal to the window and the desk. Classify the three memory records, check the four Truth Board claims, and read the anonymous message at the coffee table. The final checkpoint ends the current build.
+Choose **Continue to Next Chapter** on the apartment completion screen, or press **M** after closing it. Feed Lula at the labeled bowl, inspect Echo's bowl, and follow the journal to the window and the desk. Classify the three memory records, check the four Truth Board claims, and read the anonymous message at the coffee table.
+
+## Play Chapter IV
+
+Continue from Chapter III Complete, make the call, then meet Saizo by the courtyard shelter. Read the night handoff at the lab briefing table. Follow the restricted corridor to the access panel and restore power inside Room 317. Browse the terminal files, check the four Chapter IV claims, and return to the terminal warning to finish.
 
 ## Project layout
 

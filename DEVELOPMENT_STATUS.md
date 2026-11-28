@@ -2,7 +2,16 @@
 
 **Last updated** · 2026-11-28 (Asia/Shanghai)
 
-**Current phase** · Phase 4 finalized. Chapter III is the playable campaign endpoint.
+**Current phase** · Phase 5 implemented locally. Chapter IV is the playable campaign endpoint. Owner playtest and push approval remain pending.
+
+## Phase 5 · Room 317 · 2026-11-28
+
+- Chapter IV begins from the Chapter III completion screen. Rs calls Saizo and meets him in the night courtyard. The lab handoff leads to the restricted corridor and Room 317.
+- The access panel matches a current slip to its station marker. The resettable circuit validates facing connectors from the power source to the terminal. The terminal browses seventeen fictional folders and local conversation files.
+- Six evidence entries and four deductions lead to the self-reference warning, the blackout, and the saved Chapter IV ending. The save restores interrupted blackout or dialogue stages. Version 1 saves preserve earlier evidence and claim indices.
+- All 20 tests passed with dummy and native Windows video in the existing project `.venv` using Python 3.13.9, Pygame 2.6.1, and SDL 2.28.4. Coverage includes both difficulty modes, earlier chapters, puzzle retries, routes, replacement backdrops, save validation, and developer slot isolation.
+- A direct native 1280 × 720 `main.py` run continued from a copied Chapter III save into the Chapter IV call. A native developer launch entered Room 317 through its door. All eight isolated developer presets restored. A paced sample of 120 frames per view averaged 61.2 FPS in Room 317, 60.4 in the circuit, and 60.4 in the terminal.
+- Normal-slot manual save/load, owner Chapter IV playtest, and audio listening QA remain pending.
 
 ## Phase 4 checkpoint · 2026-11-28
 
@@ -117,8 +126,8 @@ The Phase 1 repository handoff on 2026-11-26 covered documentation and Git setup
 
 ## Incomplete features
 
-The playable build ends after Chapter III. Later chapters and locations, final art, the four endings, and the Memories gallery remain incomplete.
+The playable build ends after Chapter IV. Later chapters and locations, final art, the four endings, and the Memories gallery remain incomplete.
 
 ## Exact next development task
 
-On the demo laptop, load a completed Chapter II apartment checkpoint in the normal slot, enter Chapter III, and relaunch after finding the memory card. Verify that Continue resumes at the desk with the card and the correct next objective.
+On the demo laptop, continue from the completed Chapter III campaign slot, restore power in Room 317, then exit and relaunch. Verify that Continue restores the powered terminal and the objective to collect its records before finishing Chapter IV.

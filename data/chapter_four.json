@@ -1,0 +1,35 @@
+﻿{
+  "dialogue": {
+    "call_saizo": [["Rs", "I found a reference to Room 317. Can we take a look together?"], ["Saizo", "Meet me by the courtyard shelter. We'll look together and leave together."]],
+    "meet317": [["Saizo", "You sounded like you wanted someone there to remember it with you."], ["Rs", "That's about right. Let's check the night handoff in the lab before we go farther."]],
+    "service_notice": [["Night handoff · current", "Room 317 access uses the current Night Maintenance slip and the West Service triangle. The day inventory and incident-copy slips are archived."], ["Saizo", "We can use the two things written here. No guessing."]],
+    "corridor_saizo": [["Saizo", "This wall looks newer than the rest of the wing. I would've remembered that door."]],
+    "room_saizo": [["Saizo", "I'll stay by the racks. Let me know when you can read the screen."]],
+    "saizo_missing": [["Rs", "Saizo?"], ["Rs", "You were standing right there."], ["Observation", "The racks are still running. The space beside them is empty. No one answers."]]
+  },
+  "awards": {"service_notice": "service_notice"},
+  "evidence": {
+    "service_notice": ["Night maintenance handoff", "Room 317 lists the current Night Maintenance slip and the West Service triangle. The inventory and incident-copy slips are archived."],
+    "power317": ["Circuit restoration", "A continuous live circuit carried power from the source to the diagnostic terminal."],
+    "subject_index": ["Subject folder index", "The terminal lists seventeen subject folders. The status on RS-017 reads ACTIVE. The index does not establish who is standing at the screen."],
+    "unfinished016": ["RS-016 investigation note", "The folder leaves the investigation status incomplete. It gives no reliable reason for the interruption."],
+    "saizo_records": ["Saizo's conversation records", "Saizo recognizes his own wording in a recorded conversation. Another entry describes a conversation he cannot remember. The files give no independent corroboration."],
+    "warning317": ["Self-reference warning", "The terminal displayed an unauthorized self-reference warning. A light-supply drop was indicated." ]
+  },
+  "records": {
+    "1": ["Field notes", "Rs never submitted his application. He took the first train home and stopped answering university mail."],
+    "4": ["Personal log", "The acceptance letter arrived on a Thursday. Rs saved a copy for Saizo before opening it."],
+    "8": ["Research diary", "Rs left the project and switched to a catalogue of rainy evenings. He called it work he could finish."],
+    "12": ["Household note", "Rs moved to a quiet room above a bookshop. The window faced a wall, and morning took longer to find him."],
+    "16": ["Investigation incomplete", "The room number was confirmed. The remaining notes were never verified. No completion or closure is recorded."],
+    "17": ["ACTIVE", "The index marks this folder ACTIVE. Its identity field is blank."]
+  },
+  "saizo_file": ["Room log · undated", "Saizo: 'Save one honest sentence and call it a day.'", "Saizo: I said that. But the next entry says we walked home together last night. I remember going home by myself."],
+  "warning": ["UNAUTHORIZED SELF-REFERENCE", "The reader matched itself against an indexed record.", "The local light supply is unstable. Saizo is still beside the racks."],
+  "claims": [
+    {"text":"The diagnostic terminal listed seventeen folders and marked RS-017 ACTIVE.","evidence":"subject_index","verdict":"Verified","reason":"The visible folder index records both the count and the label."},
+    {"text":"The terminal establishes that RS-017 identifies the person at the screen.","evidence":"subject_index","verdict":"Insufficient Evidence","reason":"A folder status cannot establish a person's identity."},
+    {"text":"The RS-016 folder records a completed investigation.","evidence":"unfinished016","verdict":"Contradicted","reason":"The folder explicitly leaves the investigation incomplete."},
+    {"text":"Saizo's recognition proves every recorded conversation happened.","evidence":"saizo_records","verdict":"Insufficient Evidence","reason":"Recognizing wording cannot independently verify every entry."}
+  ]
+}

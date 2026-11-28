@@ -211,3 +211,58 @@ class ChapterThree(ChapterTwo):
         return (self.second_complete and self.valid_progress(solved) and contiguous
                 and ("bowl_observation" not in evidence or self.fed_lula)
                 and (not self.third_complete or self.ready_for_message(solved)))
+
+
+class ChapterFour(ChapterThree):
+    TERMINAL_EVIDENCE = {"subject_index", "unfinished016", "saizo_records"}
+
+    def __init__(self, third, content):
+        self.chapter_end = third.chapter_end
+        self.practice_claims = third.practice_claims
+        self.chapter_one_claims = third.chapter_one_claims
+        self.content = third.content
+        self.third_content = third.third_content
+        self.earlier_claims = third.earlier_claims
+        self.previous_claims = third.claims
+        self.fourth_content = content
+        combined = {
+            **third.story,
+            "dialogue": third.story["dialogue"] | content["dialogue"],
+            "evidence": third.story["evidence"] | content["evidence"],
+        }
+        Investigation.__init__(self, combined, "call_saizo", third.awards | content["awards"])
+        self.evidence.update(third.evidence)
+        self.complete, self.corrected = third.complete, third.corrected
+        self.second_complete, self.fed_lula = third.second_complete, third.fed_lula
+        self.met_saizo = self.access_open = self.disappeared = self.fourth_complete = False
+
+    @property
+    def claims(self):
+        claims = self.previous_claims.copy()
+        for claim in self.fourth_content["claims"]:
+            if claim["evidence"] not in self.evidence:
+                break
+            claims.append(claim)
+        return claims
+
+    @property
+    def fourth_claims(self):
+        start = len(self.previous_claims)
+        return set(range(start, start + len(self.fourth_content["claims"])))
+
+    def ready_for_warning(self, solved):
+        return self.TERMINAL_EVIDENCE <= self.evidence.keys() and self.fourth_claims <= solved
+
+    def valid_wing_progress(self, solved, area):
+        evidence = self.evidence.keys()
+        return (self.third_complete and self.valid_memory_progress(solved)
+                and (area not in ("lab_night", "restricted", "room317") or self.met_saizo)
+                and ("service_notice" not in evidence or self.met_saizo)
+                and (not self.access_open or "service_notice" in evidence)
+                and (area != "room317" or self.access_open)
+                and ("power317" not in evidence or self.access_open)
+                and (not self.TERMINAL_EVIDENCE & evidence or "power317" in evidence)
+                and ("warning317" not in evidence or self.ready_for_warning(solved)
+                     and (area == "room317" or self.fourth_complete))
+                and (not self.disappeared or "warning317" in evidence)
+                and (not self.fourth_complete or self.disappeared))

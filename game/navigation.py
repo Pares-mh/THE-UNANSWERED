@@ -51,6 +51,8 @@ class Routes:
 
 def required_stop(game):
     evidence = game.story.evidence
+    if game.in_chapter_four:
+        return game.wing_target
     if game.in_chapter_three:
         return game.night_target
     if game.area == "home":
@@ -87,6 +89,14 @@ def required_stop(game):
 
 def chapter_tasks(game):
     evidence = game.story.evidence
+    if game.in_chapter_four:
+        return "Chapter IV", (
+            ("Meet Saizo at the courtyard shelter", game.story.met_saizo),
+            ("Find the handoff and unlock Room 317", game.story.access_open),
+            ("Restore power to the terminal", "power317" in evidence),
+            ("Read the three required files and check the claims", game.story.ready_for_warning(game.solved)),
+            ("Read the warning and check on Saizo", game.story.fourth_complete),
+        )
     if game.in_chapter_three:
         return "Chapter III", (
             ("Feed Lula and inspect Echo's bowl", "bowl_observation" in evidence),

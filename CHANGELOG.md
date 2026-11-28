@@ -79,3 +79,10 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Recorded Md Pares Mahmud's successful Chapter III playthrough, with all five objectives complete and the saved-checkpoint confirmation visible.
 - Re-ran all 16 tests with dummy and native Windows video. Tagged the approved private checkpoint `phase-4-verified`.
 - Manual normal-slot save/load and audio listening QA remain pending.
+
+## 2026-11-28 · Chapter IV · Room 317
+
+- Added the nighttime campus and lab, restricted corridor, and Room 317. The new areas reuse the existing navigation and support replacement backdrops.
+- Added an evidence-based access panel, a resettable circuit puzzle, and a local diagnostic file browser with seventeen subject folders.
+- Added six evidence entries, four deductions, an interruptible blackout, and a checkpoint at Chapter IV completion. Added eight isolated developer presets.
+- Verified 20 regressions with dummy and native Windows video. Exercised the Chapter III handoff and Room 317 door in the native game loop.

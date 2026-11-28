@@ -1,0 +1,48 @@
+﻿{
+  "iv_home": {
+    "objects": [{"id":"night_depart","label":"Leave for the courtyard","sign":"APARTMENT EXIT","point":[324,308],"icon":[324,311]}]
+  },
+  "campus_night": {
+    "objects": [
+      {"id":"night_lab_door","label":"Enter the research lab","sign":"RESEARCH LAB","point":[320,149],"icon":[320,119]},
+      {"id":"night_home_gate","label":"Return to the apartment","sign":"APARTMENT  ↓","point":[320,319],"icon":[320,320]},
+      {"id":"meet317","label":"Meet Saizo by the shelter","point":[192,285],"icon":[192,266],"actor":"saizo"}
+    ]
+  },
+  "lab_night": {
+    "objects": [
+      {"id":"night_campus","label":"Return to the courtyard","sign":"COURTYARD  ↓","point":[319,322],"icon":[319,324]},
+      {"id":"service_notice","label":"Read the night handoff","sign":"NIGHT HANDOFF","point":[476,228],"icon":[476,223]},
+      {"id":"iv_corridor","label":"Enter the restricted corridor","sign":"RESTRICTED WING","point":[433,121],"icon":[433,101]}
+    ]
+  },
+  "restricted": {
+    "label":"RESTRICTED RESEARCH WING","time":"NIGHT","floor":[45,105,550,223],"start":[319,291],
+    "furniture":[
+      {"kind":"rack","box":[75,104,32,74]},{"kind":"rack","box":[123,104,32,74]},
+      {"kind":"rack","box":[488,104,32,74]},{"kind":"rack","box":[536,104,32,74]},
+      {"kind":"bench","box":[78,237,138,36]},{"kind":"workstation","box":[448,231,122,39]}
+    ],
+    "objects":[
+      {"id":"iv_lab","label":"Return to the research lab","sign":"RESEARCH LAB  ↓","point":[319,322],"icon":[319,324]},
+      {"id":"door317","label":"Enter Room 317","sign":"ROOM 317","point":[320,116],"icon":[320,94]},
+      {"id":"access317","label":"Open the Room 317 access puzzle","sign":"ACCESS PANEL","point":[392,143],"icon":[392,122]},
+      {"id":"corridor_saizo","label":"Talk with Saizo","point":[225,190],"icon":[225,170],"actor":"saizo"}
+    ]
+  },
+  "room317": {
+    "label":"ROOM 317","time":"NIGHT","floor":[45,105,550,223],"start":[319,290],
+    "furniture":[
+      {"kind":"terminal","box":[107,117,123,38]},{"kind":"rack","box":[440,106,32,75]},
+      {"kind":"rack","box":[491,106,32,75]},{"kind":"rack","box":[542,106,32,75]},
+      {"kind":"bench","box":[449,240,125,37]},{"kind":"workstation","box":[87,235,124,38]},
+      {"kind":"chair","box":[144,277,20,18]}
+    ],
+    "objects":[
+      {"id":"iv_restricted","label":"Return to the corridor","sign":"CORRIDOR  ↓","point":[319,322],"icon":[319,324]},
+      {"id":"circuit317","label":"Restore the terminal circuit","sign":"CIRCUIT PANEL","point":[506,227],"icon":[506,218]},
+      {"id":"diagnostics","label":"Open the diagnostic files","sign":"DIAGNOSTIC TERMINAL","point":[167,165],"icon":[167,133]},
+      {"id":"room_saizo","label":"Talk with Saizo","point":[377,179],"icon":[377,159],"actor":"saizo"}
+    ]
+  }
+}

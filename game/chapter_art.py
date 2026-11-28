@@ -228,8 +228,36 @@ class InvestigationRoom(Room):
     def __init__(self, name, room, rs):
         super().__init__(room)
         self.rs = rs
-        self.shell, self.pieces, self.lights = (campus if name == "campus" else lab)(room)
-        self.rain = art.Rain(*PIXEL_SIZE, 138, 742) if name == "campus" else None
+        outdoors = name in ("campus", "campus_night")
+        self.shell, self.pieces, self.lights = (campus if outdoors else lab)(room)
+        self.rain = art.Rain(*PIXEL_SIZE, 138, 742) if outdoors else None
+        self.name = name
+        if name in ("campus_night", "lab_night", "restricted", "room317"):
+            tint = (114, 132, 164) if name.endswith("_night") else (153, 85, 106)
+            self.shell.fill(tint, special_flags=pg.BLEND_RGB_MULT)
+            if not outdoors:
+                for _, image, _ in self.pieces:
+                    image.fill((165, 144, 159, 255), special_flags=pg.BLEND_RGBA_MULT)
+        if name == "lab_night":
+            self.paint_door(433, "#536273")
+        elif name == "restricted":
+            self.paint_door(320, "#744758")
+            self.paint_conduit()
+        elif name == "room317":
+            self.paint_conduit()
+            rect(self.shell, "#191926", 85, 59, 258, 31)
+            rect(self.shell, "#3b2d41", 87, 61, 254, 27)
+            for x in range(94, 333, 47):
+                rect(self.shell, "#242436", x, 65, 36, 17)
+                line(self.shell, "#634953", (x + 4, 80), (x + 30, 80))
+        if name in ("campus_night", "lab_night", "restricted", "room317"):
+            self.load_backdrop(name)
+        self.monitor_faces = [
+            pg.Rect(x + offset + 3, y - 10, 27, 13)
+            for item in room["furniture"] if item["kind"] == "terminal"
+            for x, y, _, _ in (item["box"],)
+            for offset in (10, 53)
+        ]
         self.archive_screens = []
         if name == "lab":
             for tint in ("#87adab", "#75999b"):
@@ -246,18 +274,52 @@ class InvestigationRoom(Room):
                 self.people.append((item["id"], piece))
         self.reset()
 
-    def draw(self, target, elapsed, marked, nearby=None, hidden=(), archive=False):
+    def load_backdrop(self, name):
+        path = art.ROOT / "images" / f"{name}_backdrop.png"
+        if not path.is_file():
+            return
+        try:
+            replacement = pg.image.load(str(path)).convert()
+        except (OSError, pg.error):
+            return
+        if replacement.get_size() == PIXEL_SIZE:
+            self.shell = replacement
+
+    def paint_door(self, x, frame):
+        rect(self.shell, frame, x - 23, 54, 46, 52)
+        rect(self.shell, "#131723", x - 20, 57, 40, 48)
+        rect(self.shell, "#2f2d3e", x - 18, 59, 36, 43)
+        line(self.shell, "#67616a", (x, 60), (x, 101))
+        rect(self.shell, "#ab7668", x + 8, 84, 4, 2)
+
+    def paint_conduit(self):
+        for y in (94, 97, 100):
+            line(self.shell, "#533542", (50, y), (590, y))
+        for x in (64, 175, 465, 580):
+            line(self.shell, "#462b40", (x, 57), (x, 106), 2)
+            rect(self.shell, "#9c4952", x - 7, 96, 14, 4)
+        for x in range(225, 420, 8):
+            line(self.shell, "#65404b", (x, 313), (x + 4, 309))
+
+    def draw(self, target, elapsed, marked, nearby=None, hidden=(), archive=False, diagnostic_power=False):
         self.canvas.blit(self.shell, (0, 0))
         player = self.sprite_piece(self.rs, self.facing, self.walk_time, self.position, (12, 30))
         visible_people = [piece for name, piece in self.people if name not in hidden]
         if archive and self.archive_screens:
             visible_people.append(self.archive_screens[int(elapsed % 9.5 > 9.2)])
         self.draw_pieces([*self.pieces, *visible_people, player])
+        if self.name in ("room317", "lab_night"):
+            for screen in self.monitor_faces:
+                if self.name == "room317" and not diagnostic_power:
+                    pg.draw.rect(self.canvas, "#20202b", screen)
+                elif elapsed % 7.5 > 7.25:
+                    line(self.canvas, "#667476", (screen.left, screen.centery), (screen.right - 1, screen.centery))
         for index, (x, y) in enumerate(self.lights):
-            color = "#9dc39a" if (int(elapsed * 4) + index * 3) % 7 < 4 else "#45685f"
+            palette = ("#b18682", "#78525d") if self.name in ("restricted", "room317") else ("#9dc39a", "#45685f")
+            color = palette[(int(elapsed * 3) + index * 3) % 7 >= 4]
             rect(self.canvas, color, x, y, 2, 1)
         if self.rain:
-            if "home_gate" not in hidden:
+            if self.name == "campus_night" or "home_gate" not in hidden:
                 rect(self.canvas, "#435864", 296, 319, 48, 4)
                 line(self.canvas, "#9b8870", (296, 322), (344, 322))
                 polygon(self.canvas, "#b7a383", [(315, 313), (325, 313), (320, 317)])

@@ -160,3 +160,32 @@ def chapter_three_guide(story, solved, target):
     return Guide(f"Check Chapter III claims ({count}/{len(story.third_claims)}).",
                  "Use Tab to open the Truth Board. Compare what each record supports with the wording of the claim.",
                  "The four new claims are at the end of the board. Link the relevant evidence before selecting a verdict.")
+
+def chapter_four_guide(area, story, solved, target):
+    if story.fourth_complete:
+        return Guide("Chapter IV complete.", "Saizo is missing. Your deductions are saved.",
+                     "This build ends here. Review the journal or Truth Board before leaving.")
+    stops = {
+        "night_depart": ("Leave for the courtyard.", "Use the apartment exit at the bottom of the room."),
+        "meet317": ("Meet Saizo by the courtyard shelter.", "The shelter is left of the central path."),
+        "night_lab_door": ("Enter the research lab.", "Follow the central path north to the lit entrance."),
+        "service_notice": ("Read the night handoff.", "The notice is on the briefing table at the lower right."),
+        "iv_corridor": ("Enter the restricted corridor.", "Use the upper-right door beside the server racks."),
+        "iv_lab": ("Return to the lab for the handoff.", "Use the exit at the bottom of the corridor."),
+        "access317": ("Pair the access records.", "Use the panel to the right of Room 317."),
+        "door317": ("Enter Room 317.", "The door is above the middle of the corridor."),
+        "circuit317": ("Restore power to the terminal.", "The circuit panel is at the right-hand bench."),
+    }
+    if target in stops:
+        objective, detail = stops[target]
+        return Guide(objective, detail, "Walk to the labeled interaction. Press E when its prompt appears.")
+    if target == "diagnostics":
+        if story.ready_for_warning(solved):
+            return Guide("Read the terminal's new warning.", "Open the diagnostic terminal on the upper-left desk.",
+                         "Choose the self-reference warning below the folders, then use Continue.")
+        return Guide("Collect the three diagnostic records.", "Read RS-016, RS-017, and the Saizo conversation file.",
+                     "Use the file buttons or arrow keys. Opening the entries records them in the journal.")
+    count = len(story.fourth_claims & solved)
+    return Guide(f"Check Chapter IV claims ({count}/{len(story.fourth_claims)}).",
+                 "Open the Truth Board with Tab and link records to the new claims.",
+                 "Compare what the terminal labels show with what they establish about the people in the room.")

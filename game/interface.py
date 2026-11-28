@@ -43,6 +43,7 @@ class Interface:
             "Earlier": pg.Rect(568, 582, 84, 34),
             "Later": pg.Rect(661, 582, 76, 34),
             "Ask Saizo": pg.Rect(568, 582, 128, 34),
+            "Reset": pg.Rect(568, 582, 128, 34),
             "More help": pg.Rect(793, 582, 166, 34),
             "Show answer": pg.Rect(782, 582, 177, 34),
             "Reveal answer": pg.Rect(779, 582, 180, 34),
@@ -112,7 +113,7 @@ class Interface:
         glow = "#d6af74" if fade > 0.35 else "#a7855e"
         pg.draw.line(surface, "#293644", (73, 79), (1206, 79))
         pg.draw.line(surface, "#293644", (73, 647), (1206, 647))
-        self.text(surface, "PROLOGUE & CHAPTERS I–III", 74, 107, "mono", glow)
+        self.text(surface, "PROLOGUE & CHAPTERS I–IV", 74, 107, "mono", glow)
         self.text(surface, "THE", 67, 174, "title")
         self.text(surface, "UNANSWERED", 66, 257, "title")
         self.text(surface, "Not every answer is the truth.", 75, 374, "heading", "#cfbfaa")
@@ -375,9 +376,19 @@ class Interface:
                 self.text(surface, "Previous explanation withdrawn.", 188, 310, "heading")
         self.text(surface, "Enter or Esc  Continue", 1092, 577, "small", MUTED, "topright")
 
+    def wing_blackout(self, surface, elapsed):
+        dim = max(0.0, min(1.0, elapsed / 0.55, (2.0 - elapsed) / 0.55))
+        self.fade.set_alpha(round(246 * dim))
+        surface.blit(self.fade, (0, 0))
+        if 0.65 < elapsed < 1.48:
+            pg.draw.line(surface, "#382b3d", (188, 351), (861, 351), 2)
+            self.text(surface, "LOCAL LIGHT SUPPLY INTERRUPTED", 640, 369, "mono", MUTED, "midtop")
+
     def chapter_complete(self, surface, chapter, tasks, saved, home):
         self.overlay(surface, f"{chapter} Complete", "")
-        summary = ("Rs and Lula are safe at home. This development build ends after the anonymous message."
+        summary = ("The terminal's records are in the journal. Saizo is missing. This development build ends here."
+                   if chapter == "Chapter IV" else
+                   "Rs and Lula are safe at home. Continue when you're ready to meet Saizo."
                    if chapter == "Chapter III" else
                    "Rs has reached the apartment. Continue when you're ready to begin Chapter III." if home else
                    "Return home through the south courtyard gate to finish this build." if chapter == "Chapter II" else

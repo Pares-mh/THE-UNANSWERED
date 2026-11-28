@@ -56,6 +56,12 @@ Project-generated art and audio have no separate asset license declared in the w
 - `game/night_apartment.py` builds the original bowl props and moonlight, reuses the desk light and rain, and applies Echo's fade and muted distortion. It caches the lighting, props, and sprite sheets.
 - Chapter III reuses the rain loop and the quiet message cue. The window scene lowers rain gain and uses a visual fade. Listening QA remains pending.
 
+## Chapter IV assets
+
+- `game/chapter_art.py` reuses the project's procedural paving and furniture and adds tinted night palettes, a restricted entrance, crimson conduits, and powered monitor faces. Geometry and interaction anchors remain in `data/chapter_four_rooms.json` or the inherited campus and lab maps. Saizo uses the existing replaceable NPC sheet contract.
+- Optional static backdrops use `images/campus_night_backdrop.png`, `images/lab_night_backdrop.png`, `images/restricted_backdrop.png`, or `images/room317_backdrop.png`. Supply 640 × 360 PNGs. The game keeps valid runtime overlays and collision geometry and falls back to the procedural shell when a backdrop is missing or invalid.
+- The blackout uses cached dimming and a subdued line effect. Chapter IV reuses the rain asset with lower gain in the restricted rooms. Audio listening QA remains pending.
+
 ## Other planned assets
 
 - Future artwork includes final courtyard and lab art, character portraits, and assets for later locations.

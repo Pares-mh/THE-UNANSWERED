@@ -1,6 +1,6 @@
 # ARCHITECTURE
 
-This describes the apartment prologue and Chapters I–III. [Launch and verification commands](README.md) · [Development status](DEVELOPMENT_STATUS.md)
+This describes the apartment prologue and Chapters I–IV. [Launch and verification commands](README.md) · [Development status](DEVELOPMENT_STATUS.md)
 
 ## Project layout
 
@@ -17,6 +17,7 @@ This describes the apartment prologue and Chapters I–III. [Launch and verifica
 | `game/chapter_art.py` | Caches courtyard and lab scenery, prop layers, and NPC sprites. Animates rain, equipment lights, and the archive monitor. |
 | `game/comparison.py` | Owns the two comparison puzzle drafts, hitboxes, validation, and cached photograph imagery. |
 | `game/memory.py` | Owns the memory reader's inputs, draft, source validation, and guidance. |
+| `game/room317.py` | Owns the access pairing, reciprocal-port circuit, and authored diagnostic file viewer. |
 | `game/night_apartment.py` | Extends the apartment with cached nighttime art, replaceable Echo frames, and Lula's guide route. |
 | `game/guidance.py` | Derives objectives and hints from location, collected evidence, and completed deductions. |
 | `game/navigation.py` | Selects the next required interaction, builds cached collision-aware route fields, and defines the chapter and tutorial checklists. |
@@ -26,6 +27,7 @@ This describes the apartment prologue and Chapters I–III. [Launch and verifica
 | `data/chapter_rooms.json`, `data/chapter_one.json` | Courtyard and lab geometry, objects, NPC positions, dialogue awards, evidence, timeline cards, and Chapter I claims. |
 | `data/chapter_two.json` | Chapter II dialogue, phone records, evidence, and four claims. |
 | `data/chapter_three.json` | Chapter III interaction anchors, Lula waypoints, dialogue, evidence, comparison records, and claims. |
+| `data/chapter_four.json`, `data/chapter_four_rooms.json` | Chapter IV dialogue, evidence, records, claims, doors, and room geometry. |
 | `images/`, `sounds/`, `fonts/`, `music/` | Runtime assets and license notices. The music directory is reserved and currently empty. |
 | `tools/build_assets.py` | Generates the Phase 1 sprite PNGs, icon, and two WAV files. |
 | `tests/test_vertical_slice.py` | Five `unittest` cases using SDL dummy video/audio by default. Covers prologue, Truth Board, movement, collision, Lula, exit, and both font regressions. |
@@ -48,6 +50,8 @@ This describes the apartment prologue and Chapters I–III. [Launch and verifica
 10. The version 1 save accepts optional Chapter II fields. Older saves keep their original meaning. The loader validates the evidence order and correction state, and resumes an interrupted correction from its saved deduction.
 11. Completed Chapter II exposes the south courtyard gate from the room data. Arrival reuses the apartment world under a distinct `home` save location. Earlier completed Chapter II saves can use the gate and retain evidence, deductions, and preferences. Objectives, tutorial state, and solution confirmation do not change any evidence gate.
 12. Chapter III starts from the `home` completion screen and uses the `night` area. Its evidence unlocks the window sighting, the card, and the final message in order. Version 1 saves with `chapter: 3` carry the feeding flag and validate Chapter III evidence in addition to earlier completion. Earlier claim indices stay stable. The local launcher uses a distinct save path under `.dev/` for each preset.
+13. Chapter IV starts from the Chapter III completion screen. Its night variant areas retain the original day layouts and have their own doors and anchors. The terminal requires a powered circuit, and the warning requires its three evidence entries and four checked claims. A saved warning resumes the blackout or following dialogue until Chapter IV completes.
+14. The circuit checks reachability through reciprocal ports and the source and terminal edges. The diagnostic screen selects local authored records by folder number. It has no command-input path.
 
 ## Graphics pipeline
 
@@ -65,4 +69,4 @@ The courtyard and lab use the same 640 × 360 canvas, player sheet, depth orderi
 - Python 3.13.9, Pygame Zero 1.2.1, Pygame 2.6.1, and SDL 2.28.4 were verified on Windows. Pygame Zero brings in NumPy transitively. The gameplay code uses no network services or LLM inference.
 - Pygame Zero owns the event loop and game callbacks. Pygame provides surfaces, drawing, vectors, collision, font rendering, and low-level utilities inside that loop. Keep the current entry point when extending the game.
 - Resolve assets relative to the project. Use the bundled fonts through `game/fonts.py`. Preserve the missing/corrupt-file fallback and keep font lookups independent of Windows font enumeration.
-- Chapter III is the current campaign endpoint. Changes to persisted identifiers or save structure need a compatible reader or a save version update.
+- Chapter IV is the current campaign endpoint. Changes to persisted identifiers or save structure need a compatible reader or a save version update.

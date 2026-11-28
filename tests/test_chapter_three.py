@@ -232,7 +232,7 @@ class ChapterThreeTest(unittest.TestCase):
         self.assertIn(("Attached directory reference", "Room 317."), lines)
         self.assertEqual(game.mode, Mode.CHAPTER_COMPLETE)
         self.assertTrue(game.checkpoint_saved)
-        self.assertFalse(game.puzzle_actions["Continue"])
+        self.assertTrue(game.puzzle_actions["Continue"])
         self.assertTrue(all(done for _, done in chapter_tasks(game)[1]))
         game.draw(self.screen)
         game = self.load()
