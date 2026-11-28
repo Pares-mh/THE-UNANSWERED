@@ -19,6 +19,11 @@ These instructions apply to `C:\Users\Pares\Desktop\THE-UNANSWERED` and its subd
 2. Treat [STORY_BIBLE.md](STORY_BIBLE.md) as the canonical narrative source. Read it before touching dialogue, story progression, characters, endings, or narrative assets. Changes to the storyline or character identities require the owner's explicit approval.
 3. Continue from the latest verified state. Use [ARCHITECTURE.md](ARCHITECTURE.md) for code and data boundaries, [ASSET_MANIFEST.md](ASSET_MANIFEST.md) for asset contracts and provenance, [CHANGELOG.md](CHANGELOG.md) for the change history, and [README.md](README.md) for commands.
 
+## Session handoff
+
+- Resume from `phase-8a-verified` on `main`. The prologue, Chapters I–VII, all four endings, and credits are implemented. Phase 8A integration commit `b127903` passed 37 automated tests. [Development status](DEVELOPMENT_STATUS.md#phase-8a-session-handoff)
+- Phase 8B is the next task, subject to the owner's authorization at the next session. Use the approved character direction, exact sprite grids, and isolated preview before integrating original art. Reference photos were provided in a separate ChatGPT conversation. Confirm access privately and keep originals outside the tracked repository. [Character art handoff](DEVELOPMENT_STATUS.md#phase-8b-character-art-handoff)
+
 ## Objectives and constraints
 
 - Deliver an original, playable 2D top-down psychological mystery for the university demonstration. The campaign targets 30–45 minutes, seven chapters after the prologue, and four meaningful endings. Follow the current phase and the scope requested by the owner.

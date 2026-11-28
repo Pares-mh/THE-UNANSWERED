@@ -130,3 +130,9 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Added optional scene music and effects, smooth mixer transitions, and independent persistent volume settings in the title and pause menus.
 - Added the isolated asset viewer with pose controls, validation status, geometry overlays and audio audition.
 - Passed 37 regressions with dummy and native Windows video. Verified the native game with audio unavailable and checked native preview performance. Existing campaign saves and ending unlocks were preserved.
+
+## 2026-11-28 · Phase 8A verified by automated testing
+
+- Re-ran all 37 regression tests on `b127903` with SDL dummy and native Windows video. Compilation and dependency checks passed. The owner approved the private `phase-8a-verified` checkpoint on these automated results.
+- Preserved all existing local save and profile data. Recorded the completed campaign, asset contracts, preview commands, and owner-supplied character direction for Phase 8B.
+- Personal gameplay, manual normal-slot save/load, and audio listening QA remain pending. Phase 8B is the next development task.

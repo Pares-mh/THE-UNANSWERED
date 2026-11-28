@@ -2,7 +2,54 @@
 
 **Last updated** · 2026-11-28 (Asia/Shanghai)
 
-**Current phase** · Phase 8A asset integration infrastructure verified locally. The complete campaign remains playable through credits.
+**Current phase** · Phase 8A finalized on automated verification. Phase 8B is the next development task.
+
+## Phase 8A session handoff
+
+- **Verified checkpoint** · `phase-8a-verified` on `main`. Implementation commit `b127903` is the tested baseline. The tag resolves to the documentation handover commit. The preceding private checkpoint `phase-7-verified` resolves to `dbf700a`.
+- **Playable campaign** · Prologue, Chapters I–VII, and credits. The four canonical endings are The Truth, The Beautiful Lie, The Cost of Ambition, and The Unanswered. Ending and Memories unlocks and the final decision checkpoint persist independently of the campaign save.
+- **Verification on 2026-11-28** · All 37 regression tests passed with SDL dummy and native Windows video. Compilation and dependency checks passed. The owner authorized the private checkpoint on automated results. Personal gameplay, manual normal-slot save/load, and audio listening QA remain pending.
+- **Local data** · All 39 pre-existing JSON files for saves, guidance, ending profiles and isolated QA preferences were preserved by hash. The tracked history contains generated sprites and a window icon. The review found no credential pattern matches, tracked personal photos, or confidential story documents.
+- **Asset integration** · Validated, cached PNG loading with procedural fallback. External room shells, portraits, menu art, wordmarks and illustrations are supported. Music and ambience use 0.65-second transitions. Optional effects and independent persistent Master, Music, and Sound effects settings are available. [Runtime contracts](ASSET_MANIFEST.md)
+
+| Completed phase | Scope |
+| --- | --- |
+| 1 | Windows prototype, apartment prologue, font fallback and base systems. |
+| 2 | Chapter I, The Missing Experiment, with timeline, evidence and guidance. |
+| 3 | Chapter II, Someone Is Lying, and accessibility, route, objective and developer-preview improvements. |
+| 4 | Chapter III, The Cat That Shouldn't Exist. |
+| 5 | Chapter IV, Room 317. |
+| 6 | Chapters V and VI, The Seventeenth Version and The Real Question. |
+| 7 | Chapter VII, Everything You Ever Wanted, the four endings, credits and persistent galleries. |
+| 8 preparation and 8A | Asset audit, production specifications, external artwork and audio infrastructure, and isolated asset preview. |
+
+### Phase 8B character art handoff
+
+| Character | Direction from the owner |
+| --- | --- |
+| Rs | Based on the owner's current appearance, with black hair, a mustache and a trimmed beard. |
+| Saizo | Based on the owner's clean-shaven, longer-haired appearance. Saizo is also the owner's real-life nickname. |
+| Lula | Dark gray-brown tabby, white chest and muzzle, golden-green eyes and a distinctive brown muzzle marking. |
+| Echo | Warm brown-gray tabby with distinctive facial markings and ear shape. |
+| Dr. Voss and Mira | Original fictional character designs. |
+
+Reference photographs were provided in a separate ChatGPT conversation. Their availability in this workspace is unconfirmed. Keep original personal photographs outside the tracked repository.
+
+| PNG paths | Frame and grid | Direction rows, top to bottom | Anchor |
+| --- | --- | --- | --- |
+| `images/rs.png`, `images/npc_saizo.png`, `images/npc_dr_voss.png`, `images/npc_mira.png` | 24 × 33 px frames. 72 × 132 px sheet, 12 frames. | Down, left, right, up | (12, 30) |
+| `images/lula.png`, `images/echo.png` | 28 × 18 px frames. 84 × 36 px sheet, 6 frames. | Left, right | (14, 15) |
+
+Use untrimmed 8-bit RGBA PNGs with alpha 0 outside the silhouette and zero gutters. Columns are idle, walk A, walk B. The world uses unfiltered 2× rendering. Preserve the foot and paw anchors. [Full sprite contract](ASSET_MANIFEST.md#character-sheet-contract)
+
+Run from the project root in PowerShell.
+
+```powershell
+.\.venv\Scripts\python.exe -m tools.asset_preview --enable --list
+.\.venv\Scripts\python.exe -m tools.asset_preview --enable --category characters --item rs --overlays
+.\.venv\Scripts\python.exe -m tools.asset_preview --enable --category rooms --item lab --overlays
+.\.venv\Scripts\python.exe -m tools.asset_preview --enable --category audio --item rain
+```
 
 ## Phase 8A infrastructure · 2026-11-28
 
@@ -183,6 +230,4 @@ The playable campaign includes all seven chapters, four endings, credits, and th
 
 ## Exact next development task
 
-On the demo laptop, play Chapter VII from the normal campaign slot, confirm an ending, then exit and relaunch. Verify that Continue restores the final submission and Endings retains the discovered outcome.
-
-The next art production task is to review one exact-grid Rs sheet against the foot anchor in a 1280 × 720 apartment proof.
+**Phase 8B · Original character artwork and game-ready sprite sheets.** After authorization, review one exact-grid Rs sheet against the foot anchor in the isolated 1280 × 720 apartment preview, using the owner's references. Continue with the remaining character sheets after that review.
