@@ -37,19 +37,24 @@ Project-generated art and audio have no separate asset license declared in the w
 | --- | --- | --- | --- | --- | --- |
 | Rs | `images/rs.png` | 24 × 33 px cell. 72 × 132 px sheet, 12 frames. | Down, left, right, up | `(12, 30)` | Current. Drop-in replacement. |
 | Lula | `images/lula.png` | 28 × 18 px cell. 84 × 36 px sheet, 6 frames. | Left, right | `(14, 15)` | Current. Drop-in replacement. |
-| Echo | `images/echo.png` | 28 × 18 px cell. 84 × 36 px sheet, 6 frames. | Left, right | `(14, 15)` | Planned contract for the world sprite. Phase 1's framed portrait is drawn separately in code. |
+| Echo | `images/echo.png` | 28 × 18 px cell. 84 × 36 px sheet, 6 frames. | Left, right | `(14, 15)` | Active in Chapter III. The window scene uses the left-facing idle frame. `game/night_apartment.py` supplies an original warm brown tabby fallback. The framed portrait remains separate. |
 | Humanoid NPCs | `images/npc_<id>.png` such as `images/npc_saizo.png`, `images/npc_mira.png`, and `images/npc_dr_voss.png` | 24 × 33 px cell. 72 × 132 px sheet, 12 frames. | Down, left, right, up | `(12, 30)` | Active for Chapter I. Use a stable lowercase snake_case ID. |
 
 - Each row has exactly three columns, **idle**, **walk A**, **walk B**, left to right. Phase 1 selects idle at rest and alternates walk A/B at 7 frame changes per second, about 143 ms per frame and 286 ms per cycle. Lula's idle is curled up. Use the same grid and timing as the default for future sheets.
 - Export one unscaled **RGBA PNG** per actor, with alpha 0 outside the artwork. Partial alpha may be used within the frame. Keep cells flush with no margins, gutters, or frame trimming. Align feet or paws to the same anchor in every frame. The in-game renderer scales the 640 × 360 scene to 1280 × 720 at **2× unfiltered**. Deliver sprites at logical resolution.
-- Place a replacement Rs, Lula, or Chapter I NPC PNG at its exact path and relaunch. The loader uses the PNG if present and generates the procedural sheet if absent. Existing sheets must decode and have the documented grid. Echo's sheet remains reserved.
+- Place replacement Rs, Lula, Echo, or NPC PNGs at their documented paths and relaunch. The loader uses the PNG if present and generates the procedural sheet if absent. Replacement sheets must decode and match the documented grid.
 - The regeneration tool overwrites `rs.png`, `lula.png`, `icon.png`, and both generated WAVs. Preserve any replacement work before running `.\.venv\Scripts\python.exe -m tools.build_assets`.
 
 ## Collision and interaction boundaries
 
 - **Rs** uses a **12 × 6 logical-pixel** foot rectangle at `(round(x) − 6, round(y) − 5)` for world anchor `(x, y)`. It spans x offsets −6 through +5 and y offsets −5 through 0 inclusive. The rectangle must stay inside the walkable floor `(43, 104, 554, 214)` and avoid the furniture rectangles in `data/apartment.json`. Movement resolves one axis at a time.
 - **Lula** is non-solid. He follows the authored waypoint loop and neither pushes nor blocks Rs. E targets the closest eligible object or Lula within a 34-logical-pixel radius of Rs's world anchor. The current route is regression-tested for floor and furniture clearance.
-- **Chapter I NPCs** are non-solid. Campus buildings, planters, and lamps and lab furniture use map-defined collision footprints. Interaction anchors sit on accessible sides of the props. PNG alpha never defines a collision mask. The planned Echo world sprite is non-solid by default.
+- **NPCs and Echo** are non-solid. Campus buildings, planters, and lamps and lab furniture use map-defined collision footprints. Interaction anchors sit on accessible sides of the props. PNG alpha never defines a collision mask.
+
+## Chapter III assets
+
+- `game/night_apartment.py` builds the original bowl props and moonlight, reuses the desk light and rain, and applies Echo's fade and muted distortion. It caches the lighting, props, and sprite sheets.
+- Chapter III reuses the rain loop and the quiet message cue. The window scene lowers rain gain and uses a visual fade. Listening QA remains pending.
 
 ## Other planned assets
 

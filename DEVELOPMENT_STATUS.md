@@ -2,7 +2,18 @@
 
 **Last updated** · 2026-11-28 (Asia/Shanghai)
 
-**Current phase** · Phase 3 finalized. Chapter II is the playable campaign endpoint.
+**Current phase** · Phase 4 implemented locally. Chapter III is the playable campaign endpoint. Owner playtest and push approval remain pending.
+
+## Phase 4 · The Cat That Shouldn't Exist · 2026-11-28
+
+- Continue from the Chapter II apartment checkpoint or press M after dismissing its completion screen. Earlier saves, evidence, deductions, and difficulty still load.
+- The nighttime apartment adds Lula's care interactions, labeled bowls, a two-part window sighting, and a collision-safe route for Lula to the hidden memory card.
+- The desk reader compares three sources. Four Truth Board claims and the final phone message complete the chapter. The message gives a directory reference. The referenced room is outside this build's playable layout.
+- Chapter III uses the current save version and checkpoints after feeding, observations, puzzle completion, deductions, and the final message. An interrupted appearance can resume at the window. Unsubmitted puzzle picks are cleared on reload.
+- The local developer launcher has five isolated Chapter III presets. Its fixture saves are stored in ignored `.dev/`. Manual normal-slot save/load and audio listening QA remain pending.
+- All 16 tests passed with dummy and native Windows video using Python 3.13.9, Pygame 2.6.1, and SDL 2.28.4. Tests cover the full chapter in both modes, retries and exact-hint confirmation, collision along Lula's route, older saves, isolated checkpoints, and replacement cat sheets.
+- A direct native 1280 × 720 `main.py` run continued from a copied Chapter II completion save. A separate native run through the developer launcher approached Echo, played the observation and fade, and reached Lula's next objective. All five developer presets loaded.
+- At 1280 × 720, 180 measured frames per view averaged 60.9 FPS at the window and 60.7 FPS in the memory comparison. Mean update, draw, and flip times were 1.94 ms and 5.19 ms. The chapter uses temporary artwork pending owner-supplied sprite replacements.
 
 ## Phase 3 checkpoint · 2026-11-28
 
@@ -100,8 +111,8 @@ The Phase 1 repository handoff on 2026-11-26 covered documentation and Git setup
 
 ## Incomplete features
 
-The playable build ends after Chapter II. Later chapters and locations, final art, the four endings, and the Memories gallery remain incomplete.
+The playable build ends after Chapter III. Later chapters and locations, final art, the four endings, and the Memories gallery remain incomplete.
 
 ## Exact next development task
 
-On the demo laptop, use the normal campaign slot to finish Chapter II and reach the apartment. Quit, relaunch, and choose Continue to verify that the apartment ending, evidence, and deductions persist.
+On the demo laptop, load a completed Chapter II apartment checkpoint in the normal slot, enter Chapter III, and relaunch after finding the memory card. Verify that Continue resumes at the desk with the card and the correct next objective.

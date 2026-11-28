@@ -293,7 +293,7 @@ class ChapterTwoTest(unittest.TestCase):
         self.assertEqual(game.area, "home")
         self.assertEqual(game.mode, Mode.CHAPTER_COMPLETE)
         self.assertTrue(game.checkpoint_saved)
-        self.assertFalse(game.puzzle_actions["Continue"])
+        self.assertTrue(game.puzzle_actions["Continue"])
         self.assertTrue(all(done for _, done in chapter_tasks(game)[1]))
         game.draw(self.screen)
         self.action("Close")

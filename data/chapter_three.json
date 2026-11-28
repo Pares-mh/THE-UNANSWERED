@@ -1,0 +1,70 @@
+﻿{
+  "objects": [
+    {"id": "feed_lula", "label": "Fill Lula's bowl", "sign": "LULA", "point": [355, 265], "icon": [355, 266]},
+    {"id": "echo_bowl", "label": "Inspect Echo's bowl", "sign": "ECHO", "point": [402, 265], "icon": [402, 266]},
+    {"id": "echo_window", "label": "Observe Echo", "sign": "WINDOW", "point": [328, 126], "icon": [322, 105]},
+    {"id": "memory_card", "label": "Reach under the desk", "sign": "UNDER THE DESK", "point": [219, 141], "icon": [220, 136]},
+    {"id": "memory_reader", "label": "Compare the archived records", "sign": "DESK READER", "point": [181, 144], "icon": [181, 137]},
+    {"id": "memory_message", "label": "Read the anonymous message", "sign": "PHONE", "point": [239, 240], "icon": [232, 222]}
+  ],
+  "lula_route": [[370, 259], [365, 193], [315, 155], [253, 154]],
+  "dialogue": {
+    "home_night": [
+      ["Rs", "It took all evening to get my hands to stop shaking. At least Lula will be hungry."],
+      ["Rs", "I still keep both bowls out. Some evenings I almost fill the second one."]
+    ],
+    "night_lula": [
+      ["Rs", "Hey, you. I missed you today."],
+      ["Lula", "Lula presses his white chin into your fingers, then settles where he can watch the room."]
+    ],
+    "feed_lula": [
+      ["Rs", "Dinner, Lula."],
+      ["Observation", "Lula eats from the bowl marked LULA. The other bowl stays empty."]
+    ],
+    "echo_bowl": [
+      ["Rs", "ECHO. I washed it and set it back the day she died. I could never quite put it away."],
+      ["Narrator", "Both cats are here. Their bowls are ready, just as they always were."],
+      ["Rs", "I can see Lula eating. What makes you so certain about Echo?"]
+    ],
+    "echo_window": [
+      ["Rs", "Echo?"],
+      ["Observation", "A brown tabby sits beside the window. She folds one paw under the other, the way Echo used to."],
+      ["Rs", "I remember that. I remember what it cost to leave the vet without you."]
+    ],
+    "memory_card": [
+      ["Rs", "What are you looking at, Lula?"],
+      ["Observation", "A memory card is wedged beneath the desk's front edge. The reader beside the laptop fits it."],
+      ["Rs", "There are three records. I can compare their dates and see what was actually observed."]
+    ],
+    "memory_final": [
+      ["Unknown sender", "Memories are not evidence of the present."],
+      ["Unknown sender", "You are closer than you think."],
+      ["Attached directory reference", "Room 317."],
+      ["Rs", "I'll write the number down. Tonight, Lula and I are staying home."]
+    ]
+  },
+  "awards": {
+    "echo_bowl": "bowl_observation",
+    "echo_window": "echo_sighting",
+    "memory_card": "memory_card",
+    "memory_final": "directory_reference"
+  },
+  "evidence": {
+    "bowl_observation": ["The two bowls", "Lula ate from the bowl marked LULA. The bowl marked ECHO stayed empty. The narrator claimed both cats were present."],
+    "echo_sighting": ["Window sighting", "Rs saw Echo's familiar posture at the window. The figure disappeared during a brief visual disturbance. No independent observation confirms her presence."],
+    "memory_card": ["Memory-card index", "The card contains three entries. A dated household note, a record of tonight's feeding, and a rebuilt entry carry different source labels."],
+    "memory_comparison": ["Memory comparison findings", "The rebuilt entry puts the paw-fold from the old household note inside tonight's feeding record. The source records establish different times and only the present log observes a cat eating."],
+    "directory_reference": ["Anonymous message and directory reference", "The anonymous message warns that memories are not evidence of the present. Its attachment identifies Room 317."]
+  },
+  "records": [
+    {"label": "Rebuilt apartment entry", "source": "Combined export · date unresolved", "detail": "The same note describes Lula eating tonight and Echo folding her paw beside the window.", "category": 2},
+    {"label": "Household note", "source": "Last winter · dated notebook", "detail": "Echo always sat by the window with one paw tucked under the other.", "category": 0},
+    {"label": "Feeding observation", "source": "Tonight · direct observation", "detail": "Lula ate from his labeled bowl. Echo's bowl stayed empty.", "category": 1}
+  ],
+  "claims": [
+    {"text": "The bowls establish that both cats are present tonight.", "evidence": "bowl_observation", "verdict": "Insufficient Evidence", "reason": "Two labels establish which bowls belong to the cats. Only Lula was observed eating."},
+    {"text": "The window sighting independently confirms Echo was physically present.", "evidence": "echo_sighting", "verdict": "Insufficient Evidence", "reason": "The sighting records Rs's experience. It has no independent corroboration."},
+    {"text": "The memory card contains three entries with different source labels.", "evidence": "memory_card", "verdict": "Verified", "reason": "The index distinguishes a household note, a feeding record, and a rebuilt entry."},
+    {"text": "The rebuilt entry uses details from only one source.", "evidence": "memory_comparison", "verdict": "Contradicted", "reason": "The rebuilt entry combines a last-winter detail with tonight's feeding observation."}
+  ]
+}

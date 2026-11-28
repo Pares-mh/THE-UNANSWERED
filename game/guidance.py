@@ -83,8 +83,8 @@ def chapter_two_guide(area, story, solved):
     evidence = story.evidence
     if story.second_complete:
         if area == "home":
-            return Guide("You are home · Chapter II complete.", "This development build ends here.",
-                         "Use J to review your evidence or F5 to save. Continue will return you to the apartment.")
+            return Guide("You are home · Press M to begin Chapter III.", "Continue to the next chapter from the completion screen.",
+                         "Press M in the apartment when you're ready. Your earlier evidence and checked claims carry over.")
         if area == "lab":
             return Guide("Return to the apartment via the courtyard.",
                          "Use the COURTYARD door at the bottom of the lab, then cross the courtyard south.",
@@ -133,3 +133,30 @@ def deduction_explanation(story, index, evidence_id, verdict):
         "Contradicted": "A contradiction needs a conflicting observation. Missing confirmation alone leaves a claim open.",
         "Insufficient Evidence": "A record can settle a narrowly worded claim. Check whether an explicit detail supports or conflicts with the statement.",
     }[verdict]
+
+def chapter_three_guide(story, solved, target):
+    if story.third_complete:
+        return Guide("Chapter III complete.", "The directory reference is in your journal. This build ends at the apartment.",
+                     "Press J to review what you found. The reference will be useful in the next chapter.")
+    if target == "feed_lula":
+        return Guide("Feed Lula at the bowl marked LULA.", "The two bowls are on the lower-right floor.",
+                     "Walk to the left bowl near Lula and press E to feed him.")
+    if target == "echo_bowl":
+        return Guide("Inspect the empty bowl marked ECHO.", "The second bowl is just to the right of Lula's.",
+                     "Walk right and press E when the ECHO prompt appears.")
+    if target == "echo_window":
+        return Guide("Approach Echo by the window.", "Walk up the open aisle between the desk and the shelf.",
+                     "Stop below the center window. Press E when the Observe Echo prompt appears.")
+    if target == "memory_card":
+        return Guide("Follow Lula to the desk.", "Lula is heading left from the window toward the underside of the desk.",
+                     "Stand in front of the laptop desk and press E at the spot marked UNDER THE DESK.")
+    if target == "memory_reader":
+        return Guide("Open the card in the desk reader.", "The reader is just left of where you found the card.",
+                     "Press E at DESK READER. Compare each entry's date, source, and details.")
+    if target == "memory_message":
+        return Guide("Read the anonymous message on the phone.", "The phone is on the coffee table.",
+                     "Approach the coffee table from the right. Press E at the phone, or M to read the message.")
+    count = len(story.third_claims & solved)
+    return Guide(f"Check Chapter III claims ({count}/{len(story.third_claims)}).",
+                 "Use Tab to open the Truth Board. Compare what each record supports with the wording of the claim.",
+                 "The four new claims are at the end of the board. Link the relevant evidence before selecting a verdict.")

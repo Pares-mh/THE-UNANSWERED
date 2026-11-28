@@ -51,6 +51,8 @@ class Routes:
 
 def required_stop(game):
     evidence = game.story.evidence
+    if game.in_chapter_three:
+        return game.night_target
     if game.area == "home":
         return None
     if game.area == "apartment":
@@ -85,6 +87,14 @@ def required_stop(game):
 
 def chapter_tasks(game):
     evidence = game.story.evidence
+    if game.in_chapter_three:
+        return "Chapter III", (
+            ("Feed Lula and inspect Echo's bowl", "bowl_observation" in evidence),
+            ("Observe Echo by the window", "echo_sighting" in evidence),
+            ("Find the card and compare its records", "memory_comparison" in evidence),
+            ("Check the four Chapter III claims", game.story.ready_for_message(game.solved)),
+            ("Read the anonymous message", game.story.third_complete),
+        )
     if game.in_chapter_two:
         return "Chapter II", (
             ("Compare the phone records", "phone_comparison" in evidence),

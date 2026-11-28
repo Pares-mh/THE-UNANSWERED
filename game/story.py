@@ -159,3 +159,55 @@ class ChapterTwo(ChapterOne):
         contiguous = all(previous in keys for previous, current in zip(self.ROUTE, self.ROUTE[1:]) if current in keys)
         return (contiguous and (not self.corrected or self.narrator_claim in solved)
                 and (not self.second_complete or self.ready_to_end(solved)))
+
+
+class ChapterThree(ChapterTwo):
+    MEMORY_ROUTE = ("bowl_observation", "echo_sighting", "memory_card", "memory_comparison", "directory_reference")
+
+    def __init__(self, second, content):
+        self.chapter_end = second.chapter_end
+        self.practice_claims = second.practice_claims
+        self.chapter_one_claims = second.chapter_one_claims
+        self.content = second.content
+        self.third_content = content
+        self.earlier_claims = second.claims
+        combined = {
+            **second.story,
+            "dialogue": second.story["dialogue"] | content["dialogue"],
+            "evidence": second.story["evidence"] | content["evidence"],
+        }
+        Investigation.__init__(self, combined, "home_night", second.awards | content["awards"])
+        self.evidence.update(second.evidence)
+        self.complete = second.complete
+        self.corrected = second.corrected
+        self.second_complete = second.second_complete
+        self.fed_lula = False
+
+    @property
+    def claims(self):
+        claims = self.earlier_claims.copy()
+        for claim in self.third_content["claims"]:
+            if claim["evidence"] not in self.evidence:
+                break
+            claims.append(claim)
+        return claims
+
+    @property
+    def third_claims(self):
+        start = len(self.earlier_claims)
+        return set(range(start, start + len(self.third_content["claims"])))
+
+    @property
+    def third_complete(self):
+        return "directory_reference" in self.evidence
+
+    def ready_for_message(self, solved):
+        return "memory_comparison" in self.evidence and self.third_claims <= solved
+
+    def valid_memory_progress(self, solved):
+        evidence = self.evidence.keys()
+        contiguous = all(previous in evidence for previous, current in zip(self.MEMORY_ROUTE, self.MEMORY_ROUTE[1:])
+                         if current in evidence)
+        return (self.second_complete and self.valid_progress(solved) and contiguous
+                and ("bowl_observation" not in evidence or self.fed_lula)
+                and (not self.third_complete or self.ready_for_message(solved)))

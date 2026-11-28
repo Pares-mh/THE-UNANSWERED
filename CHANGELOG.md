@@ -66,3 +66,10 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Recorded Md Pares Mahmud's successful manual apartment-return test from the isolated Chapter II completion checkpoint and his approval to push the verified milestone to the private repository.
 - Passed all 13 regression tests with dummy and native Windows video. Syntax and dependency checks passed.
 - Tagged the build `phase-3-verified`. Manual normal-slot save/load and audio listening QA remain pending.
+
+## 2026-11-28 · Chapter III · The Cat That Shouldn't Exist
+
+- Added the nighttime apartment, Lula's care interactions and guided search, two labeled bowls, and Echo's window appearance.
+- Added the memory card, a three-record comparison, five evidence entries, four Truth Board deductions, and the chapter's final message and checkpoint.
+- Kept old checkpoints loadable and added five isolated developer presets. Both cats use replaceable PNG sheets with procedural fallbacks.
+- Passed all 16 tests with dummy and native Windows video. Verified the Chapter II handoff and Echo's scene through the native game loop.

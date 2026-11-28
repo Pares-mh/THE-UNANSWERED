@@ -1,6 +1,6 @@
 # ARCHITECTURE
 
-This describes the apartment prologue, Chapter I, and Chapter II. [Launch and verification commands](README.md) · [Development status](DEVELOPMENT_STATUS.md)
+This describes the apartment prologue and Chapters I–III. [Launch and verification commands](README.md) · [Development status](DEVELOPMENT_STATUS.md)
 
 ## Project layout
 
@@ -16,6 +16,8 @@ This describes the apartment prologue, Chapter I, and Chapter II. [Launch and ve
 | `game/art.py` | Generates apartment surfaces, furniture, lighting, rain, and sprite fallbacks. Loads replaceable PNG sheets. |
 | `game/chapter_art.py` | Caches courtyard and lab scenery, prop layers, and NPC sprites. Animates rain, equipment lights, and the archive monitor. |
 | `game/comparison.py` | Owns the two comparison puzzle drafts, hitboxes, validation, and cached photograph imagery. |
+| `game/memory.py` | Owns the memory reader's inputs, draft, source validation, and guidance. |
+| `game/night_apartment.py` | Extends the apartment with cached nighttime art, replaceable Echo frames, and Lula's guide route. |
 | `game/guidance.py` | Derives objectives and hints from location, collected evidence, and completed deductions. |
 | `game/navigation.py` | Selects the next required interaction, builds cached collision-aware route fields, and defines the chapter and tutorial checklists. |
 | `game/saves.py` | Reads a versioned local JSON slot and atomically replaces it after successful writes. |
@@ -23,11 +25,13 @@ This describes the apartment prologue, Chapter I, and Chapter II. [Launch and ve
 | `data/prologue.json` | Dialogue as speaker/text pairs, evidence as ID-keyed label/description pairs, and claim definitions with expected evidence ID, verdict, and reason. |
 | `data/chapter_rooms.json`, `data/chapter_one.json` | Courtyard and lab geometry, objects, NPC positions, dialogue awards, evidence, timeline cards, and Chapter I claims. |
 | `data/chapter_two.json` | Chapter II dialogue, phone records, evidence, and four claims. |
+| `data/chapter_three.json` | Chapter III interaction anchors, Lula waypoints, dialogue, evidence, comparison records, and claims. |
 | `images/`, `sounds/`, `fonts/`, `music/` | Runtime assets and license notices. The music directory is reserved and currently empty. |
 | `tools/build_assets.py` | Generates the Phase 1 sprite PNGs, icon, and two WAV files. |
 | `tests/test_vertical_slice.py` | Five `unittest` cases using SDL dummy video/audio by default. Covers prologue, Truth Board, movement, collision, Lula, exit, and both font regressions. |
 | `tests/test_chapter_one.py` | Five cases covering Chapter I, guidance and difficulty, prologue and corrupted saves, and a failed atomic replacement. |
 | `tests/test_chapter_two.py` | Tests full Chapter II completion in both modes from a legacy save, plus rejection of impossible progression. |
+| `tests/test_chapter_three.py` | Exercises Chapter II-to-III save entry, the investigation in both modes, and isolated checkpoint handling. |
 | `requirements.txt`, `.venv/`, `.gitignore` | Pinned direct dependencies, local environment, and generated-file exclusions. |
 
 ## States and data flow
@@ -43,6 +47,7 @@ This describes the apartment prologue, Chapter I, and Chapter II. [Launch and ve
 9. The phone puzzle verifies a pair of conflicting entries and the player's conclusion. The photograph puzzle compares matching room regions against the survey and installation metadata. Solving each unlocks the next evidence source. Correctly checking the narrator's claim starts the correction scene. The final message requires all four Chapter II deductions and the correction.
 10. The version 1 save accepts optional Chapter II fields. Older saves keep their original meaning. The loader validates the evidence order and correction state, and resumes an interrupted correction from its saved deduction.
 11. Completed Chapter II exposes the south courtyard gate from the room data. Arrival reuses the apartment world under a distinct `home` save location. Earlier completed Chapter II saves can use the gate and retain evidence, deductions, and preferences. Objectives, tutorial state, and solution confirmation do not change any evidence gate.
+12. Chapter III starts from the `home` completion screen and uses the `night` area. Its evidence unlocks the window sighting, the card, and the final message in order. Version 1 saves with `chapter: 3` carry the feeding flag and validate Chapter III evidence in addition to earlier completion. Earlier claim indices stay stable. The local launcher uses a distinct save path under `.dev/` for each preset.
 
 ## Graphics pipeline
 
@@ -60,4 +65,4 @@ The courtyard and lab use the same 640 × 360 canvas, player sheet, depth orderi
 - Python 3.13.9, Pygame Zero 1.2.1, Pygame 2.6.1, and SDL 2.28.4 were verified on Windows. Pygame Zero brings in NumPy transitively. The gameplay code uses no network services or LLM inference.
 - Pygame Zero owns the event loop and game callbacks. Pygame provides surfaces, drawing, vectors, collision, font rendering, and low-level utilities inside that loop. Keep the current entry point when extending the game.
 - Resolve assets relative to the project. Use the bundled fonts through `game/fonts.py`. Preserve the missing/corrupt-file fallback and keep font lookups independent of Windows font enumeration.
-- Chapter II is the current campaign endpoint. Changes to persisted identifiers or save structure need a compatible reader or a save version update.
+- Chapter III is the current campaign endpoint. Changes to persisted identifiers or save structure need a compatible reader or a save version update.

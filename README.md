@@ -2,7 +2,7 @@
 
 **Not every answer is the truth.**
 
-A top-down psychological mystery by Md Pares Mahmud (2023521460120). The playable build includes the apartment prologue and Chapters I–II.
+A top-down psychological mystery by Md Pares Mahmud (2023521460120). The playable build includes the apartment prologue and Chapters I–III.
 
 ## Launch on Windows
 
@@ -61,9 +61,13 @@ Chapter I saves after the summons, room changes, new evidence, new correct deduc
 1. Choose **Continue** on the Chapter I completion screen. From a completed Chapter I save, press M. After reading the message, leave the lab and meet Saizo at the courtyard shelter.
 2. Compare the phones, then speak to Mira near the east planter. Inspect the photograph and survey with the mouse or arrow keys and Space. H offers a hint in either puzzle.
 3. Return to the lab workstation, collect its records, and check the four Chapter II claims on the Truth Board. Continue after the deductions to read the final message.
-4. Leave the lab for the courtyard and follow the central path south to the **APARTMENT** sign. Press E at the gate. Arrival saves your progress and shows the end of the current build.
+4. Leave the lab for the courtyard and follow the central path south to the **APARTMENT** sign. Press E at the gate. Arrival saves your progress and opens the Chapter II completion screen.
 
 In Story Mode, follow the golden marker for the next required location. Open **Objective / Hints** and use **G** or the Route button there to toggle route dots. Each puzzle has an Explain and Hint button. You can request and confirm an exact answer after the regular hints.
+
+## Play Chapter III
+
+Choose **Continue to Next Chapter** on the apartment completion screen, or press **M** after closing it. Feed Lula at the labeled bowl, inspect Echo's bowl, and follow the journal to the window and the desk. Classify the three memory records, check the four Truth Board claims, and read the anonymous message at the coffee table. The final checkpoint ends the current build.
 
 ## Project layout
 

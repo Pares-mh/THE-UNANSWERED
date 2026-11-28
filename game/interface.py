@@ -112,7 +112,7 @@ class Interface:
         glow = "#d6af74" if fade > 0.35 else "#a7855e"
         pg.draw.line(surface, "#293644", (73, 79), (1206, 79))
         pg.draw.line(surface, "#293644", (73, 647), (1206, 647))
-        self.text(surface, "PROLOGUE & CHAPTERS I–II", 74, 107, "mono", glow)
+        self.text(surface, "PROLOGUE & CHAPTERS I–III", 74, 107, "mono", glow)
         self.text(surface, "THE", 67, 174, "title")
         self.text(surface, "UNANSWERED", 66, 257, "title")
         self.text(surface, "Not every answer is the truth.", 75, 374, "heading", "#cfbfaa")
@@ -158,7 +158,7 @@ class Interface:
         if target is None:
             return
         x, y = (value * 2 for value in target["point"])
-        y += 4 if target["point"][1] > 300 else -27
+        y += 4 if target["point"][1] > 300 else -3 if "sign" in target else -27
         diamond = [(x, y - 10), (x + 9, y), (x, y + 10), (x - 9, y)]
         pg.draw.polygon(surface, "#1b232b", diamond)
         pg.draw.polygon(surface, "#f2c76d", diamond, 2)
@@ -377,7 +377,9 @@ class Interface:
 
     def chapter_complete(self, surface, chapter, tasks, saved, home):
         self.overlay(surface, f"{chapter} Complete", "")
-        summary = ("Rs has reached the apartment. This development build ends here." if home else
+        summary = ("Rs and Lula are safe at home. This development build ends after the anonymous message."
+                   if chapter == "Chapter III" else
+                   "Rs has reached the apartment. Continue when you're ready to begin Chapter III." if home else
                    "Return home through the south courtyard gate to finish this build." if chapter == "Chapter II" else
                    "You filed the investigation report. Saizo has sent a private message.")
         self.wrap(surface, summary, 188, 204, 867, "body")

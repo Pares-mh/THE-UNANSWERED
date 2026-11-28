@@ -74,6 +74,8 @@ class Room:
 
 
 class Apartment(Room):
+    CAT_ID = "lula"
+
     def __init__(self, room):
         super().__init__(room)
         self.shell = art.apartment_shell(room)
@@ -113,22 +115,23 @@ class Apartment(Room):
         lula = {"id": "lula", "label": "Pet Lula", "point": self.cat_position}
         return super().nearby((*extra, lula))
 
+    def scene_pieces(self):
+        return self.pieces + [
+            self.sprite_piece(self.rs, self.facing, self.walk_time, self.position, (12, 30)),
+            self.sprite_piece(self.lula, self.cat_facing, self.cat_walk, self.cat_position, (14, 15)),
+        ]
+
     def draw(self, target, elapsed, marked, nearby=None):
         self.canvas.blit(self.shell, (0, 0))
         self.rain.draw(self.canvas, elapsed, art.WINDOW)
         art.window_trim(self.canvas)
-
-        pieces = self.pieces + [
-            self.sprite_piece(self.rs, self.facing, self.walk_time, self.position, (12, 30)),
-            self.sprite_piece(self.lula, self.cat_facing, self.cat_walk, self.cat_position, (14, 15)),
-        ]
-        self.draw_pieces(pieces)
+        self.draw_pieces(self.scene_pieces())
 
         self.canvas.set_clip(pg.Rect(43, 49, 554, 269))
         self.canvas.blit(self.light, (0, 0), special_flags=pg.BLEND_RGB_ADD)
         self.canvas.set_clip(None)
         self.draw_markers(elapsed, marked, nearby)
-        near_lula = nearby is not None and nearby["id"] == "lula"
-        if "lula" in marked or near_lula:
+        near_lula = nearby is not None and nearby["id"] == self.CAT_ID
+        if self.CAT_ID in marked or near_lula:
             art.draw_mark(self.canvas, (round(self.cat_position.x), round(self.cat_position.y) - 22), elapsed, near_lula)
         self.present(target)

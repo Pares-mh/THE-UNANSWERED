@@ -8,11 +8,16 @@ from pgzero.loaders import sounds
 from game.apartment import Apartment
 from game.chapter_art import InvestigationRoom
 from game.comparison import PhoneComparison, PhotoComparison, restricted_room_image
-from game.guidance import Difficulty, Guide, chapter_two_guide, deduction_explanation, deduction_guide, investigation_guide
+from game.guidance import (
+    Difficulty, Guide, chapter_three_guide, chapter_two_guide, deduction_explanation,
+    deduction_guide, investigation_guide,
+)
 from game.interface import Interface
+from game.memory import MemoryComparison
 from game.navigation import Routes, TUTORIAL_STEPS, chapter_tasks, required_stop
+from game.night_apartment import NightApartment
 from game.saves import SaveError, SaveSlot
-from game.story import ChapterOne, ChapterTwo, Prologue, load_content
+from game.story import ChapterOne, ChapterThree, ChapterTwo, Prologue, load_content
 
 
 class Mode(Enum):
@@ -31,6 +36,8 @@ class Mode(Enum):
     CORRECTION = auto()
     OBJECTIVES = auto()
     TUTORIAL = auto()
+    CHAPTER_THREE_TITLE = auto()
+    ECHO_SCENE = auto()
 
 
 class Game:
@@ -45,6 +52,7 @@ class Game:
         self.content = load_content("prologue")
         self.chapter_content = load_content("chapter_one")
         self.second_content = load_content("chapter_two")
+        self.third_content = load_content("chapter_three")
         self.photo_images = None
         self.room_content = load_content("chapter_rooms")
         self.rooms = {"apartment": self.apartment, "home": self.apartment}
@@ -65,9 +73,10 @@ class Game:
         self.story = None
         self.pointer = (-1, -1)
         self.message_sound = None
+        self.rain_channel = None
         if pg.mixer.get_init():
             sounds.rain.set_volume(0.44)
-            sounds.rain.play(loops=-1)
+            self.rain_channel = sounds.rain.play(loops=-1)
             self.message_sound = sounds.message
             self.message_sound.set_volume(0.65)
 
@@ -93,14 +102,22 @@ class Game:
         self.explanation = ""
         self.journal_page = 0
         self.checkpoint_saved = None
+        self.set_rain()
 
     def room(self, area):
         if area not in self.rooms:
-            self.rooms[area] = InvestigationRoom(area, self.room_content[area], self.apartment.rs)
+            if area == "night":
+                room = {**self.apartment.room, "objects": self.third_content["objects"],
+                        "lula_route": self.third_content["lula_route"]}
+                self.rooms[area] = NightApartment(room)
+            else:
+                self.rooms[area] = InvestigationRoom(area, self.room_content[area], self.apartment.rs)
         return self.rooms[area]
 
     @property
     def guide(self):
+        if self.in_chapter_three:
+            return chapter_three_guide(self.story, self.solved, self.night_target)
         if self.in_chapter_two:
             return chapter_two_guide(self.area, self.story, self.solved)
         if self.area != "apartment" and self.story.complete:
@@ -117,6 +134,12 @@ class Game:
             return None
         if self.area == "apartment":
             return self.world.nearby((self.EXIT,) if self.story.complete else ())
+        if self.area == "night":
+            self.sync_night()
+            item = self.world.nearby()
+            if item and item["id"] == "feed_lula" and self.story.fed_lula:
+                return {**item, "label": "Check Lula's bowl"}
+            return item
         item = self.world.nearby(hidden=self.hidden_objects)
         if self.in_chapter_two and item:
             target = item["id"]
@@ -132,6 +155,48 @@ class Game:
     @property
     def in_chapter_two(self):
         return isinstance(self.story, ChapterTwo)
+
+    @property
+    def in_chapter_three(self):
+        return isinstance(self.story, ChapterThree)
+
+    @property
+    def night_target(self):
+        evidence = self.story.evidence
+        if not self.story.fed_lula:
+            return "feed_lula"
+        for target, item in (("echo_bowl", "bowl_observation"), ("echo_window", "echo_sighting"),
+                             ("memory_card", "memory_card"), ("memory_reader", "memory_comparison")):
+            if item not in evidence:
+                return target
+        if self.story.ready_for_message(self.solved) and not self.story.third_complete:
+            return "memory_message"
+        return None
+
+    def sync_night(self):
+        world = self.world
+        evidence = self.story.evidence
+        visible = {"feed_lula", "echo_bowl"}
+        target = self.night_target
+        if target in ("echo_window", "memory_card", "memory_message"):
+            visible.add(target)
+        if "memory_card" in evidence:
+            visible.add("memory_reader")
+        world.visible_objects = visible
+        world.fed = self.story.fed_lula
+        world.guiding = "echo_sighting" in evidence
+        world.echo_alpha = 255 if "echo_window" in visible else 0
+        world.distortion = False
+        if self.mode == Mode.ECHO_SCENE:
+            if self.echo_arriving:
+                world.echo_alpha = min(255, round(self.scene_time * 275))
+            else:
+                world.echo_alpha = max(0, round(255 * (1 - self.scene_time / 0.82)))
+                world.distortion = 0.18 <= self.scene_time <= 0.48
+
+    def set_rain(self, quiet=False):
+        if self.rain_channel:
+            self.rain_channel.set_volume(0.24 if quiet else 0.65 if self.area == "night" else 1.0)
 
     @property
     def hidden_objects(self):
@@ -156,6 +221,8 @@ class Game:
     def navigation(self, surface):
         objects = [] if self.area == "home" else [
             item for item in self.world.room["objects"] if item["id"] not in self.hidden_objects]
+        if self.area == "night":
+            objects = [item for item in objects if item["id"] in self.world.visible_objects]
         if self.area == "apartment" and self.story.complete:
             objects.append(self.EXIT)
         stop = required_stop(self) if self.difficulty == Difficulty.STORY else None
@@ -168,15 +235,17 @@ class Game:
 
     def update(self, dt, keyboard):
         dt = min(dt, 0.05)
-        if self.mode in (Mode.MENU, Mode.APARTMENT, Mode.MORNING):
+        if self.mode in (Mode.MENU, Mode.APARTMENT, Mode.MORNING, Mode.ECHO_SCENE):
             self.elapsed += dt
         if self.mode == Mode.MORNING:
             self.morning_time += dt
             if self.morning_time >= 3.4:
                 self.start_chapter()
-        if self.mode in (Mode.CHAPTER_TWO_TITLE, Mode.CORRECTION):
+        if self.mode in (Mode.CHAPTER_TWO_TITLE, Mode.CHAPTER_THREE_TITLE, Mode.CORRECTION, Mode.ECHO_SCENE):
             self.scene_time += dt
-            if self.scene_time >= (2.0 if self.mode == Mode.CHAPTER_TWO_TITLE else 3.2):
+            duration = {Mode.CHAPTER_TWO_TITLE: 2.0, Mode.CHAPTER_THREE_TITLE: 2.25,
+                        Mode.CORRECTION: 3.2, Mode.ECHO_SCENE: 1.35 if getattr(self, "echo_arriving", False) else 0.90}
+            if self.scene_time >= duration[self.mode]:
                 self.finish_scene()
             return
         if self.mode != Mode.APARTMENT:
@@ -194,6 +263,9 @@ class Game:
             self.tutorial_event("move")
         if self.area in ("apartment", "home"):
             self.apartment.update_lula(dt)
+        elif self.area == "night":
+            self.sync_night()
+            self.world.update_lula(dt)
 
     def draw(self, surface):
         if self.mode == Mode.MENU or (self.mode == Mode.DIFFICULTY and self.difficulty_return == Mode.MENU):
@@ -203,7 +275,9 @@ class Game:
             return
         nearby = self.nearby() if self.mode == Mode.APARTMENT and not self.story.dialogue else None
         marked = self.marked_objects()
-        if self.area in ("apartment", "home"):
+        if self.area == "night":
+            self.sync_night()
+        if self.area in ("apartment", "home", "night"):
             self.world.draw(surface, self.elapsed, marked, nearby)
         else:
             archive = self.in_chapter_two and "photo_findings" in self.story.evidence
@@ -214,6 +288,9 @@ class Game:
         if self.mode == Mode.CHAPTER_TWO_TITLE:
             self.interface.chapter_card(surface, self.scene_time, "CHAPTER II", "Someone Is Lying", "LATER THAT MORNING")
             return
+        if self.mode == Mode.CHAPTER_THREE_TITLE:
+            self.interface.chapter_card(surface, self.scene_time, "CHAPTER III", "The Cat That Shouldn't Exist", "THAT NIGHT")
+            return
         if self.mode == Mode.CORRECTION:
             self.interface.correction(surface, self.scene_time)
             return
@@ -222,6 +299,8 @@ class Game:
             time = "11:48 PM" if self.story.unknown_pending or self.story.board_available else "11:46 PM"
         elif self.area == "home":
             location, time = "RS'S APARTMENT", "MORNING"
+        elif self.area == "night":
+            location, time = "RS'S APARTMENT", "THAT NIGHT"
         else:
             location = self.world.room["label"]
             time = self.world.room["time"]
@@ -260,7 +339,7 @@ class Game:
             self.interface.puzzle_controls(surface, self.puzzle_actions, self.pointer)
         elif self.mode == Mode.CHAPTER_COMPLETE:
             self.interface.chapter_complete(surface, *chapter_tasks(self), self.checkpoint_saved, self.area == "home")
-            caption = ("Find the Apartment Exit" if self.in_chapter_two and self.area != "home"
+            caption = ("Find the Apartment Exit" if self.in_chapter_two and self.area in ("lab", "campus")
                        else "Continue to Next Chapter")
             self.interface.puzzle_controls(surface, self.puzzle_actions, self.pointer, {"Continue": caption})
         elif self.mode == Mode.COMPARISON:
@@ -276,6 +355,8 @@ class Game:
         if self.difficulty == Difficulty.DETECTIVE or self.area == "home":
             return ()
         collected = self.story.evidence
+        if self.in_chapter_three:
+            return ("night_lula",) if "night_lula" not in self.explored else ()
         visited = self.explored.copy()
         if self.area == "apartment":
             if "notes" in collected:
@@ -479,7 +560,7 @@ class Game:
         if self.mode == Mode.COMPARISON:
             self.comparison_key(key)
             return
-        if self.mode in (Mode.CHAPTER_TWO_TITLE, Mode.CORRECTION):
+        if self.mode in (Mode.CHAPTER_TWO_TITLE, Mode.CHAPTER_THREE_TITLE, Mode.CORRECTION, Mode.ECHO_SCENE):
             if key in (keys.RETURN, keys.ESCAPE):
                 self.finish_scene()
             return
@@ -522,7 +603,8 @@ class Game:
         collected = self.story.advance()
         target = {"saizo": "phone", "unknown": "phone", "phone_revisit": "phone"}.get(dialogue, dialogue)
         first_visit = (not self.story.dialogue and target not in self.explored
-                       and (target == "lula" or any(item["id"] == target for item in self.world.room["objects"])))
+                       and (target in ("lula", "night_lula") or
+                            any(item["id"] == target for item in self.world.room["objects"])))
         if first_visit:
             self.explored.add(target)
         if dialogue == "archive" and collected:
@@ -535,7 +617,9 @@ class Game:
                 self.message_sound.play()
         elif collected:
             self.notify("Evidence added to Journal")
-        if not in_prologue and (collected or first_visit):
+        if self.in_chapter_three and not self.story.dialogue:
+            self.finish_night_dialogue(dialogue, collected, first_visit)
+        elif not in_prologue and (collected or first_visit):
             self.save_game()
         if self.in_chapter_two and not self.story.dialogue:
             if dialogue == "private_request":
@@ -553,6 +637,29 @@ class Game:
                 self.notify("Chapter II complete")
                 self.checkpoint_saved = self.save_game()
                 self.mode = Mode.CHAPTER_COMPLETE
+
+    def finish_night_dialogue(self, dialogue, collected, first_visit):
+        if dialogue == "feed_lula":
+            self.story.fed_lula = True
+            self.world.cat_facing = "left"
+        if collected and collected != "directory_reference":
+            self.select_third_claim()
+        if dialogue == "echo_bowl" and collected:
+            self.start_echo_scene(arriving=True)
+        elif dialogue == "echo_window" and collected:
+            self.start_echo_scene(arriving=False)
+        elif dialogue == "memory_final" and self.story.third_complete:
+            self.notify("Chapter III complete")
+            self.mode = Mode.CHAPTER_COMPLETE
+            self.checkpoint_saved = self.save_game()
+            return
+        if collected or first_visit or dialogue in ("feed_lula", "home_night"):
+            self.save_game()
+
+    def select_third_claim(self):
+        available = self.story.third_claims.intersection(range(len(self.story.claims)))
+        if available:
+            self.claim_index = min(available - self.solved, default=min(available))
 
     def board_key(self, key):
         if key in (keys.TAB, keys.ESCAPE):
@@ -582,6 +689,12 @@ class Game:
                 self.solved.add(self.claim_index)
                 if self.area != "apartment" and is_new:
                     self.save_game()
+                if self.in_chapter_three and is_new and self.story.ready_for_message(self.solved):
+                    self.notify("New message. Check the phone on the coffee table.")
+                    if self.message_sound:
+                        channel = self.message_sound.play()
+                        if channel:
+                            channel.set_volume(0.36)
                 if self.in_chapter_two and self.claim_index == self.story.narrator_claim and not self.story.corrected:
                     self.start_correction()
             else:
@@ -606,6 +719,8 @@ class Game:
 
     @property
     def board_done(self):
+        if self.in_chapter_three:
+            return self.story.ready_for_message(self.solved)
         if self.in_chapter_two:
             return self.story.ready_to_end(self.solved)
         required = range(len(self.story.claims)) if self.area == "apartment" else self.story.chapter_claims
@@ -613,6 +728,10 @@ class Game:
 
     @property
     def board_completion(self):
+        if self.in_chapter_three:
+            return ("Chapter III deductions complete. The anonymous message is in your journal."
+                    if self.story.third_complete else
+                    "Chapter III deductions complete. Read the anonymous message on the coffee table.")
         if self.in_chapter_two:
             if self.story.second_complete:
                 return "Chapter II deductions complete. Return to the apartment."
@@ -643,7 +762,7 @@ class Game:
                 actions["Ask Saizo"] = True
             return actions
         if self.mode == Mode.CHAPTER_COMPLETE:
-            return {"Continue": self.area != "home", "Close": True}
+            return {"Continue": not self.in_chapter_three, "Close": True}
         if self.mode == Mode.HINT:
             if self.hint_confirmation:
                 return {"Reveal answer": True, "Close": True}
@@ -693,9 +812,16 @@ class Game:
             self.key_down(keys.LEFT if action in ("Prev evidence", "Earlier") else keys.RIGHT)
         elif action == "Continue" and (
                 self.mode == Mode.CHAPTER_COMPLETE or self.mode == Mode.BOARD and self.in_chapter_two):
+            if self.mode == Mode.CHAPTER_COMPLETE and self.in_chapter_three:
+                return
             if self.mode == Mode.CHAPTER_COMPLETE and self.area == "home":
+                self.start_chapter_three()
                 return
             self.mode = Mode.APARTMENT
+            if self.in_chapter_three:
+                if not self.story.third_complete:
+                    self.notify("New message. Check the phone on the coffee table.")
+                return
             if not self.in_chapter_two or not self.story.second_complete:
                 self.read_chapter_message()
         else:
@@ -751,6 +877,8 @@ class Game:
             order = sorted(self.timeline_cards, key=lambda card: card["order"])
             return "Order the cards " + ", ".join(card["time"] for card in order) + "."
         if self.mode == Mode.COMPARISON and not self.comparison.done:
+            if isinstance(self.comparison, MemoryComparison):
+                return self.comparison.solution
             if isinstance(self.comparison, PhoneComparison):
                 time = self.comparison.messages[self.comparison.mismatch]["time"]
                 return f"Link the {time} message on each phone and choose answer 2."
@@ -759,7 +887,9 @@ class Game:
         return ""
 
     def interact(self, target):
-        if target == "morning":
+        if self.in_chapter_three:
+            self.interact_night(target)
+        elif target == "morning":
             self.morning_time = 0.0
             self.mode = Mode.MORNING
         elif self.area == "apartment":
@@ -812,6 +942,27 @@ class Game:
         else:
             self.story.start(target)
 
+    def interact_night(self, target):
+        if target == "night_lula":
+            self.story.start(target)
+        elif target not in self.world.visible_objects:
+            return
+        elif target == "feed_lula" and self.story.fed_lula:
+            self.notify("Lula has eaten. He's staying close.")
+        elif target == "echo_bowl":
+            if not self.story.fed_lula:
+                self.notify("Start with Lula's bowl, just to the left.")
+            elif "bowl_observation" in self.story.evidence:
+                self.notify("Echo's bowl is still empty. The observation is in your journal.")
+            else:
+                self.story.start(target)
+        elif target == "memory_reader":
+            self.open_comparison("memory_comparison")
+        elif target == "memory_message":
+            self.read_chapter_message()
+        else:
+            self.story.start(target)
+
     def start_chapter(self):
         chapter = ChapterOne(self.chapter_content, self.story)
         self.reset_session(chapter, "campus", self.solved)
@@ -821,7 +972,12 @@ class Game:
             self.message_sound.play()
 
     def read_chapter_message(self):
-        if not self.in_chapter_two:
+        if self.in_chapter_three:
+            if not self.story.third_complete and self.story.ready_for_message(self.solved):
+                self.story.start("memory_final")
+        elif self.area == "home":
+            self.start_chapter_three()
+        elif not self.in_chapter_two:
             self.mode = Mode.CHAPTER_TWO_TITLE
             self.scene_time = 0.0
             if self.message_sound:
@@ -830,7 +986,16 @@ class Game:
             self.story.start("last_message")
 
     def finish_scene(self):
-        if self.mode == Mode.CHAPTER_TWO_TITLE:
+        if self.mode == Mode.CHAPTER_THREE_TITLE:
+            story = ChapterThree(self.story, self.third_content)
+            self.reset_session(story, "night", self.solved)
+            self.world.reset()
+        elif self.mode == Mode.ECHO_SCENE:
+            self.mode = Mode.APARTMENT
+            self.set_rain()
+            if not self.echo_arriving:
+                self.notify("Lula is heading toward the desk.")
+        elif self.mode == Mode.CHAPTER_TWO_TITLE:
             self.story = ChapterTwo(self.story, self.second_content)
             self.mode = Mode.APARTMENT
         else:
@@ -838,6 +1003,17 @@ class Game:
             self.mode = Mode.BOARD
             self.feedback = "Correction accepted. Previous explanation withdrawn."
             self.save_game()
+
+    def start_chapter_three(self):
+        self.mode = Mode.CHAPTER_THREE_TITLE
+        self.scene_time = 0.0
+        self.set_rain(quiet=True)
+
+    def start_echo_scene(self, arriving):
+        self.mode = Mode.ECHO_SCENE
+        self.echo_arriving = arriving
+        self.scene_time = 0.0
+        self.set_rain(quiet=True)
 
     def start_correction(self):
         self.mode = Mode.CORRECTION
@@ -852,6 +1028,8 @@ class Game:
         done = evidence in self.story.evidence
         if evidence == "phone_comparison":
             self.comparison = PhoneComparison(self.second_content["phone"], done)
+        elif evidence == "memory_comparison":
+            self.comparison = MemoryComparison(self.third_content["records"], done)
         else:
             self.comparison = PhotoComparison(done)
             if self.photo_images is None:
@@ -867,6 +1045,7 @@ class Game:
             self.feedback = self.explanation or (
                 "Compare both copies for a conflict before choosing what the records prove."
                 if isinstance(self.comparison, PhoneComparison) else
+                self.comparison.explanation if isinstance(self.comparison, MemoryComparison) else
                 "Mark a fixture only if the photograph conflicts with the signed reference and its metadata.")
         elif key == keys.Q and isinstance(self.comparison, PhoneComparison):
             self.puzzle_action("Ask Saizo")
@@ -876,7 +1055,10 @@ class Game:
                 self.comparison.done = True
                 self.explanation = ""
                 self.story.collect(self.comparison_evidence)
-                self.claim_index = self.story.chapter_end
+                if self.in_chapter_three:
+                    self.select_third_claim()
+                else:
+                    self.claim_index = self.story.chapter_end
                 self.notify(self.comparison.issue)
                 self.save_game()
             else:
@@ -938,6 +1120,8 @@ class Game:
                 state["tutorial"] = {"status": self.tutorial_status, "events": sorted(self.tutorial_events)}
             if self.in_chapter_two:
                 state.update(chapter=2, corrected=self.story.corrected, second_complete=self.story.second_complete)
+            if self.in_chapter_three:
+                state.update(chapter=3, fed_lula=self.story.fed_lula)
             self.slot.write(state)
         except OSError:
             self.notify("Could not write the save. Press F5 to retry.")
@@ -975,14 +1159,16 @@ class Game:
         self.world.position = position
         if area != "apartment":
             self.claim_index = len(story.practice_claims)
-        if self.in_chapter_two and len(story.claims) > story.chapter_end:
+        if self.in_chapter_three:
+            self.select_third_claim()
+        elif self.in_chapter_two and len(story.claims) > story.chapter_end:
             self.claim_index = min(story.second_claims & set(range(len(story.claims))) - solved,
                                    default=story.chapter_end)
         self.notify("Progress loaded.")
         if self.in_chapter_two and story.narrator_claim in solved and not story.corrected:
             self.claim_index = story.narrator_claim
             self.start_correction()
-        elif self.area == "home":
+        elif self.area == "home" or (self.in_chapter_three and story.third_complete):
             self.checkpoint_saved = True
             self.mode = Mode.CHAPTER_COMPLETE
 
@@ -990,7 +1176,7 @@ class Game:
         area, evidence, solved, complete, position = (
             state.get(field) for field in ("area", "evidence", "solved", "complete", "position")
         )
-        if not isinstance(area, str) or area not in ("apartment", "home", *self.room_content):
+        if not isinstance(area, str) or area not in ("apartment", "home", "night", *self.room_content):
             raise SaveError("The saved location is invalid.")
         if (not isinstance(evidence, list) or any(type(item) is not str for item in evidence)
                 or len(set(evidence)) != len(evidence)
@@ -998,7 +1184,8 @@ class Game:
                 or type(complete) is not bool):
             raise SaveError("The saved investigation is invalid.")
         chapter = state.get("chapter", 1)
-        if type(chapter) is not int or chapter not in (1, 2) or chapter == 2 and not complete:
+        if (type(chapter) is not int or chapter not in (1, 2, 3) or (chapter >= 2 and not complete)
+                or (chapter == 3) != (area == "night")):
             raise SaveError("The saved chapter marker is invalid.")
         prologue = Prologue(self.content)
         for item in evidence:
@@ -1018,7 +1205,7 @@ class Game:
                     or complete and not story.ready_to_file(set(solved))):
                 raise SaveError("The saved chapter is incomplete.")
             story.complete = complete
-            if chapter == 2:
+            if chapter >= 2:
                 story = ChapterTwo(story, self.second_content)
                 for item in evidence:
                     if item in self.second_content["evidence"]:
@@ -1028,6 +1215,14 @@ class Game:
                 if (type(story.corrected) is not bool or type(story.second_complete) is not bool
                         or not story.valid_progress(set(solved))):
                     raise SaveError("The saved Chapter II progression is invalid.")
+            if chapter == 3:
+                story = ChapterThree(story, self.third_content)
+                for item in evidence:
+                    if item in self.third_content["evidence"]:
+                        story.collect(item)
+                story.fed_lula = state.get("fed_lula", False)
+                if type(story.fed_lula) is not bool or not story.valid_memory_progress(set(solved)):
+                    raise SaveError("The saved Chapter III progression is invalid.")
         if area == "home" and (not isinstance(story, ChapterTwo) or not story.second_complete):
             raise SaveError("The apartment return requires a completed Chapter II.")
         if (set(evidence) != story.evidence.keys()
