@@ -1,8 +1,21 @@
 ﻿# DEVELOPMENT STATUS
 
-**Last updated** · 2026-11-28 (Asia/Shanghai)
+**Last updated** · 2026-11-30 (Asia/Shanghai)
 
-**Current phase** · Phase 8A finalized on automated verification. Phase 8B is the next development task.
+**Current phase** · Phase 8B batches 1 and 2 integrated locally. Phase 8A remains the last pushed checkpoint.
+
+## Phase 8B batch 2 · 2026-11-30
+
+- Installed the owner-approved Echo and Saizo PNGs byte-for-byte. Verified both RGBA grids, all 18 frames, facing, transparency, and ground-contact alignment in the native asset preview. The approved Rs and Lula files retained their original hashes.
+- Ran the native Windows courtyard and Chapter III apartment in isolated developer slots. Verified Saizo's normal conversation and Echo's partial fade, disappearance, and evidence award. Echo's standing idle does not depict the seated, folded-paw pose described by the Chapter III dialogue. The approved sheet and existing dialogue were preserved.
+- All 37 existing regressions passed with native Windows video and SDL dummy audio. All 39 pre-existing save and profile files retained their hashes. The Batch 2 targets previously used procedural fallbacks. The local backup records their absence and holds copies of the approved Batch 1 sheets.
+- The local checkpoint includes both approved batches and their documentation, so it reproduces the tested build. Personal gameplay, manual normal-slot save/load and audio listening QA remain pending.
+
+## Phase 8B batch 1 · 2026-11-30
+
+- Installed the owner-approved Rs and Lula sprite sheets byte-for-byte. Verified exact RGBA dimensions, the 12- and 6-frame grids, transparency, facing order and ground-contact rows. The native developer preview displayed every supplied frame with the existing anchor overlays. Lula's approved sheets show a standing idle pose where the temporary art curled up.
+- The native Windows prologue ran through the normal entry point with an isolated slot. Reviewed 1280 × 720 captures showing both characters at rest and walking. All 37 existing regressions passed with native Windows video and SDL dummy audio. Personal gameplay, manual normal-slot save/load and audio listening QA remain pending.
+- Saved the previous PNGs in the ignored `.dev/phase8b-batch1/backup/` folder and the captures in its parent. All 39 pre-existing save and profile files were preserved. Rendering code, gameplay, and collision geometry are unchanged.
 
 ## Phase 8A session handoff
 
@@ -230,4 +243,4 @@ The playable campaign includes all seven chapters, four endings, credits, and th
 
 ## Exact next development task
 
-**Phase 8B · Original character artwork and game-ready sprite sheets.** After authorization, review one exact-grid Rs sheet against the foot anchor in the isolated 1280 × 720 apartment preview, using the owner's references. Continue with the remaining character sheets after that review.
+**Phase 8B · Batch 2 owner review.** Review Saizo in the courtyard and Echo at the Chapter III window, especially Echo's standing idle against the scene description. Await the owner's approval before pushing or integrating another character batch.

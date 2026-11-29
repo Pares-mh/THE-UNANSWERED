@@ -1,8 +1,8 @@
 # ASSET MANIFEST
 
-This manifest describes the Phase 8A runtime and its external asset contracts. [Art direction](ART_DIRECTION.md) · [Production checklist](ASSET_PRODUCTION_CHECKLIST.md)
+This manifest describes the Phase 8 runtime and its external asset contracts. [Art direction](ART_DIRECTION.md) · [Production checklist](ASSET_PRODUCTION_CHECKLIST.md)
 
-**Temporary** marks current procedural visuals, the three shipped PNGs, and synthesized audio. **Drop-in** marks exact external paths the renderer already reads. **Planned** marks a production spec that needs a presentation or audio hook. No premium replacement has been integrated. The bundled fonts and their licenses are the current production typography.
+**Temporary** marks procedural visuals, the window icon, and synthesized audio. **Approved** marks owner-supplied production artwork integrated in Phase 8B. **Drop-in** marks exact external paths the renderer already reads. **Planned** marks a production spec that needs a presentation or audio hook. The bundled fonts and their licenses are the current production typography.
 
 ## Character sheet contract
 
@@ -10,10 +10,10 @@ Paths are relative to the project root. In both grids, columns left to right are
 
 | Character | Exact PNG path | Frame · sheet | Rows top to bottom · total | Anchor from frame top left | Current use and status |
 | --- | --- | --- | --- | --- | --- |
-| Rs | `images/rs.png` | 24 × 33 · 72 × 132 | Down, left, right, up · 12 | (12, 30) | Shipped temporary. Four-direction idle and walk. Reused for the original Rs and reset scenes. |
-| Lula | `images/lula.png` | 28 × 18 · 84 × 36 | Left, right · 6 | (14, 15) | Shipped temporary. Curled idle and walk on authored routes. |
-| Echo | `images/echo.png` | 28 × 18 · 84 × 36 | Left, right · 6 | (14, 15) | Optional drop-in with a temporary fallback. Current scenes use left idle, with an opacity transition in the night apartment. |
-| Saizo | `images/npc_saizo.png` | 24 × 33 · 72 × 132 | Down, left, right, up · 12 | (12, 30) | Optional drop-in. Down idle in rooms and left idle in the procedural Memories illustration. |
+| Rs | `images/rs.png` | 24 × 33 · 72 × 132 | Down, left, right, up · 12 | (12, 30) | Approved Phase 8B batch 1. Four-direction idle and walk. Reused for the original Rs and reset scenes. |
+| Lula | `images/lula.png` | 28 × 18 · 84 × 36 | Left, right · 6 | (14, 15) | Approved Phase 8B batch 1. Standing idle and walk on authored routes. |
+| Echo | `images/echo.png` | 28 × 18 · 84 × 36 | Left, right · 6 | (14, 15) | Approved Phase 8B batch 2. The night apartment uses the left standing idle and the existing opacity transition. |
+| Saizo | `images/npc_saizo.png` | 24 × 33 · 72 × 132 | Down, left, right, up · 12 | (12, 30) | Approved Phase 8B batch 2. Down idle in rooms and left idle in the procedural Memories illustration. |
 | Dr. Voss | `images/npc_dr_voss.png` | 24 × 33 · 72 × 132 | Down, left, right, up · 12 | (12, 30) | Optional drop-in. Down idle in the lab. |
 | Mira | `images/npc_mira.png` | 24 × 33 · 72 × 132 | Down, left, right, up · 12 | (12, 30) | Optional drop-in. Down idle in the lab and courtyard. |
 
@@ -83,5 +83,5 @@ Unlisted visual accents and cinematic stills have no collision. Each tuple is a 
 - Optional effects are `sounds/footstep.wav`, `sounds/door.wav`, `sounds/interface.wav`, `sounds/puzzle_success.wav`, and `sounds/puzzle_error.wav`, or their Vorbis equivalents. They trigger on actual movement distance, successful area transitions, menu activation, and puzzle feedback. Missing and unreadable files are silent.
 - Scene music uses `music/<area>.ogg` for room IDs or `menu`, `endings`, `credits`, `memories`, and `ending_<scene>`. Use the [preview listing](README.md#phase-8a-asset-preview) for exact IDs. An unscored or intentionally silent scene fades the previous score out. Ambience and music use **0.65-second linear ramps**. Rain, sunlight and message keep their existing contextual gain targets.
 - **Audio** in the title and pause menus exposes independent **Master**, **Music**, and **Sound effects** controls. The effects bus includes ambience. Values default to 100% and persist to `<slot>.audio.json` beside the save. A missing audio device leaves controls and the game usable. The preview writes only `.dev/asset-preview.audio.json` when its sliders change. Listening QA remains pending.
-- The shipped placeholder RGB/RGBA artwork and all three WAVs are project-generated through [the asset builder](tools/build_assets.py) or code. The builder overwrites `rs.png`, `lula.png`, `icon.png`, and **all three WAV files**. Run it only when regenerating placeholders deliberately.
+- The owner supplied and approved the Rs, Lula, Echo, and Saizo PNGs for game integration on 2026-11-30. The installed files match the supplied bytes. The icon, procedural fallbacks, and three WAVs are project-generated. [The asset builder](tools/build_assets.py) overwrites `rs.png`, `lula.png`, `icon.png`, and **all three WAV files** when regenerating placeholders.
 - Bundled fonts are Libre Caslon Text by Impallari Type, Barlow Regular and SemiBold by The Barlow Project Authors, and IBM Plex Mono by IBM Corp. Preserve the SIL OFL 1.1 notices and record every new asset's creator, source, license, attribution and redistribution terms. [Libre Caslon Text license](fonts/OFL-LibreCaslonText.txt) · [Barlow license](fonts/OFL-Barlow.txt) · [IBM Plex Mono license](fonts/OFL-IBMPlexMono.txt)

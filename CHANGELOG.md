@@ -136,3 +136,14 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Re-ran all 37 regression tests on `b127903` with SDL dummy and native Windows video. Compilation and dependency checks passed. The owner approved the private `phase-8a-verified` checkpoint on these automated results.
 - Preserved all existing local save and profile data. Recorded the completed campaign, asset contracts, preview commands, and owner-supplied character direction for Phase 8B.
 - Personal gameplay, manual normal-slot save/load, and audio listening QA remain pending. Phase 8B is the next development task.
+
+## 2026-11-30 · Phase 8B character artwork batch 1
+
+- Integrated the owner-approved Rs and Lula sheets with the existing grid, anchors and 2× rendering. Backed up the previous PNGs and preserved the procedural fallbacks.
+- Reviewed all 18 frames in the native asset preview and captured both characters at rest and walking in the apartment. All 37 existing regressions passed with native Windows video. Existing saves and ending profiles were preserved.
+
+## 2026-11-30 · Phase 8B character artwork batch 2
+
+- Integrated the owner-approved Echo and Saizo PNGs. Retained the Rs and Lula files, procedural fallbacks, collision geometry, and existing 2× rendering.
+- Reviewed all 18 Batch 2 frames in the native asset preview. Captured Saizo in the courtyard and Echo at the Chapter III window and during the fade. Documented the standing idle pose against the scene description.
+- Passed all 37 regressions with native Windows video. Preserved all pre-existing local saves and ending profiles and checkpointed both approved batches locally.

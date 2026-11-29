@@ -2,6 +2,13 @@
 
 Ordered by dependency and effect on the playable campaign. [Technical contracts](ASSET_MANIFEST.md) · [Art direction](ART_DIRECTION.md)
 
+## Phase 8B character batches
+
+- [x] Batch 1 · Rs and Lula integrated and checked in the apartment.
+- [x] Batch 2 · Echo and Saizo integrated. Native captures, developer-preview frames, and all 37 regressions verified.
+- [ ] Owner in-game review of Batch 2, including Echo's standing idle in the Chapter III window scene.
+- [ ] Dr. Voss and Mira sheets await a separately authorized batch.
+
 | Priority | Produce | Acceptance checkpoint |
 | --- | --- | --- |
 | P0 · Establish the look | One exact-grid Rs, Lula and Echo sheet set. One layered apartment study with day/night lighting. One night courtyard drop-in sample to check outdoor sight lines. | Feet and paws align across frames. Desk, phone, door, actors, signposts and routes read in a 1280 × 720 capture. The night shell uses the actual map. |
@@ -18,4 +25,4 @@ Ordered by dependency and effect on the playable campaign. [Technical contracts]
 3. Compare native 1280 × 720 captures before and after each batch. Check actors from all directions, floor contact, important doors, objective markers, focus outlines, collision and text contrast. Run the campaign regression suite after any asset integration change.
 4. Record creator, source, usage rights and credits. Mark an asset **final** after export checks and its required visual or listening review. Track rejected, placeholder and deferred assets separately.
 
-Phase 8A delivers the integration hooks and an isolated preview. Premium artwork and sound production await their own review.
+Phase 8A delivered the integration hooks and isolated preview. Phase 8B has integrated the first two approved character batches.
