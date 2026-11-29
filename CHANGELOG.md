@@ -147,3 +147,9 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Integrated the owner-approved Echo and Saizo PNGs. Retained the Rs and Lula files, procedural fallbacks, collision geometry, and existing 2× rendering.
 - Reviewed all 18 Batch 2 frames in the native asset preview. Captured Saizo in the courtyard and Echo at the Chapter III window and during the fade. Documented the standing idle pose against the scene description.
 - Passed all 37 regressions with native Windows video. Preserved all pre-existing local saves and ending profiles and checkpointed both approved batches locally.
+
+## 2026-11-30 · Phase 8B partial handover
+
+- Reverified the four approved sprite sheets from `5923a9c` and passed all 37 regression tests with native Windows video and SDL dummy audio.
+- Preserved the hashes of all 41 existing local save, settings, guidance, ending profile and isolated QA files. Recorded Dr. Voss and Mira as the remaining character sheets before the final Phase 8B milestone.
+- Personal gameplay, manual normal-slot save/load, audio listening and owner review of Echo's standing idle remain pending.

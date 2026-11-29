@@ -6,8 +6,10 @@ Ordered by dependency and effect on the playable campaign. [Technical contracts]
 
 - [x] Batch 1 · Rs and Lula integrated and checked in the apartment.
 - [x] Batch 2 · Echo and Saizo integrated. Native captures, developer-preview frames, and all 37 regressions verified.
+- [x] Partial handover · Rechecked the approved bytes for all four sheets and reran all 37 regressions.
 - [ ] Owner in-game review of Batch 2, including Echo's standing idle in the Chapter III window scene.
 - [ ] Dr. Voss and Mira sheets await a separately authorized batch.
+- [ ] Finalize Phase 8B after all six sheets are integrated and tested. Then prepare Phase 8C environment artwork.
 
 | Priority | Produce | Acceptance checkpoint |
 | --- | --- | --- |

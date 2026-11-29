@@ -21,8 +21,8 @@ These instructions apply to `C:\Users\Pares\Desktop\THE-UNANSWERED` and its subd
 
 ## Session handoff
 
-- Resume from `phase-8a-verified` on `main`. The prologue, Chapters I–VII, all four endings, and credits are implemented. Phase 8A integration commit `b127903` passed 37 automated tests. [Development status](DEVELOPMENT_STATUS.md#phase-8a-session-handoff)
-- Phase 8B is the next task, subject to the owner's authorization at the next session. Use the approved character direction, exact sprite grids, and isolated preview before integrating original art. Reference photos were provided in a separate ChatGPT conversation. Confirm access privately and keep originals outside the tracked repository. [Character art handoff](DEVELOPMENT_STATUS.md#phase-8b-character-art-handoff)
+- Resume from the Phase 8B partial checkpoint on `main`. The prologue, Chapters I–VII, all four endings, and credits are implemented. Artwork commit `5923a9c` integrates the approved Rs, Lula, Echo, and Saizo sheets. All 37 regressions passed. [Development status](DEVELOPMENT_STATUS.md#phase-8b-partial-handoff)
+- Next, create and validate Dr. Voss and Mira as original fictional designs after owner authorization. Use the exact sprite grids and isolated preview. Keep the original reference photos from the separate ChatGPT conversation outside Git. [Character art handoff](DEVELOPMENT_STATUS.md#phase-8b-character-art-handoff)
 
 ## Objectives and constraints
 

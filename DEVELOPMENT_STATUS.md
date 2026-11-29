@@ -2,7 +2,13 @@
 
 **Last updated** · 2026-11-30 (Asia/Shanghai)
 
-**Current phase** · Phase 8B batches 1 and 2 integrated locally. Phase 8A remains the last pushed checkpoint.
+**Current phase** · Phase 8B partial checkpoint. Rs, Lula, Echo, and Saizo are integrated and tested. Dr. Voss and Mira are pending.
+
+## Phase 8B partial handoff
+
+- Artwork commit `5923a9c` contains all four approved PNGs. The handover checkpoint on `main` covers both batches. The owner authorized a private backup of `main`. `phase-8a-verified` remains the prior milestone. Reserve the final Phase 8B tag until all six character sheets have been integrated and tested.
+- Re-ran all 37 regressions on 2026-11-30 with native Windows video and SDL dummy audio. Verified the approved PNG hashes, RGBA grids, frame alignment and runtime loading. All 41 existing local files for saves, settings, guidance, ending profiles and isolated QA retained their hashes.
+- Reviewed tracked paths and history for credentials, original photographs, private backups and confidential story documents. Personal gameplay, manual normal-slot save/load and audio listening QA remain pending. Owner visual review of Echo's standing idle is also pending.
 
 ## Phase 8B batch 2 · 2026-11-30
 
@@ -243,4 +249,4 @@ The playable campaign includes all seven chapters, four endings, credits, and th
 
 ## Exact next development task
 
-**Phase 8B · Batch 2 owner review.** Review Saizo in the courtyard and Echo at the Chapter III window, especially Echo's standing idle against the scene description. Await the owner's approval before pushing or integrating another character batch.
+**Phase 8B · Dr. Voss and Mira.** After owner authorization, create the two fictional character sheets and validate the 72 × 132 RGBA grids with twelve 24 × 33 frames per sheet in isolated preview and in-game. Finalize Phase 8B after all six character sheets are tested, then prepare Phase 8C environment artwork.
