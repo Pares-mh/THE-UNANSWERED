@@ -6,6 +6,10 @@ A top-down psychological mystery by Md Pares Mahmud (2023521460120). Play the ap
 
 ## Launch on Windows
 
+For the standalone Windows x64 release, extract the entire ZIP and open **THE UNANSWERED.exe**. See the [player guide](PLAYER_GUIDE.md) for setup, controls and save migration. The [demonstration guide](DEMONSTRATION.md) covers the university presentation.
+
+### Source build
+
 Open a PowerShell terminal in the project root and run:
 
 ```powershell
@@ -21,6 +25,15 @@ python -m venv .venv
 ```
 
 The game runs offline after setup. The window is 1280 × 720.
+
+### Build the standalone distribution
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\package_windows.ps1
+```
+
+The build produces a one-folder application and ZIP under `dist/windows-x64/`. Use `-ReleaseDirectory` to keep consecutive builds side by side. The [third-party notices](THIRD_PARTY_NOTICES.md) ship with the distribution.
 
 ## Environment and dependencies
 

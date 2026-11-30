@@ -28,6 +28,7 @@ from game.story import ChapterFour, ChapterOne, ChapterThree, ChapterTwo, Prolog
 
 class Mode(Enum):
     MENU = auto()
+    NEW_GAME_CONFIRM = auto()
     APARTMENT = auto()
     PAUSE = auto()
     JOURNAL = auto()
@@ -331,6 +332,8 @@ class Game:
             mode = self.audio_return
         if mode == Mode.DIFFICULTY:
             mode = self.difficulty_return
+        if mode == Mode.NEW_GAME_CONFIRM:
+            mode = Mode.MENU
         if mode == Mode.ENDING_SCENE:
             return None if self.ending_complete else f"ending_{self.ending_scene}"
         if mode in (Mode.MENU, Mode.ENDINGS, Mode.CREDITS, Mode.MEMORIES):
@@ -425,6 +428,10 @@ class Game:
             self.world.update_lula(dt)
 
     def draw(self, surface):
+        if self.mode == Mode.NEW_GAME_CONFIRM:
+            self.interface.menu(surface, self.elapsed, 0, "", self.answered)
+            self.interface.confirm_new_game(surface, self.selection)
+            return
         if (self.mode == Mode.MENU or (self.mode == Mode.DIFFICULTY and self.difficulty_return == Mode.MENU)
                 or (self.mode == Mode.AUDIO and self.audio_return == Mode.MENU)):
             self.interface.menu(surface, self.elapsed, self.selection, self.menu_notice, self.answered)
@@ -778,6 +785,12 @@ class Game:
 
     def menu_action(self):
         self.audio.effect("interface", 0.45)
+        if self.mode == Mode.NEW_GAME_CONFIRM:
+            if self.selection == 1:
+                self.new_game()
+            else:
+                self.show_main_menu()
+            return
         if self.mode == Mode.DIFFICULTY:
             if self.selection == 2:
                 self.mode = self.difficulty_return
@@ -804,7 +817,10 @@ class Game:
             return
         if self.mode == Mode.MENU:
             if self.selection == 0:
-                self.new_game()
+                if self.slot.path.is_file():
+                    self.mode = Mode.NEW_GAME_CONFIRM
+                else:
+                    self.new_game()
             elif self.selection == 1:
                 self.quit()
             elif self.selection == 2:
@@ -830,6 +846,8 @@ class Game:
     def buttons(self):
         if self.mode == Mode.MENU:
             return self.interface.menu_choices(self.answered)
+        if self.mode == Mode.NEW_GAME_CONFIRM:
+            return self.interface.new_game_buttons
         if self.mode == Mode.PAUSE:
             return self.interface.pause_buttons
         if self.mode == Mode.DIFFICULTY:
@@ -915,9 +933,11 @@ class Game:
                 self.checkpoint_saved = saved
             return
         if self.buttons:
-            if key in (keys.UP, keys.W):
+            if key == keys.ESCAPE and self.mode == Mode.NEW_GAME_CONFIRM:
+                self.show_main_menu()
+            elif key in (keys.UP, keys.W) or (self.mode == Mode.NEW_GAME_CONFIRM and key == keys.LEFT):
                 self.selection = (self.selection - 1) % len(self.buttons)
-            elif key in (keys.DOWN, keys.S):
+            elif key in (keys.DOWN, keys.S) or (self.mode == Mode.NEW_GAME_CONFIRM and key == keys.RIGHT):
                 self.selection = (self.selection + 1) % len(self.buttons)
             elif key in (keys.RETURN, keys.SPACE):
                 self.menu_action()

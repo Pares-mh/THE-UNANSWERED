@@ -2,7 +2,15 @@
 
 **Last updated** · 2026-11-30 (Asia/Shanghai)
 
-**Current phase** · Accelerated production. All six character sheets and the audiovisual export set are integrated.
+**Current phase** · Windows x64 release candidate. The campaign, production assets and local standalone ZIP are ready for owner testing.
+
+## Accelerated production · Stage B
+
+- Verified on 2026-11-30 with Windows 11, Python 3.13.9, Pygame 2.6.1 and Pygame Zero 1.2.1. The full regression suite passed **38 tests** after adding save migration coverage. The suite covers New Game through credits, all four ending routes, both difficulty modes, puzzles, automatic checkpoints, title unlock, gallery replay, Memories, and isolated developer slots. Existing progress now prompts for confirmation before starting over.
+- Native source rendering at 1280 × 720 measured **60.9 FPS** with the 60 FPS cap. Frame work had a 2.4 ms p95 in the prologue. Across the room variants, render and present had a 1.6 ms p95. Captures are under `.dev/release-qa/screenshots/`.
+- The Windows package smoke test used a fresh ZIP extraction, a different working directory, a Windows-only PATH, and isolated app data. It exercised keyboard and mouse, unavailable-audio startup, persistent audio settings, New Game, Continue, F5, ending unlock, and the credits flow. The archive passed CRC and runtime asset byte checks. All 41 pre-existing project save, profile and preference files retained their hashes.
+- Stage A is local commit `a6f2da5`. Stage B is the Windows release candidate checkpoint on local `main`. The ZIP and one-folder executable are under `dist/windows-x64/`. Distribution omits development scripts, test fixtures, confidential planning documents, personal references and backups. [Player guide](PLAYER_GUIDE.md) · [Demonstration guide](DEMONSTRATION.md)
+- Owner full playtesting, normal-slot manual save/load, audio listening and Echo pose review remain pending. The standalone build has been tested on this Windows system. Testing on another Windows PC and code signing remain pending. The production art uses layered room and sprite compositions for the stills. The photo comparison and some foreground effects remain procedural.
 
 ## Accelerated production · Stage A
 
@@ -256,4 +264,4 @@ The playable campaign includes all seven chapters, four endings, credits, and th
 
 ## Exact next development task
 
-**Stage B · Windows release.** Package the verified audiovisual checkpoint, then test the standalone build and persistent save location.
+**Owner release test.** Extract `dist/windows-x64/THE-UNANSWERED-Windows-x64.zip`, play the prologue and resume it with Continue, then verify mix levels and ending playback. Record results before approving a GitHub push or external distribution.

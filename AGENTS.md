@@ -21,8 +21,8 @@ These instructions apply to `C:\Users\Pares\Desktop\THE-UNANSWERED` and its subd
 
 ## Session handoff
 
-- Resume from the Phase 8B partial checkpoint on `main`. The prologue, Chapters I–VII, all four endings, and credits are implemented. Artwork commit `5923a9c` integrates the approved Rs, Lula, Echo, and Saizo sheets. All 37 regressions passed. [Development status](DEVELOPMENT_STATUS.md#phase-8b-partial-handoff)
-- Next, create and validate Dr. Voss and Mira as original fictional designs after owner authorization. Use the exact sprite grids and isolated preview. Keep the original reference photos from the separate ChatGPT conversation outside Git. [Character art handoff](DEVELOPMENT_STATUS.md#phase-8b-character-art-handoff)
+- Resume from the local Windows release candidate on `main`. The prologue, Chapters I–VII, four endings and credits are implemented. The six-character production art is in `a6f2da5`. Stage B passed 38 automated regressions and an extracted Windows build smoke test. [Development status](DEVELOPMENT_STATUS.md#accelerated-production--stage-b)
+- Next, record owner playtesting, normal-slot save/load and listening checks against the Windows ZIP. Keep the original reference photos from the separate ChatGPT conversation outside Git. Obtain the owner's approval before a release push. [Player guide](PLAYER_GUIDE.md)
 
 ## Objectives and constraints
 

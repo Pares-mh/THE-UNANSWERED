@@ -4,6 +4,8 @@ __pycache__/
 .pytest_cache/
 /.saves/
 /.dev/
+/build/
+/dist/
 
 # Local handoff documents with full campaign spoilers.
 /STORY_BIBLE.md

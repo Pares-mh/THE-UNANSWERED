@@ -159,3 +159,9 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Added Dr. Voss and Mira, 13 external room shells, original menu and icon art, portraits, dialogue and chapter stills, ending artwork, and Memories images. The approved Rs, Lula, Echo, and Saizo sheets keep their verified bytes.
 - Added nine scene score loops and five short effects. Preserved mixer buses and rain, message and sunlight cues.
 - Polished shared panels and controls, corrected the Chapter V title, and clarified Chapter VI reconstruction navigation and feedback. Native preview covered all 60 sprite frames and all 37 regressions passed.
+
+## 2026-11-30 · Windows x64 release candidate
+
+- Added a PyInstaller one-folder build and ZIP with a Windows icon, player guide and runtime license notices.
+- Added persistent Windows app-data saves and opt-in migration by copying the legacy save folder beside the executable. Existing destination files take priority. Starting a new campaign now asks for confirmation when a save exists.
+- Passed 38 regression tests and the native smoke test from a relocated ZIP extraction. The suite covers all four endings and full campaign progression. Recorded the personal testing and listening checks that are still pending.

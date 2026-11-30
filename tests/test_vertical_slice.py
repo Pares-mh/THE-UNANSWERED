@@ -30,7 +30,9 @@ class VerticalSliceTest(unittest.TestCase):
         pg.quit()
 
     def setUp(self):
-        self.game = Game()
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.game = Game(Path(directory.name) / "progress.json")
         self.surface = pg.display.get_surface()
         self.addCleanup(pg.mixer.stop)
 
@@ -170,7 +172,7 @@ class VerticalSliceTest(unittest.TestCase):
             patch.object(pg.font, "get_fonts", side_effect=failure),
             patch.object(pg.font, "Font", wraps=pg.font.Font) as font,
         ):
-            game = Game()
+            game = Game(self.game.slot.path)
             game.draw(self.surface)
             game.click(game.buttons[0].center)
             self.assertEqual(game.mode, Mode.APARTMENT)

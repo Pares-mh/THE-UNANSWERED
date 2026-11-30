@@ -31,6 +31,7 @@ class Interface:
         self.menu_buttons = [pg.Rect(73, 431 + index * 50, 249, 42) for index in range(4)]
         self.menu_buttons.extend((pg.Rect(340, 531, 249, 42), pg.Rect(340, 581, 249, 42), pg.Rect(340, 481, 249, 42)))
         self.pause_buttons = [pg.Rect(469, 296 + index * 51, 342, 44) for index in range(5)]
+        self.new_game_buttons = (pg.Rect(366, 403, 250, 43), pg.Rect(637, 403, 275, 43))
         self.volume_sliders = [pg.Rect(477, 228 + index * 90, 505, 36) for index in range(3)]
         self.audio_back = pg.Rect(952, 548, 140, 40)
         self.difficulty_buttons = [pg.Rect(188, top, 235, 45) for top in (220, 318, 532)]
@@ -249,6 +250,15 @@ class Interface:
         self.text(surface, "Paused", 640, 225, "large", PAPER, "midtop")
         for index, label in enumerate(("Resume", "Main Menu", "Exit", "Difficulty", "Audio")):
             self.button(surface, self.pause_buttons[index], label, selected == index)
+
+    def confirm_new_game(self, surface, selected):
+        surface.blit(self.veil, (0, 0))
+        self.panel(surface, pg.Rect(335, 222, 608, 256))
+        self.text(surface, "Start a new game?", 366, 246, "large")
+        self.wrap(surface, "Your next checkpoint will replace the current campaign save. "
+                  "Your endings and settings will carry over.", 366, 319, 527, "body", spacing=24)
+        for index, label in enumerate(("Keep current game", "Start new game")):
+            self.button(surface, self.new_game_buttons[index], label, selected == index)
 
     def audio_settings(self, surface, audio, selected, notice, preview=False):
         self.overlay(surface, "Audio", "")

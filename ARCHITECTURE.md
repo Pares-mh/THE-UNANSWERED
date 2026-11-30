@@ -34,7 +34,7 @@ This describes the apartment prologue, Chapters I–VII, and the ending gallerie
 | `data/chapter_four.json`, `data/chapter_four_rooms.json` | Chapter IV dialogue, evidence, records, claims, doors, and room geometry. |
 | `data/chapter_five.json`, `data/chapter_six.json`, `data/revelation_rooms.json` | Chapter V–VI dialogue, claims, five reconstruction pairs, and signed interaction anchors. |
 | `data/chapter_seven.json` | Final apartment anchors, dialogue, case review, decisions, ending beats, and fictional memories. |
-| `images/`, `sounds/`, `fonts/`, `music/` | Runtime assets and license notices. The music directory is reserved and currently empty. |
+| `images/`, `sounds/`, `fonts/`, `music/` | Runtime room, character, interface and cinematic art, sound effects, fonts, and looped score. |
 | `tools/build_assets.py` | Generates the Phase 1 sprite PNGs, icon, and two WAV files. |
 | `tools/revelation_play.py` | Opt-in launcher that seeds nine previews under `.dev/` with independent progress and guidance paths. |
 | `tools/finale_play.py` | Opt-in launcher for nine Chapter VII previews with independent campaign, preference, and ending files. |
@@ -85,6 +85,8 @@ External room shells replace the visual base only. Room geometry still comes fro
 The mixer derives an optional track from the current scene. It crossfades two looping music channels and ramps independent rain and sunlight channels over 0.65 seconds. The Master bus scales both Music and Sound effects. A sibling `*.audio.json` stores user settings. Developer previews derive their own paths and do not run campaign input or save logic.
 
 ## Dependencies and extension boundaries
+
+The Windows release uses a PyInstaller one-folder bundle. Runtime resources resolve from the application files. Source builds still use the project-local `.saves/`. A frozen build uses `%LOCALAPPDATA%\THE UNANSWERED\` and can import adjacent legacy campaign, guidance, audio and ending files into empty destinations. Explicit slot paths bypass automatic migration and keep tests and developer previews isolated. The spec bundles runtime data and dependencies. Packaging adds the player guide and license notices. [Build command](README.md#build-the-standalone-distribution)
 
 - Python 3.13.9, Pygame Zero 1.2.1, Pygame 2.6.1, and SDL 2.28.4 were verified on Windows. Pygame Zero brings in NumPy transitively. The gameplay code uses no network services or LLM inference.
 - Pygame Zero owns the event loop and game callbacks. Pygame provides surfaces, drawing, vectors, collision, font rendering, and low-level utilities inside that loop. Keep the current entry point when extending the game.
