@@ -2,7 +2,14 @@
 
 **Last updated** · 2026-11-30 (Asia/Shanghai)
 
-**Current phase** · Phase 8B partial checkpoint. Rs, Lula, Echo, and Saizo are integrated and tested. Dr. Voss and Mira are pending.
+**Current phase** · Accelerated production. All six character sheets and the audiovisual export set are integrated.
+
+## Accelerated production · Stage A
+
+- The four approved PNGs retain their hashes. Dr. Voss and Mira complete the six-character cast. External shell art covers all 13 rooms and preserves live foreground layering, authored collisions and navigation.
+- Added menu and title art, portraits, dialogue illustrations, the control-room feed, chapter and ending stills, Memories images, and the app icon. Shared styling improves legibility across menus and puzzles. Chapter V now receives its own title card, and the reconstruction tells players how to advance and check the evidence pairs.
+- Added nine synth score loops and five effects. Rain, message and sunlight are retained. Shared tracks retain continuity across related scenes. Personal listening QA remains pending.
+- Native Windows verification exercises all 60 sprite frames, all preview room and still groups, and mixer decoding. All 37 campaign and infrastructure regressions passed at the audiovisual milestone. Captures are under `.dev/release-qa/screenshots/`.
 
 ## Phase 8B partial handoff
 
@@ -249,4 +256,4 @@ The playable campaign includes all seven chapters, four endings, credits, and th
 
 ## Exact next development task
 
-**Phase 8B · Dr. Voss and Mira.** After owner authorization, create the two fictional character sheets and validate the 72 × 132 RGBA grids with twelve 24 × 33 frames per sheet in isolated preview and in-game. Finalize Phase 8B after all six character sheets are tested, then prepare Phase 8C environment artwork.
+**Stage B · Windows release.** Package the verified audiovisual checkpoint, then test the standalone build and persistent save location.

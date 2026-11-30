@@ -8,8 +8,15 @@ Ordered by dependency and effect on the playable campaign. [Technical contracts]
 - [x] Batch 2 · Echo and Saizo integrated. Native captures, developer-preview frames, and all 37 regressions verified.
 - [x] Partial handover · Rechecked the approved bytes for all four sheets and reran all 37 regressions.
 - [ ] Owner in-game review of Batch 2, including Echo's standing idle in the Chapter III window scene.
-- [ ] Dr. Voss and Mira sheets await a separately authorized batch.
-- [ ] Finalize Phase 8B after all six sheets are integrated and tested. Then prepare Phase 8C environment artwork.
+- [x] Dr. Voss and Mira production sheets are integrated. Developer preview exercised all 60 frames across the six characters.
+
+## Accelerated audiovisual production
+
+- [x] Fourteen native preview paths for the thirteen external shells and shared apartment variants, with collision and interaction data sourced from the existing maps.
+- [x] Both wordmarks, menu art, PNG and ICO icons, seven portraits, three dialogue illustrations, the recording, seven chapter stills, seven ending stills, and four Memories stills.
+- [x] Nine original score loops and five original effects. Rain, message and sunlight remain in use. Mixer decoding, silent fallback, and settings are covered automatically.
+- [ ] Owner listening pass across quiet scenes, crossfades and puzzle feedback.
+- [ ] Owner full campaign visual pass. Optional redesigned photo art, bespoke full-frame story illustration, and additional animation clips remain future work.
 
 | Priority | Produce | Acceptance checkpoint |
 | --- | --- | --- |
@@ -27,4 +34,4 @@ Ordered by dependency and effect on the playable campaign. [Technical contracts]
 3. Compare native 1280 × 720 captures before and after each batch. Check actors from all directions, floor contact, important doors, objective markers, focus outlines, collision and text contrast. Run the campaign regression suite after any asset integration change.
 4. Record creator, source, usage rights and credits. Mark an asset **final** after export checks and its required visual or listening review. Track rejected, placeholder and deferred assets separately.
 
-Phase 8A delivered the integration hooks and isolated preview. Phase 8B has integrated the first two approved character batches.
+The production generator, asset preview and native QA capture script reproduce the shipped presentation and its checks.

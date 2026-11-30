@@ -132,13 +132,16 @@ class Interface:
         return y + spacing
 
     def panel(self, surface, box):
-        pg.draw.rect(surface, "#101720", box)
-        pg.draw.rect(surface, "#394755", box, 1)
+        pg.draw.rect(surface, "#0b1017", box.move(0, 3))
+        pg.draw.rect(surface, "#121a24", box)
+        pg.draw.rect(surface, "#465767", box, 1)
         pg.draw.line(surface, AMBER, box.topleft, (box.left + 47, box.top), 2)
 
     def button(self, surface, box, label, active):
-        pg.draw.rect(surface, "#293543" if active else "#151e28", box)
-        pg.draw.rect(surface, AMBER if active else "#364554", box, 1)
+        pg.draw.rect(surface, "#303c48" if active else "#192430", box)
+        pg.draw.rect(surface, AMBER if active else "#455968", box, 1)
+        if active:
+            pg.draw.line(surface, AMBER, (box.left + 3, box.top + 5), (box.left + 3, box.bottom - 6), 2)
         self.text(surface, label, box.left + 17, box.centery, "button", PAPER, "midleft")
         if active:
             pg.draw.lines(surface, AMBER, False, [(box.right - 23, box.centery - 4),
@@ -178,7 +181,7 @@ class Interface:
         self.button(surface, self.objectives_box, "Objective / Hints", False)
         if tutorial:
             self.button(surface, self.tutorial_box, "Tutorial", False)
-        self.text(surface, objective, 86, 668, "small", PAPER)
+        self.wrap(surface, objective, 86, 662, 606, "small", PAPER, 17)
         self.text(surface, "H  Hint     J  Journal     Tab  Truth Board     F5  Save     Esc  Pause",
                   1194, 668, "small", MUTED, "topright")
         if nearby:

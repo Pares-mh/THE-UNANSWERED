@@ -184,6 +184,8 @@ def lab(room):
                 for stripe in (2, 4, 6):
                     line(image, "#3d5062", (8, top + stripe), (20, top + stripe))
                 lights.append((x + 24, y - 13 + top + 4))
+                rect(image, "#70818d", 21, top + 2, 2, 1)
+                rect(image, "#3f4b55", 21, top + 5, 2, 1)
         elif kind == "chair":
             rect(image, "#24303b", 4, 13, w - 6, h)
             rect(image, "#626876", 5, 11, w - 8, 6)
@@ -200,6 +202,9 @@ def lab(room):
                     lights.append((x + offset + 30, y + 1))
                 rect(image, "#23323d", w - 16, 14, 11, 18)
                 rect(image, "#a6a697", w - 25, 27, 12, 8)
+                for top in (18, 21, 25):
+                    line(image, "#556875", (w - 13, top), (w - 8, top))
+                line(image, "#29313b", (w - 24, 30), (w - 17, 30))
             elif kind == "bench":
                 for offset in (11, 43, 75):
                     rect(image, "#273541", offset, 6, 24, 15)
@@ -207,6 +212,8 @@ def lab(room):
                     rect(image, "#95ae7e", offset + 4, 9, 11, 2)
                     line(image, "#22303a", (offset + 15, 21), (offset + 22, 28))
                 ellipse(image, "#bbb5a5", (104, 21, 9, 9))
+                for position in (9, 41, 73):
+                    rect(image, "#c2a274", position, 24, 8, 2)
             else:
                 for offset, color in ((14, "#b9b9a8"), (43, "#c7bb9f"), (84, "#939187"), (107, "#c6c1b2")):
                     rect(image, color, offset, 15 + offset % 7, 20, 14)

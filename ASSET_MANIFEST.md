@@ -2,7 +2,7 @@
 
 This manifest describes the Phase 8 runtime and its external asset contracts. [Art direction](ART_DIRECTION.md) · [Production checklist](ASSET_PRODUCTION_CHECKLIST.md)
 
-**Temporary** marks procedural visuals, the window icon, and synthesized audio. **Approved** marks owner-supplied production artwork integrated in Phase 8B. **Drop-in** marks exact external paths the renderer already reads. **Planned** marks a production spec that needs a presentation or audio hook. The bundled fonts and their licenses are the current production typography.
+**Approved** marks owner-supplied artwork. **Production** marks the new project-generated PNGs and audio used in the release build. **Drop-in** describes exact external paths. Procedural runtime visuals remain the fallback. The original rain, message and sunlight cues are carried forward.
 
 ## Character sheet contract
 
@@ -14,8 +14,8 @@ Paths are relative to the project root. In both grids, columns left to right are
 | Lula | `images/lula.png` | 28 × 18 · 84 × 36 | Left, right · 6 | (14, 15) | Approved Phase 8B batch 1. Standing idle and walk on authored routes. |
 | Echo | `images/echo.png` | 28 × 18 · 84 × 36 | Left, right · 6 | (14, 15) | Approved Phase 8B batch 2. The night apartment uses the left standing idle and the existing opacity transition. |
 | Saizo | `images/npc_saizo.png` | 24 × 33 · 72 × 132 | Down, left, right, up · 12 | (12, 30) | Approved Phase 8B batch 2. Down idle in rooms and left idle in the procedural Memories illustration. |
-| Dr. Voss | `images/npc_dr_voss.png` | 24 × 33 · 72 × 132 | Down, left, right, up · 12 | (12, 30) | Optional drop-in. Down idle in the lab. |
-| Mira | `images/npc_mira.png` | 24 × 33 · 72 × 132 | Down, left, right, up · 12 | (12, 30) | Optional drop-in. Down idle in the lab and courtyard. |
+| Dr. Voss | `images/npc_dr_voss.png` | 24 × 33 · 72 × 132 | Down, left, right, up · 12 | (12, 30) | Production. Broad charcoal suit, gray hair and glasses. Down idle in the lab. |
+| Mira | `images/npc_mira.png` | 24 × 33 · 72 × 132 | Down, left, right, up · 12 | (12, 30) | Production. Teal tailored jacket, badge and tied hair. Down idle in the lab and courtyard. |
 
 - `saizo`, `dr_voss`, and `mira` are the only registered humanoid NPC sprite IDs. Other speakers use dialogue, stills, or existing art. A future world NPC would use `images/npc_<id>.png` and the humanoid grid once its ID and art fallback are registered and placed in a room.
 - Deliver 8-bit-per-channel **RGBA PNG**, with alpha 0 outside the silhouette. Partial alpha is supported. Use untrimmed cells with zero gutters, margins, and extrusion. Align feet or paws at the stated anchor across all directions. The scene scales 640 × 360 to 1280 × 720 at **2× unfiltered**. Most prop and actor depth follows the ground-contact Y coordinate.
@@ -25,7 +25,7 @@ Paths are relative to the project root. In both grids, columns left to right are
 
 ## Environment artwork and loading
 
-All room base artwork uses a **640 × 360 opaque RGB PNG** at logical resolution. Existing optional backdrop loaders replace the shell and require this exact size. Missing, invalid, or wrong-size backdrops get the procedural shell. Export walls, windows, and floors as the shell. Deliver the layered source separately. Keep moving characters, light pulses, signs, and UI out of the backdrop. Lab and apartment furniture have separate depth-sorted runtime layers. The courtyard shell already includes its buildings, planters, shelter, and lamps, so include those in courtyard backdrop art.
+All 13 room shells ship as **640 × 360 opaque RGB PNGs** at logical resolution. Missing, invalid, or wrong-size backdrops get the procedural shell. The external layers carry walls, windows, floors and fixed architectural detail. Moving characters, light pulses, signs and UI are drawn live. Lab and apartment furniture have separate depth-sorted runtime layers. The courtyard shell includes its buildings, planters, shelter, and lamps.
 
 Rectangles below are `(x, y, width, height)`. Points are logical pixels and identify existing gameplay targets.
 
@@ -68,7 +68,8 @@ Unlisted visual accents and cinematic stills have no collision. Each tuple is a 
 - **Dialogue.** Normal dialogue uses display panel (83, 471, 1114, 172). Optional **96 × 96 RGBA** portraits use `portrait_rs.png`, `portrait_original_rs.png`, `portrait_saizo.png`, `portrait_dr_voss.png`, `portrait_mira.png`, `portrait_lula.png` and `portrait_echo.png` under `images/`. A displayed portrait reserves 117 px on the left. Speakers without a valid mapped portrait retain the full-width text layout. Optional **640 × 360 RGB** cut-ins are `dialogue_echo_window.png` and `dialogue_veritas_offer.png`. The **112 × 34** `original_rs_recording.png` preserves optional alpha. Echo's desk photograph remains part of the desk prop.
 - **Chapter cinematics.** Optional **640 × 360 RGB** stills use `images/cinematic_chapter_i.png` through `images/cinematic_chapter_vii.png` with lowercase Roman numerals. The live title overlay remains readable with a veil. The corresponding procedural transitions remain fallbacks.
 - **Main menu and logo.** `images/menu_background.png` is **640 × 360 RGB**. Optional `images/logo_unanswered.png` and `images/logo_answered.png` are **320 × 90 RGBA**, displayed at 2× at display (66, 174). The menu retains procedural rain, controls and text fallback for either missing wordmark. The fallback backdrop uses the apartment crop and dark gradient.
-- **Window icon.** `images/icon.png` is a shipped **32 × 32 RGBA** PNG validated before Pygame Zero loads it. An unreadable or invalid-size image leaves Pygame Zero's default icon active. The Windows ICO remains a future packaging asset.
+- **Window icon.** `images/icon.png` is a **32 × 32 RGBA** PNG validated before Pygame Zero loads it. An unreadable or invalid-size image leaves Pygame Zero's default icon active. `images/windows.ico` wraps the same image for the executable.
+- **Opening notification.** `images/dialogue_opening_notification.png` is a **640 × 360 RGB** crop of the phone scene. It appears when the player reads the unknown sender's message.
 - **Puzzles and HUD.** Current panels, controls, markers, evidence cards and circuit graphics are procedural at display resolution, with no external UI atlas. The Chapter II photo comparison uses two **224 × 100** rendered views shown at **448 × 200**, with fixed inspection regions. Phase 8 deliverable sizes and layout constraints are in [Art direction](ART_DIRECTION.md#puzzle-art-and-state-design).
 
 ## Audio and provenance
@@ -79,9 +80,10 @@ Unlisted visual accents and cinematic stills have no collision. Each tuple is a 
 | `sounds/message.wav` | 0.5 s, 11,025 frames | One-shot message and correction cue. |
 | `sounds/sunlight.wav` | 8.0 s, 176,400 frames | Infinite ambient tone in the perfect apartment and some ending beats. Stops or restarts when switching scene audio. |
 
-- All three shipped files are temporary original synthesis, **22,050 Hz, mono, 16-bit PCM WAV**. The runtime tries `.wav`, `.ogg`, `.oga` in `sounds/` and `.ogg`, `.oga`, `.wav` in `music/`. Use Vorbis for Ogg containers. Music is decoded to mixer sounds with a bounded cache so two tracks can overlap. Use loop-length exports. No score is bundled.
+- All cues and score stems are original synthesis in **22,050 Hz, mono, 16-bit PCM WAV**. The runtime tries `.wav`, `.ogg`, `.oga` in `sounds/` and `.ogg`, `.oga`, `.wav` in `music/`. Use Vorbis for Ogg containers. Music is decoded to mixer sounds with a bounded cache so two tracks can overlap.
 - Optional effects are `sounds/footstep.wav`, `sounds/door.wav`, `sounds/interface.wav`, `sounds/puzzle_success.wav`, and `sounds/puzzle_error.wav`, or their Vorbis equivalents. They trigger on actual movement distance, successful area transitions, menu activation, and puzzle feedback. Missing and unreadable files are silent.
-- Scene music uses `music/<area>.ogg` for room IDs or `menu`, `endings`, `credits`, `memories`, and `ending_<scene>`. Use the [preview listing](README.md#phase-8a-asset-preview) for exact IDs. An unscored or intentionally silent scene fades the previous score out. Ambience and music use **0.65-second linear ramps**. Rain, sunlight and message keep their existing contextual gain targets.
+- Nine 12-second score loops cover `menu`, `apartment`, `campus`, `lab`, `room317`, `campus_glitch`, `control`, `sunlit`, and `credits`. Related rooms and ending scenes share these motifs unless a scene-specific file is available. An intentionally silent scene fades the score out. Ambience and music use **0.65-second linear ramps**. Rain, sunlight and message keep their existing contextual gain targets.
 - **Audio** in the title and pause menus exposes independent **Master**, **Music**, and **Sound effects** controls. The effects bus includes ambience. Values default to 100% and persist to `<slot>.audio.json` beside the save. A missing audio device leaves controls and the game usable. The preview writes only `.dev/asset-preview.audio.json` when its sliders change. Listening QA remains pending.
 - The owner supplied and approved the Rs, Lula, Echo, and Saizo PNGs for game integration on 2026-11-30. The installed files match the supplied bytes. The icon, procedural fallbacks, and three WAVs are project-generated. [The asset builder](tools/build_assets.py) overwrites `rs.png`, `lula.png`, `icon.png`, and **all three WAV files** when regenerating placeholders.
+- The new art and audio are original assets produced for Md Pares Mahmud's project. They use the project's procedural drawing/synthesis and already approved sprites. No outside stock graphics or music were added. Rebuild new assets with `python -m tools.produce_art` and `python -m tools.produce_audio`. The new art generator leaves all four owner-supplied PNG bytes intact.
 - Bundled fonts are Libre Caslon Text by Impallari Type, Barlow Regular and SemiBold by The Barlow Project Authors, and IBM Plex Mono by IBM Corp. Preserve the SIL OFL 1.1 notices and record every new asset's creator, source, license, attribution and redistribution terms. [Libre Caslon Text license](fonts/OFL-LibreCaslonText.txt) · [Barlow license](fonts/OFL-Barlow.txt) · [IBM Plex Mono license](fonts/OFL-IBMPlexMono.txt)

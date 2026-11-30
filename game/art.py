@@ -175,6 +175,11 @@ def desk(surface, w, h):
     line(surface, "#877e77", (46, 35), (56, 34))
     ellipse(surface, "#b6af98", (156, 31, 9, 8))
     ellipse(surface, "#524541", (158, 32, 5, 4))
+    rect(surface, "#374759", 7, 35, 24, 7)
+    rect(surface, "#697c84", 9, 36, 21, 2)
+    line(surface, "#ae9a7c", (11, 40), (26, 40))
+    line(surface, "#434046", (112, 28), (121, 27))
+    line(surface, "#434046", (121, 27), (123, 24))
 
 
 def shelf(surface, w, h):
@@ -204,6 +209,10 @@ def bed(surface, w, h):
     line(surface, "#a0a4a4", (8, 51), (w, 51))
     for x in range(12, w, 7):
         line(surface, "#516577", (x, 61), (x + 1, h + 13))
+    for y in (70, 75, 84, 89):
+        line(surface, "#647081", (9, y), (w - 1, y))
+    for x in range(16, w - 4, 7):
+        rect(surface, "#84919b", x, 76, 2, 1)
     rect(surface, "#354358", 7, h - 1, w - 6, 15)
     for y in range(h + 1, h + 14, 3):
         line(surface, "#566474", (8, y), (w, y))
@@ -236,6 +245,9 @@ def table(surface, w, h):
     rect(surface, "#3c546d", 74, 35, 8, 12)
     rect(surface, "#b0cbce", 75, 37, 6, 2)
     rect(surface, "#91a1a9", 77, 48, 2, 1)
+    ellipse(surface, "#685749", (46, 29, 13, 8))
+    ellipse(surface, "#9e9381", (47, 29, 10, 6))
+    ellipse(surface, "#483c36", (49, 30, 6, 4))
 
 
 def nightstand(surface, w, h):

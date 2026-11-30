@@ -153,3 +153,9 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Reverified the four approved sprite sheets from `5923a9c` and passed all 37 regression tests with native Windows video and SDL dummy audio.
 - Preserved the hashes of all 41 existing local save, settings, guidance, ending profile and isolated QA files. Recorded Dr. Voss and Mira as the remaining character sheets before the final Phase 8B milestone.
 - Personal gameplay, manual normal-slot save/load, audio listening and owner review of Echo's standing idle remain pending.
+
+## 2026-11-30 · Accelerated audiovisual production
+
+- Added Dr. Voss and Mira, 13 external room shells, original menu and icon art, portraits, dialogue and chapter stills, ending artwork, and Memories images. The approved Rs, Lula, Echo, and Saizo sheets keep their verified bytes.
+- Added nine scene score loops and five short effects. Preserved mixer buses and rain, message and sunlight cues.
+- Polished shared panels and controls, corrected the Chapter V title, and clarified Chapter VI reconstruction navigation and feedback. Native preview covered all 60 sprite frames and all 37 regressions passed.

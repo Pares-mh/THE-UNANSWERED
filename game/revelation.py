@@ -116,7 +116,7 @@ def next_step(area, story, solved):
             return "original_record", Guide("Play the recording at the north console.",
                                             "Go to the console marked RECORDING PLAYER and press E.",
                                             "Read the recording to the end to file it in your journal.")
-        return "final_reconstruction", Guide("Use the reconstruction table on the right.",
+        return "final_reconstruction", Guide("Press E at the reconstruction table below the right-hand racks.",
                                              "Press E at RECONSTRUCTION TABLE below the right-hand racks.",
                                              "Read each pair of records and pick what both can support.")
     if area == "loop317":
@@ -274,8 +274,8 @@ class Reconstruction:
                 self.page = index
                 self.focus = 0 if choice is None else choice
                 if choice is None:
-                    return False, "Choose a conclusion for this pair. Check Answer checks all five links."
-                return False, "This conclusion isn't supported by both records. Review them or choose Explain."
+                    return False, f"Choose a conclusion for pair {index + 1}, then move to the next pair."
+                return False, f"Pair {index + 1} isn't supported by both records. Choose Explain to see what fits."
         return True, self.issue
 
     @property
@@ -295,7 +295,7 @@ class Reconstruction:
 
     def draw(self, ui, surface, feedback):
         ui.overlay(surface, "Reconstruct the Investigation", "")
-        ui.text(surface, "Read both records. Choose one conclusion per pair, then check all five links.",
+        ui.text(surface, "Read the two cards. Pick one conclusion, then choose Next pair. Check all five when ready.",
                 188, 192, "body", PAPER)
         filled = sum(choice is not None for choice in self.selected)
         ui.text(surface, f"{self.page + 1}/{len(self.steps)}  ·  {self.step['title']}", 188, 227, "button", AMBER)

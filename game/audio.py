@@ -9,6 +9,15 @@ from game.saves import SaveError, SaveSlot
 
 
 VOLUME_KEYS = ("master", "music", "effects")
+SCORE_FALLBACKS = {
+    "home": "apartment", "iv_home": "apartment", "night": "apartment",
+    "campus_night": "room317", "lab_night": "room317", "restricted": "room317",
+    "loop317": "campus_glitch", "lab_glitch": "campus_glitch",
+    "endings": "menu", "memories": "sunlit",
+    "ending_ideal": "sunlit", "ending_original": "credits", "ending_loop": "campus_glitch",
+    "ending_recognition": "lab", "ending_verification": "control",
+    "ending_reset": "apartment", "ending_notification": "room317",
+}
 EFFECTS = ("message", "footstep", "door", "interface", "puzzle_success", "puzzle_error")
 AMBIENCE = {"rain": 0.44, "sunlight": 1.0}
 FADE_SECONDS = 0.65
@@ -22,12 +31,14 @@ class Voice:
     target: float = 0.0
     start_level: float = 0.0
     elapsed: float = FADE_SECONDS
+    sound: object = None
 
     def start(self, name, sound):
         self.channel.set_volume(0)
         self.channel.play(sound, loops=-1)
         self.channel.set_volume(0)
         self.name, self.level, self.target = name, 0.0, 0.0
+        self.sound = sound
 
     def fade_to(self, target):
         if target != self.target:
@@ -45,6 +56,7 @@ class Voice:
         if self.level == 0 and self.target == 0:
             self.channel.stop()
             self.name = None
+            self.sound = None
 
 
 class Audio:
@@ -87,7 +99,8 @@ class Audio:
                     return pg.mixer.Sound(file=stream)
             except (OSError, pg.error):
                 continue
-        return None
+        shared = SCORE_FALLBACKS.get(name) if folder == "music" else None
+        return self.sound(folder, shared) if shared else None
 
     def set_volume(self, bus, level):
         self.volumes[bus] = round(max(0.0, min(level, 1.0)), 2)
@@ -119,7 +132,7 @@ class Audio:
             for voice in self.tracks:
                 voice.fade_to(0)
             return
-        incoming = next((voice for voice in self.tracks if voice.name == scene), None)
+        incoming = next((voice for voice in self.tracks if voice.sound is sound), None)
         if incoming is None:
             incoming = min(self.tracks, key=lambda voice: (voice.name is not None, voice.level))
             incoming.start(scene, sound)
@@ -160,6 +173,7 @@ class Audio:
             for voice in (*self.ambience.values(), *self.tracks):
                 voice.channel.stop()
                 voice.name = None
+                voice.sound = None
                 voice.level = voice.target = 0.0
             for channel in self.effect_channels:
                 channel.stop()

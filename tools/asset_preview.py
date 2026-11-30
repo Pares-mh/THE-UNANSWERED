@@ -202,7 +202,8 @@ class AssetPreview:
                 pg.draw.circle(surface, "#d3a9e7", (x, y), 68, 1)
                 self.cross(surface, (x, y), "#d3a9e7")
                 self.ui.text(surface, entry["id"], x + 10, y - 18, "mono", PAPER)
-        backdrop = {"home": "apartment", "iv_home": "apartment", "night": "apartment_night"}.get(self.item, self.item)
+        backdrop = {"home": "apartment", "iv_home": "apartment", "night": "apartment_night",
+                    "sunlit": "sunlit_apartment"}.get(self.item, self.item)
         return self.image(f"{backdrop}_backdrop", PIXEL_SIZE)[1]
 
     def draw_art(self, surface):

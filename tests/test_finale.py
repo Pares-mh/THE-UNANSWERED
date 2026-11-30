@@ -309,9 +309,17 @@ class FinaleTest(unittest.TestCase):
         self.assertTrue(game.load_game())
         self.press(keys.RETURN, keys.RETURN)
         game = self.start()
-        with patch.object(game.interface, "text", wraps=game.interface.text) as text:
+        self.assertTrue(game.answered)
+        logo = game.interface.logos[True]
+        if logo is None:
+            with patch.object(game.interface, "text", wraps=game.interface.text) as text:
+                game.draw(self.screen)
+            self.assertTrue(any(call.args[1] == "ANSWERED" for call in text.call_args_list))
+        else:
             game.draw(self.screen)
-        self.assertTrue(any(call.args[1] == "ANSWERED" for call in text.call_args_list))
+            y = logo.get_bounding_rect().top
+            x = next(x for x in range(logo.get_width()) if logo.get_at((x, y)).a == 255)
+            self.assertEqual(self.screen.get_at((66 + x, 174 + y)), logo.get_at((x, y)))
         game.click(game.buttons[5].center)
         self.assertEqual(game.mode, Mode.MEMORIES)
         for index in range(4):

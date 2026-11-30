@@ -9,7 +9,11 @@ import pygame as pg
 PORTRAIT_IDS = ("rs", "original_rs", "saizo", "dr_voss", "mira", "lula", "echo")
 PORTRAIT_SIZE = (96, 96)
 LOGO_SIZE = (320, 90)
-DIALOGUE_ART = {"echo_window": "dialogue_echo_window", "offer": "dialogue_veritas_offer"}
+DIALOGUE_ART = {
+    "unknown": "dialogue_opening_notification",
+    "echo_window": "dialogue_echo_window",
+    "offer": "dialogue_veritas_offer",
+}
 
 
 @lru_cache(maxsize=96)

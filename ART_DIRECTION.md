@@ -1,5 +1,9 @@
 # ART DIRECTION
 
+## Production exports
+
+The release uses the midnight, steel, slate, amber and crimson palette across source-generated room shells, dialogue frames and menu art. Dr. Voss reads as a broader charcoal silhouette with glasses. Mira uses a teal jacket, a visible badge and tied hair. Related rooms share fixed planes and authored silhouettes, with warmer glass in the perfect apartment and crimson conduits around the restricted wing. Cinematic stills reframe existing room and actor artwork. Camera framing, typography and color carry the visual polish alongside the prior procedural furniture, photo puzzle and live effects. [Exact runtime assets](ASSET_MANIFEST.md)
+
 THE UNANSWERED · Phase 8 production brief · 1280 × 720 at 60 FPS
 
 Use a restrained cinematic pixel-art treatment. Read the room through its largest shapes first, then its props. Build atmosphere with selective detail, shallow lighting gradients and believable shadows. Keep puzzle evidence, doors, and interactable objects legible in both difficulty modes. The [asset manifest](ASSET_MANIFEST.md) defines the current loaders and authored collision geometry.
