@@ -21,8 +21,8 @@ These instructions apply to `C:\Users\Pares\Desktop\THE-UNANSWERED` and its subd
 
 ## Session handoff
 
-- Resume from the local Windows release candidate on `main`. The prologue, Chapters I–VII, four endings and credits are implemented. The six-character production art is in `a6f2da5`. Stage B passed 38 automated regressions and an extracted Windows build smoke test. [Development status](DEVELOPMENT_STATUS.md#accelerated-production--stage-b)
-- Next, record owner playtesting, normal-slot save/load and listening checks against the Windows ZIP. Keep the original reference photos from the separate ChatGPT conversation outside Git. Obtain the owner's approval before a release push. [Player guide](PLAYER_GUIDE.md)
+- Resume from Windows prerelease `v1.0.0-rc.1` on `main`. The owner reached the credits in the standalone game. All 39 regressions and the packaged Room 317 transition check passed. [Development status](DEVELOPMENT_STATUS.md#v100-rc1--2026-11-30)
+- Next, verify manual normal-slot save/load and record remaining manual release checks. Keep original personal reference photos outside Git. Obtain the owner's approval before any future release push. [Player guide](PLAYER_GUIDE.md)
 
 ## Objectives and constraints
 

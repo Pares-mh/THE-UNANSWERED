@@ -165,3 +165,13 @@ Entries are in chronological order. Dates use the project owner's local time.
 - Added a PyInstaller one-folder build and ZIP with a Windows icon, player guide and runtime license notices.
 - Added persistent Windows app-data saves and opt-in migration by copying the legacy save folder beside the executable. Existing destination files take priority. Starting a new campaign now asks for confirmation when a save exists.
 - Passed 38 regression tests and the native smoke test from a relocated ZIP extraction. The suite covers all four endings and full campaign progression. Recorded the personal testing and listening checks that are still pending.
+
+## 2026-11-30 · Room 317 release fix
+
+- Fixed the title-card crash after Chapter IV by avoiding a chapter-number lookup on the outgoing story object.
+- Added a rendering regression for the Diagnostic Files sequence. Passed all 39 tests and verified that the rebuilt Windows package renders the Chapter V title and writes its checkpoint.
+
+## 2026-11-30 · v1.0.0-rc.1
+
+- Prepared the corrected Windows x64 ZIP and SHA-256 sidecar for the private GitHub prerelease. Verified the ZIP and reran all 39 regression tests.
+- Recorded the owner's personal standalone playthrough through the final credits. Manual save/load, audio listening, other ending routes, and second-PC compatibility still await verification.

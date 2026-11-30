@@ -250,6 +250,40 @@ class ChapterFourTest(unittest.TestCase):
         self.assertTrue(game.story.fourth_complete)
         self.assertIn("corridor_saizo", game.hidden_objects)
 
+    def test_diagnostic_warning_renders_chapter_five_transition(self):
+        chapter = load_content("chapter_four")
+        state = self.legacy()
+        state.update(chapter=4, area="room317", position=[165, 160], met_saizo=True, access_open=True)
+        state["evidence"].extend(key for key in chapter["evidence"] if key != "warning317")
+        state["solved"].extend(range(15, 15 + len(chapter["claims"])))
+        self.slot.write(state)
+        game = self.load()
+        self.use("diagnostics")
+        game.click(game.diagnostics.box(19).center)
+        game.draw(self.screen)
+        self.action("Continue")
+        self.assertEqual(game.mode, Mode.WING_BLACKOUT)
+        game.draw(self.screen)
+        for _ in range(41):
+            game.update(0.05, self.keyboard)
+        self.read()
+        game.draw(self.screen)
+        self.assertTrue(self.slot.read()["fourth_complete"])
+        self.action("Continue")
+        self.assertEqual(game.mode, Mode.REVELATION_TITLE)
+        with patch.object(game.interface, "chapter_card", wraps=game.interface.chapter_card) as card:
+            game.draw(self.screen)
+            for _ in range(16):
+                game.update(0.05, self.keyboard)
+            game.draw(self.screen)
+        self.assertTrue(all(call.args[2:4] == ("CHAPTER V", "The Seventeenth Version")
+                            for call in card.call_args_list))
+        self.assertEqual(card.call_count, 2)
+        for _ in range(30):
+            game.update(0.05, self.keyboard)
+        self.assertEqual(game.area, "loop317")
+        self.assertEqual(self.slot.read()["chapter"], 5)
+
     def test_rejects_unpowered_terminal_evidence_and_keeps_slots_isolated(self):
         self.slot.write(self.legacy())
         original = self.path.read_bytes()

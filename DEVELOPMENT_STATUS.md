@@ -2,7 +2,21 @@
 
 **Last updated** · 2026-11-30 (Asia/Shanghai)
 
-**Current phase** · Windows x64 release candidate. The campaign, production assets and local standalone ZIP are ready for owner testing.
+**Current phase** · Windows x64 prerelease `v1.0.0-rc.1`.
+
+## v1.0.0-rc.1 · 2026-11-30
+
+- Md Pares Mahmud personally played the standalone Windows game through the final credits. The owner reported reaching the credits. The ending selected was unspecified.
+- All 39 regression tests passed. The executable extracted from the release ZIP passed Diagnostic Files, the blackout, and the Chapter V title and checkpoint on native Windows with a Windows-only PATH and an isolated save profile. Its bytes match the executable used for owner testing. The standalone application bundles its runtime.
+- The release ZIP and SHA-256 sidecar are under `dist/windows-x64-room317-fix/`. ZIP integrity, runtime asset bytes and bundled notices passed verification. The package contains player-facing runtime files, credits and licenses.
+- The 43 existing local campaign, preference, ending and QA JSON files retained their hashes during release verification.
+- Pending manual checks include normal-slot save/load, audio listening, other ending routes, and compatibility on a second Windows PC. All four ending routes passed automated testing.
+
+## Room 317 release fix · 2026-11-30
+
+- Owner testing reached the Chapter IV completion checkpoint. The Chapter V title renderer tried to read `chapter` from a `ChapterFour` object before the story transition finished. Rendering now uses the same story-type check as the transition.
+- The added regression reproduces the fault through Diagnostic Files, the blackout, and the first frame of the Chapter V title. All **39 tests** passed with native Windows video and SDL dummy audio. The executable extracted from the corrected ZIP also passed the sequence and saved a Chapter V checkpoint in an isolated profile.
+- The corrected build is under `dist/windows-x64-room317-fix/`. The existing release-testing checkpoint remains usable and the next owner check starts from Chapter IV Complete.
 
 ## Accelerated production · Stage B
 
@@ -264,4 +278,4 @@ The playable campaign includes all seven chapters, four endings, credits, and th
 
 ## Exact next development task
 
-**Owner release test.** Extract `dist/windows-x64/THE-UNANSWERED-Windows-x64.zip`, play the prologue and resume it with Continue, then verify mix levels and ending playback. Record results before approving a GitHub push or external distribution.
+**Next release QA task.** Verify a normal-slot save and Continue round trip in the standalone prerelease and record the result alongside the outstanding audio, other ending and second-PC checks.

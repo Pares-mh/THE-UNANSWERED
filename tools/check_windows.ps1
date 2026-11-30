@@ -1,4 +1,4 @@
-param([string] $ReleaseDirectory = 'windows-x64')
+param([string] $ReleaseDirectory = 'windows-x64', [switch] $Room317Only)
 
 $ErrorActionPreference = 'Stop'
 $project = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
@@ -103,6 +103,53 @@ function Stop-Game {
 }
 
 try {
+    if ($Room317Only) {
+        Push-Location -LiteralPath $project
+        try {
+            @'
+import sys
+from pathlib import Path
+from game.saves import SaveSlot
+from tools.revelation_play import legacy_checkpoint
+
+state = legacy_checkpoint()
+state.update(position=[165, 160], disappeared=False, fourth_complete=False)
+state["evidence"].remove("warning317")
+SaveSlot(Path(sys.argv[1])).write(state)
+'@ | & .\.venv\Scripts\python.exe -B - $progress
+            if ($LASTEXITCODE) { throw 'Could not prepare the isolated Room 317 fixture.' }
+        } finally {
+            Pop-Location
+        }
+        Start-Game 'dummy'
+        Send-Key 0x28
+        Send-Key 0x28
+        Send-Key 0x0d
+        Send-Key 0x45
+        Send-Key 0x25
+        Send-Key 0x0d
+        Start-Sleep -Milliseconds 2400
+        1..3 | ForEach-Object { Send-Key 0x0d }
+        $finished = Get-Content -Raw -LiteralPath $progress | ConvertFrom-Json
+        if (-not $finished.fourth_complete -or 'warning317' -notin $finished.evidence) {
+            throw 'The diagnostic warning and blackout did not complete Chapter IV.'
+        }
+        Send-Key 0x0d
+        $deadline = (Get-Date).AddSeconds(9)
+        do {
+            Start-Sleep -Milliseconds 250
+            if ($game.HasExited -or -not $game.Responding) {
+                throw 'The packaged game failed while rendering the Chapter V transition.'
+            }
+            $advanced = Get-Content -Raw -LiteralPath $progress | ConvertFrom-Json
+        } until ($advanced.chapter -eq 5 -or (Get-Date) -ge $deadline)
+        if ($advanced.chapter -ne 5 -or $advanced.area -ne 'loop317') {
+            throw 'The Chapter V checkpoint was not saved.'
+        }
+        Write-Output 'Extracted package passed Diagnostic Files, blackout, Chapter V title rendering, and Chapter V checkpoint.'
+        return
+    }
+
     Start-Game 'missing-release-test-driver'
     Click-Game 467 502
     Send-Key 0x25

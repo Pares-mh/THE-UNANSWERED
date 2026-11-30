@@ -467,7 +467,7 @@ class Game:
             self.interface.chapter_card(surface, self.scene_time, "CHAPTER IV", "Room 317", "LATER THAT NIGHT")
             return
         if self.mode == Mode.REVELATION_TITLE:
-            chapter, title = ("CHAPTER VI", "The Real Question") if self.story.chapter == 6 else (
+            chapter, title = ("CHAPTER VI", "The Real Question") if self.in_revelation else (
                 "CHAPTER V", "The Seventeenth Version")
             self.interface.chapter_card(surface, self.scene_time, chapter, title, "03:17 AM")
             return
