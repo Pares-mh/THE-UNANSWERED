@@ -91,7 +91,7 @@ class ChapterOneTest(unittest.TestCase):
     def click_action(self, action):
         self.game.click(self.game.interface.action_boxes[action].center)
 
-    def enter_campus(self):
+    def enter_campus(self, read_summons=True):
         game = self.game
         game.new_game()
         self.talk()
@@ -114,7 +114,8 @@ class ChapterOneTest(unittest.TestCase):
             game.update(1 / 60, None)
         self.assertEqual(game.area, "campus")
         self.assertEqual(game.story.dialogue, "summons")
-        self.talk()
+        if read_summons:
+            self.talk()
 
     def test_playthrough_and_completed_checkpoint(self):
         for difficulty in Difficulty:
@@ -335,6 +336,49 @@ class ChapterOneTest(unittest.TestCase):
         self.assertIn("security_audit", self.game.story.evidence)
         self.assertIn("1/3", self.game.objective)
 
+    def test_confession_claim_guides_player_to_missing_transcript(self):
+        self.enter_campus()
+        game = self.game
+        self.walk(320, 149)
+        self.use("lab_door")
+        for difficulty in Difficulty:
+            with self.subTest(difficulty=difficulty.value):
+                self.set_difficulty(difficulty)
+                game.key_down(keys.TAB)
+                claim_index = next(index for index, claim in enumerate(game.story.claims)
+                                   if claim["evidence"] == "transcript")
+                for _ in range((claim_index - game.claim_index) % len(game.story.claims)):
+                    game.key_down(keys.DOWN)
+                evidence_index = list(game.story.evidence).index("unknown_text")
+                for _ in range((evidence_index - game.evidence_index) % len(game.story.evidence)):
+                    game.key_down(keys.RIGHT)
+                game.key_down(pg.K_1)
+                with patch.object(game.interface, "text", wraps=game.interface.text) as render_text:
+                    game.draw(self.screen)
+                    self.assertTrue(any("MISSING" == call.args[1] for call in render_text.call_args_list))
+                    self.assertTrue(any("Get the transcript from Dr. Voss" in call.args[1]
+                                        for call in render_text.call_args_list))
+                self.click_action("Check")
+                self.assertIn("Dr. Voss", game.feedback)
+                self.click_action("Explain")
+                self.assertIn("central aisle", game.feedback)
+                self.assertNotIn(claim_index, game.solved)
+                self.assertFalse(game.puzzle_actions["Continue"])
+                game.key_down(keys.ESCAPE)
+                self.assertEqual(game.mode, Mode.APARTMENT)
+        self.walk(318, 203)
+        self.walk(396, 203)
+        self.read("voss")
+        game.key_down(keys.TAB)
+        self.assertEqual(game.claim_index, claim_index)
+        self.assertFalse(game.current_claim_next_step())
+        transcript_index = list(game.story.evidence).index("transcript")
+        for _ in range((transcript_index - game.evidence_index) % len(game.story.evidence)):
+            game.key_down(keys.RIGHT)
+        game.key_down(pg.K_2)
+        game.key_down(keys.RETURN)
+        self.assertIn(claim_index, game.solved)
+
     def test_manual_prologue_save_and_bad_saves(self):
         game = self.game
         game.click(game.buttons[2].center)
@@ -364,11 +408,40 @@ class ChapterOneTest(unittest.TestCase):
         self.resume_from_menu()
         self.assertEqual(list(self.game.world.position), self.game.world.room["start"])
 
+    def test_closing_and_returning_to_menu_resume_position_and_evidence(self):
+        self.enter_campus(read_summons=False)
+        self.assertTrue(self.game.save_on_exit())
+        self.resume_from_menu()
+        self.assertEqual(self.game.story.dialogue, "summons")
+        self.talk()
+        self.walk(320, 149)
+        self.use("lab_door")
+        self.walk(318, 202)
+        self.walk(145, 161)
+        self.use("terminal")
+        self.game.key_down(keys.RETURN)
+        before_close = self.game.world.position.copy()
+        line = self.game.story.line
+        self.assertTrue(self.game.save_on_exit())
+        self.resume_from_menu()
+        self.assertEqual(self.game.world.position, before_close)
+        self.assertEqual(self.game.story.dialogue, "terminal")
+        self.assertEqual(self.game.story.line, line)
+        self.talk()
+        self.walk(160, 162)
+        before_menu = self.game.world.position.copy()
+        self.game.key_down(keys.ESCAPE)
+        self.game.click(self.game.buttons[1].center)
+        self.assertEqual(self.game.mode, Mode.MENU)
+        self.game.key_down(keys.RETURN)
+        self.assertEqual(self.game.world.position, before_menu)
+        self.assertIn("security_audit", self.game.story.evidence)
+
     def test_failed_atomic_replace_preserves_previous_checkpoint(self):
-        slot = SaveSlot(self.path)
-        slot.write({"area": "apartment"})
         self.game.new_game()
         self.talk()
+        slot = SaveSlot(self.path)
+        slot.write({"area": "apartment"})
         with patch("game.saves.os.replace", side_effect=PermissionError):
             self.game.key_down(keys.F5)
         self.assertIn("Could not write", self.game.notice)

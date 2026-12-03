@@ -10,6 +10,8 @@ PORTRAIT_IDS = ("rs", "original_rs", "saizo", "dr_voss", "mira", "lula", "echo")
 PORTRAIT_SIZE = (96, 96)
 LOGO_SIZE = (320, 90)
 DIALOGUE_ART = {
+    "laptop": "dialogue_laptop_detail",
+    "saizo": "dialogue_phone_detail",
     "unknown": "dialogue_opening_notification",
     "echo_window": "dialogue_echo_window",
     "offer": "dialogue_veritas_offer",

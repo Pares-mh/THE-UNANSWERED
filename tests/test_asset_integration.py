@@ -17,6 +17,7 @@ from game.audio import Audio, FADE_SECONDS
 from game.fonts import load_font
 from game.session import Game, Mode
 from tools.asset_preview import AssetPreview, BROWSERS
+from tools.finale_play import prepare
 
 
 class AssetIntegrationTest(unittest.TestCase):
@@ -89,12 +90,14 @@ class AssetIntegrationTest(unittest.TestCase):
         original = Game(self.root / "before.json")
         for backdrop in names.values():
             self.image(f"{backdrop}_backdrop", (640, 360))
+        self.image("campus_detailed_backdrop", (640, 360), color="#465b67")
         with patch("game.art.ROOT", self.root):
             game = Game(self.root / "after.json")
             for area in names:
                 with self.subTest(area=area):
                     before, after = original.room(area), game.room(area)
-                    self.assertEqual(after.shell.get_at((0, 0)), pg.Color("#b35575"))
+                    self.assertEqual(after.shell.get_at((0, 0)),
+                                     pg.Color("#465b67" if area == "campus" else "#b35575"))
                     self.assertEqual(after.floor, before.floor)
                     self.assertEqual(after.furniture, before.furniture)
                     self.assertEqual(after.room["objects"], before.room["objects"])
@@ -138,19 +141,19 @@ class AssetIntegrationTest(unittest.TestCase):
         rain = audio.ambience["rain"]
         first, second = audio.tracks
         self.assertAlmostEqual(first.level, 0.65)
-        self.assertAlmostEqual(rain.level, 0.44)
+        self.assertAlmostEqual(rain.level, 0.20)
         audio.set_music("lab")
         audio.set_ambience(sunlight=0.4)
         audio.update(FADE_SECONDS / 2)
         self.assertAlmostEqual(first.level, 0.325)
         self.assertAlmostEqual(second.level, 0.325)
-        self.assertAlmostEqual(rain.level, 0.22)
+        self.assertAlmostEqual(rain.level, 0.10)
         self.assertAlmostEqual(audio.ambience["sunlight"].level, 0.2)
         self.assertTrue(audio.set_volume("music", 0.5))
         self.assertTrue(audio.set_volume("effects", 0.25))
         self.assertTrue(audio.set_volume("master", 0.5))
         self.assertAlmostEqual(second.channel.get_volume(), 0.325 * 0.5 * 0.5, delta=0.01)
-        self.assertAlmostEqual(rain.channel.get_volume(), 0.22 * 0.25 * 0.5, delta=0.01)
+        self.assertAlmostEqual(rain.channel.get_volume(), 0.10 * 0.25 * 0.5, delta=0.01)
         self.assertTrue(audio.effect("footstep"))
         audio.update(FADE_SECONDS / 2)
         self.assertIsNone(first.name)
@@ -160,6 +163,105 @@ class AssetIntegrationTest(unittest.TestCase):
         self.assertIsNone(second.name)
         audio.stop()
         self.assertEqual(Audio(self.root, audio.settings.path).volumes, audio.volumes)
+
+    def test_personal_ending_score_continues_into_credits_without_overlapping(self):
+        track = self.wav("soundtrack", "beautiful_lie")
+        game = Game(self.root / "private.json")
+        game.ending_profile.unlocked.update(("beautiful", "truth"))
+        audio = game.audio
+        game.update(0, None)
+        audio.update(FADE_SECONDS)
+        self.assertEqual(audio.scene, "menu")
+
+        game.start_ending("beautiful")
+        game.update(0, None)
+        self.assertEqual(audio.scene, "beautiful_lie")
+        self.assertEqual([voice.name for voice in audio.tracks if voice.name], ["menu"])
+        audio.update(FADE_SECONDS)
+        voice = next(voice for voice in audio.tracks if voice.name)
+        sound = voice.sound
+        self.assertEqual(voice.name, "beautiful_lie")
+        self.assertIs(sound, audio.beautiful_lie_sound())
+        self.assertTrue(audio.set_volume("music", 0.5))
+        self.assertTrue(audio.set_volume("master", 0.8))
+        audio.update(FADE_SECONDS)
+        self.assertAlmostEqual(voice.channel.get_volume(), 0.65 * 0.5 * 0.8, delta=0.01)
+
+        game.advance_ending(skip=True)
+        game.update(0, None)
+        game.advance_ending()
+        game.update(0, None)
+        self.assertEqual(game.mode, Mode.CREDITS)
+        self.assertIs(voice.sound, sound)
+        self.assertEqual(voice.target, 0.65)
+        game.show_endings()
+        game.update(0, None)
+        self.assertEqual([item.name for item in audio.tracks if item.name], ["beautiful_lie"])
+        audio.update(FADE_SECONDS)
+        self.assertEqual([item.name for item in audio.tracks if item.name], ["endings"])
+        game.start_ending("truth")
+        game.update(0, None)
+        self.assertEqual(audio.scene, "ending_ideal")
+        audio.stop()
+
+        track.write_bytes(b"corrupt")
+        fallback = Game(self.root / "fallback.json")
+        fallback.ending_profile.unlocked.add("beautiful")
+        fallback.start_ending("beautiful")
+        fallback.update(0, None)
+        self.assertEqual(fallback.audio.scene, "ending_ideal")
+        fallback.advance_ending(skip=True)
+        fallback.advance_ending()
+        fallback.update(0, None)
+        self.assertEqual(fallback.audio.scene, "credits")
+
+    def test_local_excerpts_play_once_and_return_to_stock_music(self):
+        track = self.wav("soundtrack", "beautiful_lie")
+        (track.parent / "excerpts.json").write_text(
+            '{"menu_excerpt":{"start":0.1,"duration":0.7,"volume":0.5},'
+            '"reunion_excerpt":{"start":0.2,"duration":0.5,"volume":0.25}}',
+            encoding="utf-8",
+        )
+        game = Game(self.root / "private.json")
+        audio = game.audio
+        game.update(0, None)
+        voice = next(voice for voice in audio.tracks if voice.name)
+        self.assertEqual(voice.name, "menu_excerpt")
+        self.assertTrue(voice.one_shot)
+        self.assertAlmostEqual(voice.sound.get_length(), 0.7, places=2)
+        self.assertAlmostEqual(voice.target, 0.325)
+        sound = voice.sound
+        game.mode, game.difficulty_return = Mode.DIFFICULTY, Mode.MENU
+        game.update(0, None)
+        self.assertIs(voice.sound, sound)
+        voice.channel.stop()
+        game.update(0, None)
+        game.update(0, None)
+        self.assertEqual(audio.scene, "menu")
+        game.show_main_menu()
+        game.update(0, None)
+        self.assertEqual(audio.scene, "menu")
+
+        self.assertTrue(game.load_game(prepare("chapter7-start", self.root).read()))
+        game.update(0, None)
+        self.assertEqual(audio.scene, "sunlit")
+        audio.update(FADE_SECONDS)
+        game.interact("perfect_echo")
+        game.update(0, None)
+        self.assertEqual(audio.scene, "reunion_excerpt")
+        self.assertNotIn("reunion_excerpt", [voice.name for voice in audio.tracks])
+        audio.update(FADE_SECONDS)
+        voice = next(voice for voice in audio.tracks if voice.name)
+        self.assertEqual(voice.name, "reunion_excerpt")
+        self.assertAlmostEqual(voice.sound.get_length(), 0.5, places=2)
+        self.assertAlmostEqual(voice.target, 0.1625)
+        voice.channel.stop()
+        game.update(0, None)
+        game.update(0, None)
+        self.assertEqual(audio.scene, "sunlit")
+        game.interact("perfect_echo")
+        game.update(0, None)
+        self.assertEqual(audio.scene, "sunlit")
 
     def test_optional_audio_fallback_and_settings_without_device(self):
         corrupt = self.root / "sounds" / "door.wav"
@@ -195,13 +297,15 @@ class AssetIntegrationTest(unittest.TestCase):
         self.assertEqual(game.mode, Mode.MENU)
         game = Game(path)
         self.assertEqual(game.audio.volumes, {"master": 0.95, "music": 0.0, "effects": 1.0})
+        self.assertEqual(path.read_bytes(), b"untouched campaign")
         game.new_game()
+        checkpoint = path.read_bytes()
         game.key_down(keys.ESCAPE)
         game.click(game.buttons[-1].center)
         self.assertEqual(game.mode, Mode.AUDIO)
         game.click(game.interface.audio_back.center)
         self.assertEqual(game.mode, Mode.PAUSE)
-        self.assertEqual(path.read_bytes(), b"untouched campaign")
+        self.assertEqual(path.read_bytes(), checkpoint)
 
     def test_preview_browses_every_asset_category_without_touching_saves(self):
         saves = self.root / ".saves"

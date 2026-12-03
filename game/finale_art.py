@@ -30,6 +30,7 @@ class SunlitApartment(Apartment):
         art.ellipse(self.shell, "#f8db9e", (350, 55, 22, 22))
         art.window_trim(self.shell)
         self.shell = png(art.ROOT, "sunlit_apartment_backdrop", PIXEL_SIZE) or self.shell
+        self.install_detailed_art("sunlit_apartment")
         self.sunlight = pg.Surface(PIXEL_SIZE).convert()
         self.sunlight.fill("black")
         for x in (302, 343, 383):
@@ -49,8 +50,11 @@ class SunlitApartment(Apartment):
 
     def draw(self, target, elapsed, marked, nearby=None):
         self.canvas.blit(self.shell, (0, 0))
+        if not self.detailed:
+            self.canvas.blit(self.shadows, (0, 0))
         self.draw_pieces(self.scene_pieces())
-        self.canvas.blit(self.sunlight, (0, 0), special_flags=pg.BLEND_RGB_ADD)
+        if not self.detailed:
+            self.canvas.blit(self.sunlight, (0, 0), special_flags=pg.BLEND_RGB_ADD)
         self.draw_markers(elapsed, marked, nearby)
         near_lula = nearby is not None and nearby["id"] == self.CAT_ID
         if self.CAT_ID in marked or near_lula:

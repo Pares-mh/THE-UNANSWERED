@@ -118,7 +118,8 @@ class VerticalSliceTest(unittest.TestCase):
         game.key_down(keys.ESCAPE)
         game.key_down(keys.ESCAPE)
         game.click(game.buttons[1].center)
-        game.key_down(keys.RETURN)
+        game.click(game.buttons[0].center)
+        game.click(game.buttons[1].center)
         self.assertFalse(game.story.evidence)
 
     def test_movement_collision_and_cat_route(self):

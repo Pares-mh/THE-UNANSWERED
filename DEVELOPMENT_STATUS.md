@@ -1,8 +1,69 @@
 ﻿# DEVELOPMENT STATUS
 
-**Last updated** · 2026-11-30 (Asia/Shanghai)
+**Last updated** · 2026-12-04 (Asia/Shanghai)
 
 **Current phase** · Windows x64 prerelease `v1.0.0-rc.1`.
+
+## Classroom demonstration checkpoint · 2026-12-04
+
+- The existing desktop shortcut targets the verified standalone build in `dist/windows-x64-resume/`. The standalone executable and archived copy match. ZIP SHA-256 is `2DBF2297D5470AB435ED9AE5A92CAE1EC212B5D1798FC6DB8B3EA87670D1E191`.
+- All 44 regressions passed on Windows, including the complete campaign and all four endings in both difficulty modes. The extracted ZIP passed relaunch and Continue with an isolated profile, F5, keyboard and mouse controls, the Room 317 transition, credits, and fullscreen focus and restore.
+- The optional local recording decoded for the title and reunion excerpts. The distribution contains the original score and excludes the private recording, player profiles, and developer tools.
+- Next manual check: listen to the opening cue at the classroom volume. Manual normal-slot save/load, remaining personal ending playthroughs, and second-PC compatibility remain pending.
+
+## Spoiler-free title and resume · 2026-12-04
+
+- The title always reads THE UNANSWERED. Endings and Memories stay off the menu until the current campaign reaches the credits. A confirmed New Game starts a fresh checkpoint and preserves prior unlocks and settings.
+- A normal window close, Exit, or return to the title from Pause saves the campaign position, completed progress and current conversation. Unfinished puzzle attempts can be reopened in the room. Continue is selected by default when a readable checkpoint is present.
+- All 44 Windows regression tests passed. The extracted `dist/windows-x64-resume/` package passed close-and-relaunch testing with an isolated profile, including position recovery after moving without F5. The production profile matched its pre-test hashes.
+- Next manual check: close the game mid-chapter and choose Continue on the owner's laptop. Classroom listening, remaining personal ending playthroughs and second-PC compatibility remain pending.
+
+## Local release playtest · 2026-12-04
+
+- The Truth Board flags claims that need evidence. The Chapter I confession claim directs the player to Dr. Voss when the transcript is missing. Long evidence titles fit beside the evidence navigation controls.
+- All 43 Windows regression tests passed. The full campaign test walked the prologue and Chapters I–VII in Story and Detective modes, drew interactions and transitions, solved the required puzzles, and reached the credits for all four endings in each mode. Tests used isolated profiles.
+- The standalone build and ZIP are in `dist/windows-x64-final-playtest/`. The extracted ZIP passed native launch, Continue and F5, ending unlock and credits, Room 317 Diagnostic Files through the Chapter V checkpoint, and borderless fullscreen focus and restore. ZIP integrity and the exclusion of private profile files and the local music override were verified. The Windows profile and all 105 files under the source save directory matched their pre-test hashes. The GitHub prerelease remains at the previous checkpoint.
+- Next manual check: resume the existing campaign, verify the transcript prompt in the lab, then use F5 and relaunch via Continue. Listening to the local demonstration cues, personal playthroughs of the remaining ending routes, and second-PC compatibility remain pending.
+
+## Local demonstration soundtrack · 2026-12-04
+
+- The optional local recording now supplies a 21.8-second title excerpt and a quiet 9.5-second reunion cue when the player sits with Echo. The normal score resumes after each cue, and the full ending track still carries into its credits.
+- Players can edit cue timing, duration and volume in a separate profile-local `soundtrack/excerpts.json`. The two cues play once per launch. The package uses the original music when the override is absent.
+- The standalone build is under `dist/windows-x64-classroom-soundtrack/`. Classroom listening review remains pending.
+- All 42 tests passed. The personal recording completed its title excerpt and returned to the stock menu score on the Windows mixer. The packaged build passed isolated fullscreen and focus testing. Existing save and ending profile hashes match, and the desktop shortcut points to the classroom build.
+
+## Local optional ending soundtrack · 2026-12-04
+
+- The Beautiful Lie and its credits can share a local soundtrack file under the player profile. The mixer fades out previous music before fading in the override, carries playback into the credits, and uses the existing volume controls. Missing or unreadable local files fall back to the original score.
+- The Windows build and ZIP are under `dist/windows-x64-personal-soundtrack/`. Only the local player profile stores the optional track.
+- All 41 regression tests passed on Windows. The supplied MP3 decoded directly, and isolated playback testing kept one music channel active through the credits. The existing desktop shortcut targets the tested build. Campaign and ending profile hashes match their pre-install values. Owner listening remains pending.
+
+## Local detailed environment preview · 2026-12-03
+
+- The detailed treatment now covers all 13 unique environment plates and their shared rooms. The laptop and phone have close-up views, and the lab, access corridor, Room 317 and control room use new detailed art. The base layouts, evidence interactions and approved character sprites retain their existing files.
+- All 40 Windows regression tests passed. The asset preview checked the rooms and cut-ins, and the extracted ZIP cleared Diagnostic Files, the Room 317 blackout and the Chapter V checkpoint. The native prologue capture benchmark ran at 61 FPS.
+- The standalone preview is under `dist/windows-x64-detailed-environments/`. Owner visual review is pending.
+
+## Local courtyard artwork preview · 2026-12-03
+
+- Updated the playable daytime university courtyard with a more detailed background based on its existing map. The doors, planters, shelter, lamps and directory retain their authored interaction and collision coordinates. Daytime rain is lighter and stays within the scene.
+- All 40 regression tests passed, including comparisons of collision geometry, interaction points and route guidance with the detailed backdrop. Captured the courtyard with the player, objective and HUD at native 1280 × 720.
+- The standalone preview is under `dist/windows-x64-courtyard-preview/`. Owner visual review of the courtyard remains pending.
+
+## Local borderless and cinematic preview · 2026-12-03
+
+- F11, Alt+Enter and the title-screen button now use a borderless desktop window. The display keeps its resolution while the game stays open behind other apps. Returning to windowed mode restores the previous window size.
+- Added a realistic rain-soaked research building for the title screen and cached directional floor shadows for apartment and research-room furniture. The world still uses the approved pixel-art characters. The fullscreen option works with both menu backdrops.
+- All 40 regression tests passed on native Windows. An isolated package test entered 1536 × 864 borderless mode, switched focus to a separate window without minimizing, then restored the 1280 × 720 game window. The standalone preview is under `dist/windows-x64-cinematic-preview/`. Owner feedback on art direction and listening remains pending.
+
+## Local presentation preview · 2026-12-03
+
+- Added native fullscreen via F11, Alt+Enter, and the title-screen button. The resizable window fits smaller laptop displays. The game keeps its 16:9 canvas and maps mouse input to the scaled picture.
+- Updated lighting, surface detail, wet courtyard reflections, the title backdrop, and matching stills. The approved character sprites, level layouts, and campaign data retain their existing files.
+- Replaced the nine background loops with an original 24-second mystery score per scene. Keys, echo and shifting chords sit above quieter rain. Audio sliders and the normal Windows save location carry over.
+- All 40 regression tests passed on Windows. The asset preview checked all six character sheets, all room backgrounds and stills, and audio decoding. Audio measurements verified non-clipping tracks and score levels above rain. In-person listening and owner approval remain pending.
+- The packaged game switched from a 1280 × 720 window to native 1600 × 900 fullscreen. A mouse click correctly adjusted the audio slider, and F11 returned to the original window size. Testing used an isolated Windows profile.
+- Preview package is under `dist/windows-x64-presentation-preview/`.
 
 ## v1.0.0-rc.1 · 2026-11-30
 
@@ -278,4 +339,4 @@ The playable campaign includes all seven chapters, four endings, credits, and th
 
 ## Exact next development task
 
-**Next release QA task.** Verify a normal-slot save and Continue round trip in the standalone prerelease and record the result alongside the outstanding audio, other ending and second-PC checks.
+**Next release QA task.** Have the owner rehearse the classroom demo from the desktop shortcut and check the title excerpt and reunion cue at classroom volume. Normal-slot save/load, other ending routes and second-PC compatibility remain open.

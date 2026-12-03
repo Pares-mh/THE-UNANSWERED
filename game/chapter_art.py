@@ -240,8 +240,10 @@ class InvestigationRoom(Room):
         self.rs = rs
         outdoors = name in ("campus", "campus_night", "campus_glitch")
         self.shell, self.pieces, self.lights, self.room_light = (campus if outdoors else lab)(room)
+        self.shadows = None if outdoors else art.contact_shadows(self.floor, self.furniture)
         self.external_shell = False
-        self.rain = art.Rain(*PIXEL_SIZE, 138, 742) if outdoors else None
+        self.rain_area = pg.Rect(16, 33, 608, 295) if name == "campus" else pg.Rect((0, 0), PIXEL_SIZE)
+        self.rain = art.Rain(*self.rain_area.size, 96 if name == "campus" else 138, 742) if outdoors else None
         self.name = name
         self.recurrence = name in ("loop317", "campus_glitch", "lab_glitch")
         if name in ("campus_night", "lab_night", "restricted", "room317"):
@@ -309,6 +311,9 @@ class InvestigationRoom(Room):
         self.reset()
 
     def load_backdrop(self, name):
+        if self.install_detailed_art(name):
+            self.external_shell = True
+            return
         replacement = png(art.ROOT, f"{name}_backdrop", PIXEL_SIZE)
         if replacement is not None:
             self.shell = replacement
@@ -348,8 +353,10 @@ class InvestigationRoom(Room):
     def draw(self, target, elapsed, marked, nearby=None, hidden=(), archive=False, diagnostic_power=False,
              recording=False):
         self.canvas.blit(self.shell, (0, 0))
-        if self.external_shell and self.room_light is not None:
+        if self.external_shell and self.room_light is not None and not self.detailed:
             self.canvas.blit(self.room_light, (0, 0), special_flags=pg.BLEND_RGB_ADD)
+        if self.shadows is not None and not self.detailed:
+            self.canvas.blit(self.shadows, (0, 0))
         if self.recurrence and 7.8 < elapsed % 8.0 < 7.94:
             self.canvas.blit(self.distortion, (89, 75))
         if self.name == "campus_glitch":
@@ -367,13 +374,18 @@ class InvestigationRoom(Room):
         if archive and self.archive_screens:
             visible_people.append(self.archive_screens[int(elapsed % 9.5 > 9.2)])
         self.draw_pieces([*self.pieces, *visible_people, player])
-        if self.name in ("room317", "lab_night"):
+        if self.name == "room317" and self.detailed and diagnostic_power:
+            for x in (120, 163):
+                rect(self.canvas, "#193238", x, 107, 27, 12)
+                for y, length in ((109, 16), (112, 21), (115, 11)):
+                    line(self.canvas, "#7caea4", (x + 3, y), (x + length, y))
+        if self.name in ("room317", "lab_night") and not self.detailed:
             for screen in self.monitor_faces:
                 if self.name == "room317" and not diagnostic_power:
                     pg.draw.rect(self.canvas, "#20202b", screen)
                 elif elapsed % 7.5 > 7.25:
                     line(self.canvas, "#667476", (screen.left, screen.centery), (screen.right - 1, screen.centery))
-        for index, (x, y) in enumerate(self.lights):
+        for index, (x, y) in enumerate(() if self.detailed else self.lights):
             palette = ("#b18682", "#78525d") if self.name in ("restricted", "room317") else ("#9dc39a", "#45685f")
             color = palette[(int(elapsed * 3) + index * 3) % 7 >= 4]
             rect(self.canvas, color, x, y, 2, 1)
@@ -382,6 +394,6 @@ class InvestigationRoom(Room):
                 rect(self.canvas, "#435864", 296, 319, 48, 4)
                 line(self.canvas, "#9b8870", (296, 322), (344, 322))
                 polygon(self.canvas, "#b7a383", [(315, 313), (325, 313), (320, 317)])
-            self.rain.draw(self.canvas, elapsed, self.canvas.get_rect())
+            self.rain.draw(self.canvas, elapsed, self.rain_area)
         self.draw_markers(elapsed, marked, nearby)
         self.present(target)

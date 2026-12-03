@@ -1,5 +1,47 @@
 # CHANGELOG
 
+## 2026-12-04 · Classroom demonstration checkpoint
+
+- Verified the standalone demo build and desktop shortcut. The package checks covered close-and-resume, Room 317, credits, and fullscreen focus and restore.
+
+## 2026-12-04 · Spoiler-free title and resume
+
+- Kept the original title and hid the ending galleries until the current campaign reaches the credits. Previous unlocks carry forward.
+- Added resume saves for normal window close, Exit, and returning to the main menu from Pause. Continue restores the saved position and conversation when available.
+
+## 2026-12-04 · Local release playtest
+
+- Marked Truth Board claims with missing evidence and added directions for finding the missing lab records. Resized long evidence labels to keep the navigation controls clear.
+- Expanded full-campaign regression coverage to render chapter transitions and puzzles and verify all four endings in both difficulties.
+
+## 2026-12-04 · Local demonstration soundtrack
+
+- Added configurable excerpts at the title screen and the Chapter VII reunion. The existing ending override still plays its full track through the credits. The original soundtrack and distribution assets are unchanged.
+
+## 2026-12-04 · Local optional ending soundtrack
+
+- Added a profile-local music override for The Beautiful Lie and its credits. The transition keeps one music track audible at a time and uses the existing Music and Master levels. The original score remains the fallback.
+
+## 2026-12-03 · Local detailed environment preview
+
+- Extended detailed artwork to every playable room, with realistic laptop and phone close-ups, room lighting variants, and newly illustrated research equipment in the lab and Room 317.
+- Preserved existing furniture depth, interaction targets, puzzle states and character sprites.
+
+## 2026-12-03 · Local courtyard artwork preview
+
+- Gave the playable daytime courtyard more detailed brick, glass, planting and wet pavement. Adjusted daytime rain and retained the authored map and routes.
+
+## 2026-12-03 · Local borderless and cinematic preview
+
+- Fullscreen now uses a borderless desktop window so switching focus leaves the game open.
+- Added a realistic rainy-campus title backdrop and directional floor shadows in playable indoor areas.
+
+## 2026-12-03 · Local presentation preview
+
+- Added native fullscreen and resizable windowed play with aspect-ratio-preserving scaling and translated pointer input.
+- Refreshed room lighting, floor textures, wet pavement, the title composition and matching cinematic stills.
+- Added more audible 24-second mystery cues for nine scenes and lowered the rain level.
+
 Entries are in chronological order. Dates use the project owner's local time.
 
 ## 2026-11-26 · Phase 1 vertical slice

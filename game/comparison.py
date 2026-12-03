@@ -93,7 +93,12 @@ class PhoneComparison:
         ui.text(surface, "Select one conflicting message on each phone. What can you conclude?", 188, 191, "body", AMBER)
         for column, owner in enumerate(("RS'S PHONE", "SAIZO'S PHONE")):
             x = 188 + column * 458
-            ui.text(surface, owner, x, 221, "mono", MUTED)
+            device = pg.Rect(x - 5, 216, 454, 210)
+            pg.draw.rect(surface, "#0b1119", device.move(0, 3), border_radius=10)
+            pg.draw.rect(surface, "#14202b", device, border_radius=10)
+            pg.draw.rect(surface, "#546777", device, 1, border_radius=10)
+            pg.draw.rect(surface, "#526574", (device.centerx - 20, 224, 40, 2), border_radius=1)
+            ui.text(surface, owner, x + 7, 224, "mono", MUTED)
             for row, message in enumerate(self.messages):
                 box = self.card(column, row)
                 selected = self.selected[column] == row

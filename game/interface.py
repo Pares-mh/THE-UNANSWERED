@@ -70,6 +70,9 @@ class Interface:
 
     @staticmethod
     def build_menu(apartment):
+        cinematic = png(art.ROOT, "menu_cinematic", (WIDTH, HEIGHT))
+        if cinematic is not None:
+            return cinematic
         artwork = Interface.load_scaled("menu_background", PIXEL_SIZE)
         if artwork is not None:
             return artwork
@@ -148,7 +151,7 @@ class Interface:
             pg.draw.lines(surface, AMBER, False, [(box.right - 23, box.centery - 4),
                           (box.right - 19, box.centery), (box.right - 23, box.centery + 4)], 2)
 
-    def menu(self, surface, elapsed, selected, notice, answered=False):
+    def menu(self, surface, elapsed, selected, notice, show_endings=False, show_memories=False):
         surface.blit(self.menu_background, (0, 0))
         self.menu_rain.draw(surface, elapsed * 0.55, pg.Rect(553, 0, 727, HEIGHT))
         fade = 0.5 + 0.5 * math.sin(elapsed * 1.7)
@@ -156,24 +159,26 @@ class Interface:
         pg.draw.line(surface, "#293644", (73, 79), (1206, 79))
         pg.draw.line(surface, "#293644", (73, 647), (1206, 647))
         self.text(surface, "PROLOGUE & CHAPTERS I–VII", 74, 107, "mono", glow)
-        logo = self.logos[answered]
+        logo = self.logos[0]
         if logo is not None:
             surface.blit(logo, (66, 174))
         else:
             self.text(surface, "THE", 67, 174, "title")
-            self.text(surface, "ANSWERED" if answered else "UNANSWERED", 66, 257, "title")
+            self.text(surface, "UNANSWERED", 66, 257, "title")
         self.text(surface, "Not every answer is the truth.", 75, 374, "heading", "#cfbfaa")
-        labels = ("New Game", "Exit", "Continue", "Difficulty", "Endings")
-        labels = (*labels, "Memories", "Audio") if answered else (*labels, "Audio")
-        for index, (box, label) in enumerate(zip(self.menu_choices(answered), labels)):
+        labels = ("New Game", "Exit", "Continue", "Difficulty",
+                  *(("Endings",) if show_endings else ()), *(("Memories",) if show_memories else ()), "Audio")
+        for index, (box, label) in enumerate(zip(self.menu_choices(show_endings, show_memories), labels)):
             self.button(surface, box, label, selected == index)
         if notice:
             self.panel(surface, pg.Rect(608, 575, 490, 46))
             self.text(surface, notice, 622, 589, "small", AMBER)
         self.text(surface, "Md Pares Mahmud  /  2023521460120", 74, 667, "small", MUTED)
 
-    def menu_choices(self, answered):
-        return self.menu_buttons if answered else (*self.menu_buttons[:5], self.menu_buttons[-1])
+    def menu_choices(self, show_endings, show_memories):
+        boxes = self.menu_buttons
+        return (*boxes[:4], *(boxes[4:5] if show_endings else ()),
+                *(boxes[5:6] if show_memories else ()), boxes[-1])
 
     def hud(self, surface, location, time, objective, nearby, notice, tutorial=False, step=None):
         self.text(surface, location, 87, 25, "mono", AMBER)
@@ -255,8 +260,8 @@ class Interface:
         surface.blit(self.veil, (0, 0))
         self.panel(surface, pg.Rect(335, 222, 608, 256))
         self.text(surface, "Start a new game?", 366, 246, "large")
-        self.wrap(surface, "Your next checkpoint will replace the current campaign save. "
-                  "Your endings and settings will carry over.", 366, 319, 527, "body", spacing=24)
+        self.wrap(surface, "Starting again replaces the current campaign save. Your settings and discovered endings "
+                  "are kept. The gallery returns after you finish this playthrough.", 366, 319, 527, "body", spacing=24)
         for index, label in enumerate(("Keep current game", "Start new game")):
             self.button(surface, self.new_game_buttons[index], label, selected == index)
 
@@ -320,22 +325,32 @@ class Interface:
         claims = story.claims
         entries = list(story.evidence.values())
         first = self.first_board_row(story, claim_index)
-        for index in range(first, first + 3):
+        for index in range(first, min(first + 3, len(claims))):
             claim = claims[index]
             top = 196 + (index - first) * 59
             selected = index == claim_index
             color = AMBER if selected else MUTED
             if selected:
                 pg.draw.rect(surface, STEEL, (186, top, 908, 52))
-            status = f"{index + 1}/{len(claims)}  " + ("OK" if index in solved else "OPEN")
-            self.text(surface, status, 201, top + 14, "mono", color)
+            if index in solved:
+                status = "DONE"
+            elif claim["evidence"] not in story.evidence:
+                status = "MISSING"
+            else:
+                status = "OPEN"
+            self.text(surface, f"{index + 1}/{len(claims)}", 201, top + 14, "mono", color)
+            self.text(surface, status, 253, top + 14, "small", color)
             self.wrap(surface, claim["text"], 328, top + 12, 755, "body", PAPER)
         label, detail = entries[evidence_index]
         relevant = assisted and list(story.evidence)[evidence_index] == claims[claim_index]["evidence"]
+        evidence_title = f"Evidence {evidence_index + 1}/{len(entries)}   {label}"
+        title_right = 756
         if relevant:
             pg.draw.rect(surface, "#3e3729", (186, 373, 570, 34))
             self.text(surface, "Relevant", 745, 383, "small", AMBER, "topright")
-        self.text(surface, f"Linked {evidence_index + 1}/{len(entries)}   {label}", 188, 380, "button", AMBER)
+            title_right = 733 - self.fonts["small"].size("Relevant")[0]
+        title_font = "button" if self.fonts["button"].size(evidence_title)[0] <= title_right - 188 else "small"
+        self.text(surface, evidence_title, 188, 380 if title_font == "button" else 383, title_font, AMBER)
         self.wrap(surface, detail, 188, 411, 880, "small", MUTED, 22)
         choices = ("Verified", "Contradicted", "Insufficient Evidence")
         descriptions = ("The record agrees.", "The record conflicts.", "The record leaves it unclear.")
@@ -351,7 +366,7 @@ class Interface:
 
     @staticmethod
     def first_board_row(story, claim_index):
-        return min(max(0, claim_index - 1), len(story.claims) - 3)
+        return max(0, min(claim_index - 1, len(story.claims) - 3))
 
     @staticmethod
     def board_row(row):

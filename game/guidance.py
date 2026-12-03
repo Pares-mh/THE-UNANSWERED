@@ -66,13 +66,25 @@ def investigation_guide(area, story, solved, explored):
                  "At the lower-right briefing table, press E when the incident file prompt appears.")
 
 
+def missing_deduction_record(story, index):
+    evidence_id = story.claims[index]["evidence"]
+    if evidence_id in story.evidence:
+        return ""
+    if evidence_id in LAB_RECORDS:
+        task, location = LAB_RECORDS[evidence_id]
+        return f"Close the board and investigate. {task}. {location}"
+    if evidence_id == "reconstruction":
+        return "Close the board. Collect the lab records, then use the lower-left timeline workstation."
+    return "Close the board and follow the current objective to gather more evidence."
+
+
 def deduction_guide(story, index, solved):
     if index in solved:
         return Guide("This claim is checked.", "Use Up or Down to look for an open claim.",
                      "Choose Continue once the required claims are checked. Close returns you to the room at any time.")
     evidence = story.evidence.get(story.claims[index]["evidence"])
     if evidence is None:
-        return Guide("Gather more evidence for this claim.", "Review the journal objective for a task you can do now.",
+        return Guide("Gather more evidence for this claim.", missing_deduction_record(story, index),
                      "Close the board to investigate. You can check other claims while you gather records.")
     return Guide("Consider the exact wording of the claim.",
                  f"Look for {evidence[0]} among your collected records.",

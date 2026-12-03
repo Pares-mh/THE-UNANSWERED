@@ -14,7 +14,7 @@ from game import finale
 from game.finale_art import FinaleArt, SunlitApartment
 from game.guidance import (
     Difficulty, Guide, chapter_four_guide, chapter_three_guide, chapter_two_guide, deduction_explanation,
-    deduction_guide, investigation_guide,
+    deduction_guide, investigation_guide, missing_deduction_record,
 )
 from game.interface import Interface
 from game.memory import MemoryComparison
@@ -99,7 +99,13 @@ class Game:
         self.tutorial_events = set()
         self.slot = SaveSlot(save_path)
         self.ending_profile = EndingProfile(self.slot.path)
+        try:
+            saved_campaign = self.slot.read()
+        except SaveError:
+            saved_campaign = {}
+        self.ending_seen = self.campaign_has_ending(saved_campaign)
         self.finale_revisit = False
+        self.ending_id = None
         self._finale_art = None
         self.preferences = SaveSlot(self.slot.path.with_suffix(".guidance.json"))
         try:
@@ -108,7 +114,7 @@ class Game:
             self.difficulty = Difficulty.STORY
         self.menu_notice = ""
         self.mode = Mode.MENU
-        self.selection = 0
+        self.selection = 2 if saved_campaign else 0
         self.elapsed = 0.0
         self.story = None
         self.pointer = (-1, -1)
@@ -118,11 +124,13 @@ class Game:
 
     def new_game(self):
         self.finale_revisit = False
+        self.ending_seen = False
         self.apartment.reset()
         self.explored = set()
         self.tutorial_status = "offer"
         self.tutorial_events.clear()
         self.reset_session(Prologue(self.content), "apartment", set())
+        self.save_game(resume=True)
 
     def reset_session(self, story, area, solved):
         self.story = story
@@ -140,6 +148,7 @@ class Game:
         self.journal_page = 0
         self.checkpoint_saved = None
         self.reconstruction = None
+        self.reunion_music = False
         self.step_distance = 0.0
         self.set_rain()
 
@@ -245,6 +254,18 @@ class Game:
     @property
     def answered(self):
         return "truth" in self.ending_profile.unlocked
+
+    def campaign_has_ending(self, state):
+        if "ending_seen" in state:
+            return state["ending_seen"] is True
+        # Older campaigns kept ending unlocks only in the separate profile.
+        evidence = state.get("evidence")
+        return (bool(self.ending_profile.unlocked) and state.get("chapter") == 7
+                and isinstance(evidence, list) and OFFER in evidence)
+
+    @property
+    def show_gallery(self):
+        return self.ending_seen and bool(self.ending_profile.unlocked)
 
     @property
     def finale_art(self):
@@ -383,7 +404,13 @@ class Game:
 
     def update(self, dt, keyboard):
         dt = min(dt, 0.05)
-        self.audio.set_music(self.soundtrack())
+        beautiful_lie = self.ending_id == "beautiful" and self.mode in (Mode.ENDING_SCENE, Mode.CREDITS)
+        scene = self.soundtrack()
+        excerpt = "menu_excerpt" if scene == "menu" else None
+        if (self.mode == Mode.APARTMENT and self.in_finale and self.reunion_music
+                and self.story.dialogue in (None, "perfect_echo")):
+            excerpt = "reunion_excerpt"
+        self.audio.set_music(scene, beautiful_lie=beautiful_lie, excerpt=excerpt)
         self.audio.update(dt)
         if self.mode in (Mode.ENDING_SCENE, Mode.CREDITS):
             self.scene_time += dt
@@ -429,12 +456,13 @@ class Game:
 
     def draw(self, surface):
         if self.mode == Mode.NEW_GAME_CONFIRM:
-            self.interface.menu(surface, self.elapsed, 0, "", self.answered)
+            self.interface.menu(surface, self.elapsed, 0, "")
             self.interface.confirm_new_game(surface, self.selection)
             return
         if (self.mode == Mode.MENU or (self.mode == Mode.DIFFICULTY and self.difficulty_return == Mode.MENU)
                 or (self.mode == Mode.AUDIO and self.audio_return == Mode.MENU)):
-            self.interface.menu(surface, self.elapsed, self.selection, self.menu_notice, self.answered)
+            self.interface.menu(surface, self.elapsed, self.selection, self.menu_notice,
+                                self.show_gallery, self.show_gallery and self.answered)
             if self.mode == Mode.DIFFICULTY:
                 self.draw_difficulty(surface)
             elif self.mode == Mode.AUDIO:
@@ -522,7 +550,9 @@ class Game:
         elif self.mode == Mode.JOURNAL:
             self.interface.journal(surface, self.story, guide, self.journal_page, chapter_tasks(self)[1])
         elif self.mode == Mode.BOARD:
-            feedback = self.feedback or (self.board_completion if self.board_done else "")
+            feedback = self.feedback or self.current_claim_next_step()
+            if not feedback and self.board_done:
+                feedback = self.board_completion
             self.interface.board(surface, self.story, self.claim_index, self.evidence_index,
                                  self.verdict, self.solved, feedback, self.board_done, self.difficulty == Difficulty.STORY)
             self.interface.puzzle_controls(surface, self.puzzle_actions, self.pointer)
@@ -664,7 +694,7 @@ class Game:
 
     def show_main_menu(self):
         self.mode = Mode.MENU
-        self.selection = 0
+        self.selection = 2 if self.slot.path.is_file() else 0
         self.menu_notice = ""
         self.set_rain()
 
@@ -708,6 +738,8 @@ class Game:
     def start_ending(self, ending):
         if ending not in self.ending_profile.unlocked:
             return
+        if self.mode != Mode.ENDING_SCENE:
+            self.ending_from_campaign = self.mode == Mode.DECISION and not self.finale_revisit
         self.ending_id = ending
         self.ending_beat = 0
         self.mode = Mode.ENDING_SCENE
@@ -718,6 +750,9 @@ class Game:
 
     def advance_ending(self, skip=False):
         if self.ending_complete:
+            if self.ending_from_campaign and not self.ending_seen:
+                self.ending_seen = True
+                self.save_game()
             self.mode = Mode.CREDITS
             self.scene_time = 0.0
             self.set_rain(quiet=True)
@@ -825,18 +860,21 @@ class Game:
                 self.quit()
             elif self.selection == 2:
                 self.load_game()
-            elif self.selection == 4:
+            elif self.selection == 4 and self.show_gallery:
                 self.show_endings()
-            elif self.selection == 5 and self.answered:
+            elif self.selection == 5 and self.show_gallery and self.answered:
                 self.memory_index = 0
                 self.mode = Mode.MEMORIES
             return
         if self.selection == 0:
             self.mode = Mode.APARTMENT
         elif self.selection == 1:
-            self.show_main_menu()
+            if self.save_on_exit():
+                self.show_main_menu()
         else:
-            self.quit()
+            if self.save_on_exit():
+                self.show_main_menu()
+                self.quit()
 
     @staticmethod
     def quit():
@@ -845,7 +883,7 @@ class Game:
     @property
     def buttons(self):
         if self.mode == Mode.MENU:
-            return self.interface.menu_choices(self.answered)
+            return self.interface.menu_choices(self.show_gallery, self.show_gallery and self.answered)
         if self.mode == Mode.NEW_GAME_CONFIRM:
             return self.interface.new_game_buttons
         if self.mode == Mode.PAUSE:
@@ -1153,13 +1191,18 @@ class Game:
         elif collected or first_visit or dialogue in ("call_saizo", "meet317"):
             self.save_game()
 
+    def current_claim_next_step(self):
+        if self.claim_index not in self.solved:
+            return missing_deduction_record(self.story, self.claim_index)
+        return ""
+
     def board_key(self, key):
         if key in (keys.TAB, keys.ESCAPE):
             self.mode = Mode.APARTMENT
             return
         elif key == keys.X:
-            self.feedback = (self.explanation or "Link a collected record and decide whether it supports, conflicts with, "
-                             "or leaves the claim unclear.")
+            self.feedback = (self.current_claim_next_step() or self.explanation or
+                             "Link a collected record and decide whether it supports, conflicts with, or leaves the claim unclear.")
             return
         elif key in (keys.UP, keys.DOWN):
             step = 1 if key == keys.DOWN else -1
@@ -1171,6 +1214,9 @@ class Game:
             self.verdict = self.VERDICTS[key - pg.K_1]
         elif key == keys.RETURN:
             self.explanation = ""
+            self.feedback = self.current_claim_next_step()
+            if self.feedback:
+                return
             if self.verdict is None:
                 self.audio.effect("puzzle_error")
                 self.feedback = "Select a verdict with 1, 2, or 3."
@@ -1471,6 +1517,8 @@ class Game:
                 self.open_decision()
             elif target in self.seventh_content["dialogue"]:
                 self.story.start(target)
+                if target == "perfect_echo":
+                    self.reunion_music = True
         elif self.in_revelation:
             self.interact_revelation(target)
         elif self.in_chapter_four:
@@ -1860,6 +1908,7 @@ class Game:
             "solved": sorted(self.solved),
             "explored": sorted(self.explored),
             "complete": self.area != "apartment" and self.story.complete,
+            "ending_seen": self.ending_seen,
         }
         if self.tutorial_status != "offer":
             state["tutorial"] = {"status": self.tutorial_status, "events": sorted(self.tutorial_events)}
@@ -1874,14 +1923,28 @@ class Game:
             state["chapter"] = self.story.chapter
         return state
 
-    def save_game(self, announce=False):
+    def save_on_exit(self):
+        if (self.story is None or self.finale_revisit
+                or self.mode in (Mode.MENU, Mode.NEW_GAME_CONFIRM, Mode.ENDINGS, Mode.MEMORIES,
+                                 Mode.ENDING_SCENE, Mode.CREDITS)
+                or self.mode == Mode.AUDIO and self.audio_return == Mode.MENU
+                or self.mode == Mode.DIFFICULTY and self.difficulty_return == Mode.MENU):
+            return True
+        return self.save_game(resume=True)
+
+    def save_game(self, announce=False, resume=False):
         if self.finale_revisit:
             if announce:
                 self.notify("Final decision checkpoint available from Endings.")
             return True
+        state = self.campaign_state()
+        if resume and self.story.dialogue:
+            state["resume_dialogue"] = [self.story.dialogue, self.story.line]
         try:
-            self.slot.write(self.campaign_state())
-        except OSError:
+            if resume:
+                self.restore(state)
+            self.slot.write(state)
+        except (OSError, SaveError):
             self.notify("Could not write the save. Press F5 to retry.")
             return False
         else:
@@ -1897,6 +1960,8 @@ class Game:
             self.menu_notice = str(error)
             return False
         self.finale_revisit = checkpoint is not None
+        if not self.finale_revisit:
+            self.ending_seen = self.campaign_has_ending(state)
         self.reset_session(story, area, solved)
         self.tutorial_status = "offer"
         self.tutorial_events = set()
@@ -1956,7 +2021,20 @@ class Game:
         elif self.area == "home" or (self.in_chapter_three and story.third_complete):
             self.checkpoint_saved = True
             self.mode = Mode.CHAPTER_COMPLETE
+        if self.mode == Mode.APARTMENT and (dialogue := self.saved_dialogue(story, state)):
+            story.start(dialogue[0])
+            story.line = dialogue[1]
         return True
+
+    @staticmethod
+    def saved_dialogue(story, state):
+        saved = state.get("resume_dialogue")
+        if isinstance(saved, list) and len(saved) == 2:
+            key, line = saved
+            if (isinstance(key, str) and key in story.story["dialogue"]
+                    and type(line) is int and 0 <= line < len(story.story["dialogue"][key])):
+                return key, line
+        return None
 
     def restore(self, state):
         area, evidence, solved, complete, position = (
@@ -1984,9 +2062,13 @@ class Game:
             raise SaveError("The saved prologue is incomplete.")
         story = prologue
         if area != "apartment":
-            if not prologue.complete or "voss_message" not in evidence:
+            if not prologue.complete:
                 raise SaveError("The chapter opening is missing from this save.")
             story = ChapterOne(self.chapter_content, prologue)
+            if ("voss_message" not in evidence and
+                    (chapter != 1 or area != "campus" or not self.saved_dialogue(story, state)
+                     or state["resume_dialogue"][0] != "summons")):
+                raise SaveError("The chapter opening is missing from this save.")
             for item in evidence:
                 if item in self.chapter_content["evidence"]:
                     story.collect(item)

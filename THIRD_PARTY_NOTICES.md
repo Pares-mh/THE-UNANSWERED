@@ -2,6 +2,8 @@
 
 THE UNANSWERED is a university project by Md Pares Mahmud. The approved character art and original project-generated visual and sound assets are distributed with the game by the project owner.
 
+The cinematic title screen, daytime courtyard, and detailed indoor backdrops were created using image generation from the game's original room layouts and adapted for the game. The remaining lighting variants and close-ups derive from those assets. Project ownership and authorship remain with Md Pares Mahmud.
+
 - **Python 3.13.9** is distributed under the PSF and bundled-component terms in `licenses/windows-runtime/`. [CPython source for the runtime version](https://github.com/python/cpython/tree/v3.13.9)
 - **Pygame 2.6.1** uses LGPL 2.1. The game ships unmodified Pygame components in `_internal/pygame`. Its dependency notices are under `licenses/pygame/`. [Matching Pygame source and notices](https://github.com/pygame/pygame/tree/2.6.1)
 - **Pygame Zero 1.2.1** by Daniel Pope and contributors uses LGPL 3.0. Source modules and data are under `_internal/pgzero`. License and author notices are in `licenses/pgzero/`. [Pygame Zero distribution and source archive](https://pypi.org/project/pgzero/1.2.1/#files)

@@ -204,6 +204,8 @@ class AssetPreview:
                 self.ui.text(surface, entry["id"], x + 10, y - 18, "mono", PAPER)
         backdrop = {"home": "apartment", "iv_home": "apartment", "night": "apartment_night",
                     "sunlit": "sunlit_apartment"}.get(self.item, self.item)
+        if room.detailed:
+            return self.image(f"{backdrop}_detailed_backdrop", PIXEL_SIZE)[1]
         return self.image(f"{backdrop}_backdrop", PIXEL_SIZE)[1]
 
     def draw_art(self, surface):

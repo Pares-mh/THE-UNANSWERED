@@ -1,4 +1,4 @@
-param([string] $ReleaseDirectory = 'windows-x64', [switch] $Room317Only)
+param([string] $ReleaseDirectory = 'windows-x64', [switch] $Room317Only, [switch] $DisplayOnly)
 
 $ErrorActionPreference = 'Stop'
 $project = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
@@ -27,6 +27,36 @@ public static class GameWindow {
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(IntPtr window, StringBuilder title, int size);
     [DllImport("user32.dll", SetLastError = true)] public static extern bool PostMessage(IntPtr window, uint message, IntPtr wparam, IntPtr lparam);
     [DllImport("user32.dll")] private static extern uint MapVirtualKey(uint key, uint map);
+    [DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr window, int index);
+    [DllImport("user32.dll")] private static extern bool GetClientRect(IntPtr window, out ClientRect rect);
+    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr window);
+    [DllImport("user32.dll")] private static extern bool AttachThreadInput(uint current, uint target, bool attach);
+    [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
+
+    [StructLayout(LayoutKind.Sequential)] private struct ClientRect {
+        public int Left, Top, Right, Bottom;
+    }
+
+    public static bool HasResizeFrame(IntPtr window) {
+        return (GetWindowLong(window, -16) & 0x00040000) != 0;
+    }
+
+    public static int[] Size(IntPtr window) {
+        ClientRect rect;
+        if (!GetClientRect(window, out rect)) throw new InvalidOperationException("Could not read the client size.");
+        return new int[] { rect.Right, rect.Bottom };
+    }
+
+    public static void Activate(IntPtr window) {
+        uint current = GetCurrentThreadId();
+        uint ignored;
+        uint foreground = GetWindowThreadProcessId(GetForegroundWindow(), out ignored);
+        bool attached = foreground != 0 && current != foreground && AttachThreadInput(current, foreground, true);
+        try { SetForegroundWindow(window); }
+        finally { if (attached) AttachThreadInput(current, foreground, false); }
+    }
 
     public static IntPtr Find(int target) {
         IntPtr result = IntPtr.Zero;
@@ -77,14 +107,27 @@ function Start-Game([string] $AudioDriver) {
 }
 
 function Send-Key([int] $Code) {
+    $script:window = [GameWindow]::Find($game.Id)
+    if ($window -eq [IntPtr]::Zero) { throw 'The packaged game window is no longer available for keyboard input.' }
     [GameWindow]::Key($window, $Code, $true)
     Start-Sleep -Milliseconds 60
+    $script:window = [GameWindow]::Find($game.Id)
+    if ($window -eq [IntPtr]::Zero) { throw 'The packaged game window disappeared after a key press.' }
     [GameWindow]::Key($window, $Code, $false)
     Start-Sleep -Milliseconds 125
 }
 
 function Click-Game([int] $X, [int] $Y) {
-    $point = [IntPtr](($Y -shl 16) -bor $X)
+    $script:window = [GameWindow]::Find($game.Id)
+    if ($window -eq [IntPtr]::Zero) { throw 'The packaged game window is no longer available for mouse input.' }
+    $size = [GameWindow]::Size($window)
+    $width = [Math]::Min($size[0], [Math]::Floor($size[1] * 16.0 / 9))
+    $height = [Math]::Min($size[1], [Math]::Floor($size[0] * 9.0 / 16))
+    $left = [Math]::Floor(($size[0] - $width) / 2)
+    $top = [Math]::Floor(($size[1] - $height) / 2)
+    $clientX = [int]($left + $X * $width / 1280)
+    $clientY = [int]($top + $Y * $height / 720)
+    $point = [IntPtr](($clientY -shl 16) -bor $clientX)
     foreach ($message in @(0x200, 0x201, 0x202)) {
         if (-not [GameWindow]::PostMessage($window, $message, [IntPtr]([int]($message -eq 0x201)), $point)) {
             throw 'Could not deliver a mouse event to the test game.'
@@ -103,6 +146,50 @@ function Stop-Game {
 }
 
 try {
+    if ($DisplayOnly) {
+        Start-Game 'dummy'
+        if (-not [GameWindow]::HasResizeFrame($window)) { throw 'The original window is not resizable.' }
+        $before = [GameWindow]::Size($window)
+        Send-Key 0x7a
+        Start-Sleep -Milliseconds 500
+        $script:window = [GameWindow]::Find($game.Id)
+        $full = [GameWindow]::Size($window)
+        if ([GameWindow]::HasResizeFrame($window) -or $full[0] -lt $before[0] -or $full[1] -lt $before[1]) {
+            throw 'F11 did not enter native fullscreen.'
+        }
+        Write-Output "Detected native fullscreen ($($before -join 'x') -> $($full -join 'x'))."
+        Add-Type -AssemblyName System.Windows.Forms
+        $focusProbe = New-Object Windows.Forms.Form
+        $focusProbe.Text = 'THE UNANSWERED focus test'
+        $focusProbe.TopMost = $true
+        try {
+            $focusProbe.Show()
+            [GameWindow]::Activate($focusProbe.Handle)
+            [Windows.Forms.Application]::DoEvents()
+            Start-Sleep -Milliseconds 500
+            if ([GameWindow]::GetForegroundWindow() -ne $focusProbe.Handle) {
+                throw 'Could not verify an actual foreground switch to the test window.'
+            }
+            if ([GameWindow]::IsIconic($window) -or ([GameWindow]::Size($window) -join 'x') -ne ($full -join 'x')) {
+                throw 'The borderless game minimized or changed size when another window took focus.'
+            }
+        } finally {
+            $focusProbe.Close()
+            $focusProbe.Dispose()
+        }
+        [GameWindow]::Activate($window)
+        Start-Sleep -Milliseconds 250
+        Send-Key 0x7a
+        Start-Sleep -Milliseconds 500
+        $script:window = [GameWindow]::Find($game.Id)
+        $after = [GameWindow]::Size($window)
+        if (-not [GameWindow]::HasResizeFrame($window) -or ($after -join 'x') -ne ($before -join 'x')) {
+            throw "F11 did not restore the original resizable window ($($before -join 'x') to $($after -join 'x'))."
+        }
+        Write-Output "Packaged borderless fullscreen, focus switch, and window restore passed ($($before -join 'x') -> $($full -join 'x'))."
+        return
+    }
+
     if ($Room317Only) {
         Push-Location -LiteralPath $project
         try {
@@ -122,8 +209,6 @@ SaveSlot(Path(sys.argv[1])).write(state)
             Pop-Location
         }
         Start-Game 'dummy'
-        Send-Key 0x28
-        Send-Key 0x28
         Send-Key 0x0d
         Send-Key 0x45
         Send-Key 0x25
@@ -151,7 +236,8 @@ SaveSlot(Path(sys.argv[1])).write(state)
     }
 
     Start-Game 'missing-release-test-driver'
-    Click-Game 467 502
+    Send-Key 0x26
+    Send-Key 0x0d
     Send-Key 0x25
     if ((Get-Content -Raw -LiteralPath $settings | ConvertFrom-Json).master -ne 0.95) {
         throw 'The unavailable-audio settings change did not persist.'
@@ -160,9 +246,12 @@ SaveSlot(Path(sys.argv[1])).write(state)
     Click-Game 195 451
     Send-Key 0x0d
     Send-Key 0x0d
+    Send-Key 0x0d
     Send-Key 0x74
     $first = (Get-Content -Raw -LiteralPath $progress | ConvertFrom-Json)
-    if ($first.area -ne 'apartment' -or $first.version -ne 1) { throw 'New Game did not save the prologue.' }
+    if ($first.area -ne 'apartment' -or $first.version -ne 1 -or $first.resume_dialogue) {
+        throw 'F5 did not save a completed opening conversation.'
+    }
     Stop-Game
 
     Start-Game 'dummy'
@@ -170,9 +259,17 @@ SaveSlot(Path(sys.argv[1])).write(state)
     Send-Key 0x1b
     Click-Game 193 552
     Send-Key 0x44
-    Send-Key 0x74
+    Stop-Game
     $continued = (Get-Content -Raw -LiteralPath $progress | ConvertFrom-Json)
-    if ($continued.position[0] -le $first.position[0]) { throw 'Continue did not restore a movable campaign.' }
+    if ($continued.position[0] -le $first.position[0]) { throw 'Closing the window did not save the movement after Continue.' }
+
+    Start-Game 'dummy'
+    Send-Key 0x0d
+    Send-Key 0x74
+    $restored = (Get-Content -Raw -LiteralPath $progress | ConvertFrom-Json)
+    if (($restored.position -join ',') -ne ($continued.position -join ',')) {
+        throw 'Continue did not restore the position saved on window close.'
+    }
     Stop-Game
 
     Push-Location -LiteralPath $project
@@ -203,7 +300,7 @@ SaveSlot(directory / "progress.json").write(fixture.read())
     Send-Key 0x0d
     Send-Key 0x0d
     if ($game.HasExited) { throw 'The packaged game exited while advancing through credits.' }
-    Write-Output 'Extracted Windows x64 ZIP passed relocated launch, keyboard/mouse controls, audio fallback, settings, New Game, Continue, F5, ending unlock and credits smoke.'
+    Write-Output 'Extracted Windows x64 ZIP passed relocated launch, keyboard/mouse controls, audio fallback, settings, New Game, autosave on window close, Continue, F5, ending unlock and credits smoke.'
 } finally {
     Stop-Game
 }

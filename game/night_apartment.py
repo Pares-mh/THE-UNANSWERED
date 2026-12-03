@@ -39,6 +39,7 @@ class NightApartment(Apartment):
         super().__init__(room, backdrop=None)
         self.shell.fill((155, 170, 200), special_flags=pg.BLEND_RGB_MULT)
         self.shell = png(art.ROOT, "apartment_night_backdrop", PIXEL_SIZE) or self.shell
+        self.install_detailed_art("apartment_night")
         self.moonlight()
         self.echo = art.load_sheet("echo", ("left", "right"), (28, 18), echo_frame)
         self.bowl_pieces = {}

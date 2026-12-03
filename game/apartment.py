@@ -15,6 +15,26 @@ class Room:
         self.furniture = [pg.Rect(item["box"]) for item in room["furniture"]]
         self.canvas = pg.Surface(PIXEL_SIZE).convert()
         self.frame = pg.Surface((WIDTH, HEIGHT)).convert()
+        self.detailed = False
+
+    def install_detailed_art(self, area):
+        backdrop = png(art.ROOT, f"{area}_detailed_backdrop", PIXEL_SIZE)
+        if backdrop is None:
+            return False
+        # Reuse the authored opaque furniture silhouettes above the actor draw layer.
+        pieces = []
+        for depth, original, (x, y) in self.pieces:
+            cutout = pg.Surface(original.get_size(), pg.SRCALPHA)
+            cutout.blit(backdrop, (-x, -y))
+            mask = pg.mask.from_surface(original, 170).to_surface(
+                setcolor=(255, 255, 255, 255), unsetcolor=(255, 255, 255, 0)
+            )
+            cutout.blit(mask, (0, 0), special_flags=pg.BLEND_RGBA_MULT)
+            pieces.append((depth, cutout, (x, y)))
+        self.pieces = pieces
+        self.shell = backdrop
+        self.detailed = True
+        return True
 
     def reset(self):
         self.position = pg.Vector2(self.room["start"])
@@ -84,9 +104,12 @@ class Apartment(Room):
             self.shell = art.apartment_shell(room)
         self.pieces = art.furniture_images(room)
         self.light = art.light_map()
+        self.shadows = art.contact_shadows(self.floor, self.furniture)
         self.rain = art.Rain(art.WINDOW.width, art.WINDOW.height, 67, 1148)
         self.rs = art.load_sheet("rs", art.DIRECTIONS, (24, 33), art.rs_frame)
         self.lula = art.load_sheet("lula", ("left", "right"), (28, 18), art.lula_frame)
+        if backdrop == "apartment_backdrop":
+            self.install_detailed_art("apartment")
         self.reset()
 
     def reset(self):
@@ -126,13 +149,17 @@ class Apartment(Room):
 
     def draw(self, target, elapsed, marked, nearby=None):
         self.canvas.blit(self.shell, (0, 0))
+        if not self.detailed:
+            self.canvas.blit(self.shadows, (0, 0))
         self.rain.draw(self.canvas, elapsed, art.WINDOW)
-        art.window_trim(self.canvas)
+        if not self.detailed:
+            art.window_trim(self.canvas)
         self.draw_pieces(self.scene_pieces())
 
-        self.canvas.set_clip(pg.Rect(43, 49, 554, 269))
-        self.canvas.blit(self.light, (0, 0), special_flags=pg.BLEND_RGB_ADD)
-        self.canvas.set_clip(None)
+        if not self.detailed:
+            self.canvas.set_clip(pg.Rect(43, 49, 554, 269))
+            self.canvas.blit(self.light, (0, 0), special_flags=pg.BLEND_RGB_ADD)
+            self.canvas.set_clip(None)
         self.draw_markers(elapsed, marked, nearby)
         near_lula = nearby is not None and nearby["id"] == self.CAT_ID
         if self.CAT_ID in marked or near_lula:

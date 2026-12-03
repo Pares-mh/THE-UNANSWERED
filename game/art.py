@@ -130,6 +130,21 @@ def furniture_images(room):
     return pieces
 
 
+def contact_shadows(floor, furniture):
+    """Cache floor shadows behind furniture, without changing its depth or collision."""
+    layer = pg.Surface(PIXEL_SIZE, pg.SRCALPHA)
+    layer.set_clip(floor)
+    for box in furniture:
+        for offset, alpha in ((17, 18), (12, 31), (7, 48)):
+            pg.draw.polygon(layer, (5, 9, 15, alpha), (
+                (box.left + 2, box.bottom - 5), (box.right - 2, box.bottom - 5),
+                (box.right + offset, box.bottom + offset // 2),
+                (box.left + offset, box.bottom + offset // 2),
+            ))
+    layer.set_clip(None)
+    return layer
+
+
 def wood(surface, w, h, top):
     rect(surface, "#141923", 6, 23, w + 3, h + 2)
     rect(surface, "#59483f", 4, 22, w, h)

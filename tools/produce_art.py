@@ -107,10 +107,33 @@ def sill(frame, perfect, night):
     art.window_trim(frame)
 
 
+def light_pool(frame, center, size, tint):
+    """Paint a soft, static pool at native pixel resolution."""
+    layer = pg.Surface(size)
+    for band in range(20, 0, -1):
+        bounds = pg.Rect(0, 0, size[0] * band // 20, size[1] * band // 20)
+        bounds.center = layer.get_rect().center
+        glow = [(channel * (21 - band) ** 2) // 400 for channel in tint]
+        pg.draw.ellipse(layer, glow, bounds)
+    frame.blit(layer, layer.get_rect(center=center), special_flags=pg.BLEND_RGB_ADD)
+
+
+def floor_texture(frame, floor, seed):
+    rng = Random(seed)
+    for _ in range(floor.width * floor.height // 58):
+        x = rng.randrange(floor.left + 2, floor.right - 10)
+        y = rng.randrange(floor.top + 2, floor.bottom - 2)
+        tone = frame.get_at((x, y))
+        delta = rng.choice((-8, -5, 5, 8))
+        color = [min(255, max(0, channel + delta)) for channel in tone[:3]]
+        art.line(frame, color, (x, y), (x + rng.choice((0, 1, 3, 5)), y))
+
+
 def elaborate_shell(room, area):
     frame = room.shell.copy()
     if not area.startswith("campus") and getattr(room, "room_light", None) is not None:
         frame.blit(room.room_light, (0, 0), special_flags=pg.BLEND_RGB_SUB)
+    floor_texture(frame, room.floor, 317 + sum(map(ord, area)))
     if area in ("apartment", "night", "sunlit"):
         sill(frame, area == "sunlit", area == "night")
         for x, w in ((108, 100), (218, 53), (444, 109)):
@@ -125,6 +148,11 @@ def elaborate_shell(room, area):
         symbol(frame, 236, 74, 5, SLATE)
         for x in (439, 450, 535, 545):
             art.rect(frame, "#3c4657", x, 94, 4, 1)
+        clip = frame.get_clip()
+        frame.set_clip(room.floor)
+        light_pool(frame, (241, 130), (255, 190), (53, 26, 10))
+        light_pool(frame, (357, 137), (200, 190), (25, 30, 43) if area != "sunlit" else (51, 36, 16))
+        frame.set_clip(clip)
     elif area.startswith("campus"):
         rng = Random(489)
         for x in range(23, 618, 17):
@@ -142,6 +170,14 @@ def elaborate_shell(room, area):
         if area.endswith("glitch"):
             for x, y, w in ((102, 81, 36), (483, 61, 65), (440, 92, 15)):
                 art.line(frame, "#624652", (x, y), (x+w, y))
+        clip = frame.get_clip()
+        frame.set_clip(room.floor.clip((16, 138, 608, 190)))
+        for x, y in ((236, 151), (397, 151), (258, 284), (386, 284)):
+            light_pool(frame, (x, y + 9), (130, 73), (38, 27, 16))
+            for offset, length in ((8, 24), (11, 34), (14, 11), (20, 20)):
+                art.line(frame, "#657368" if area == "campus" else "#5b5149",
+                         (x-length//2, y+offset), (x+length//2, y+offset))
+        frame.set_clip(clip)
     else:
         # These trims follow fixed wall planes and leave floor markers and collisions alone.
         warn = area in ("restricted", "room317", "loop317", "lab_glitch")
@@ -162,6 +198,14 @@ def elaborate_shell(room, area):
                 art.rect(frame, "#121d27", x, 61, 25, 26)
                 for y in range(65, 85, 4):
                     art.line(frame, lamp, (x+4, y), (x+19-y%5, y))
+        clip = frame.get_clip()
+        frame.set_clip(room.floor)
+        if warn:
+            for point in ((103, 140), (530, 177)):
+                light_pool(frame, point, (225, 175), (50, 13, 20))
+        else:
+            light_pool(frame, (316, 142), (485, 175), (9, 18, 30))
+        frame.set_clip(clip)
     return frame
 
 
@@ -208,14 +252,22 @@ def projected(frame, focus, accent):
 def menu_art(campus):
     frame = pg.Surface(PIXEL_SIZE).convert()
     frame.fill(INK)
-    vista = pg.transform.scale(campus.subsurface((190, 36, 320, 290)), (460, 405))
-    frame.blit(vista, (215, -18))
+    vista = pg.transform.scale(campus.subsurface((192, 41, 365, 273)), (490, 368))
+    frame.blit(vista, (211, 37))
+    # A lit research entrance and its wet paving form the right-hand focal point.
+    light_pool(frame, (383, 166), (285, 168), (67, 45, 28))
+    light_pool(frame, (464, 259), (345, 214), (25, 35, 54))
+    rng = Random(1148)
+    for _ in range(180):
+        x, y = rng.randrange(350, 638), rng.randrange(195, 336)
+        shade = 58 + rng.randrange(23)
+        art.line(frame, (shade, shade - 5, shade - 15), (x, y), (min(638, x + rng.randrange(1, 11)), y))
     veil = pg.Surface(PIXEL_SIZE, pg.SRCALPHA)
     for x in range(640):
-        alpha = max(26, 255 - max(0, x-212)*3//4)
+        alpha = max(22, 255 - max(0, x-202)*3//4)
         pg.draw.line(veil, (9, 15, 24, alpha), (x, 0), (x, 359))
     frame.blit(veil, (0, 0))
-    symbol(frame, 510, 109, 32, GOLD)
+    symbol(frame, 541, 102, 26, GOLD)
     return frame
 
 
@@ -292,6 +344,10 @@ def produce():
     day = capture(game.room("campus"))
     save_image("menu_background", menu_art(game.room("campus_night").shell))
     shot = capture(night)
+    if apartments[0].detailed:
+        detail = apartments[0].shell
+        save_image("dialogue_laptop_detail", projected(detail, (56, 61, 276, 155), GOLD))
+        save_image("dialogue_phone_detail", projected(detail, (94, 157, 276, 155), "#83a7bb"))
     save_image("dialogue_echo_window", projected(shot, (235, 46, 225, 127), "#83a7bb"))
     save_image("dialogue_veritas_offer", still(capture(apartments[1])))
     scenes = (day, capture(game.room("lab")), shot, capture(game.room("room317"), diagnostic_power=True),
@@ -308,7 +364,8 @@ def produce():
             frame = pg.transform.scale(scene, PIXEL_SIZE)
         if key == "notification":
             frame = projected(frame, (128, 116, 320, 180), GOLD)
-            save_image("dialogue_opening_notification", frame)
+            notification = projected(apartments[0].shell, (94, 157, 276, 155), GOLD) if apartments[0].detailed else frame
+            save_image("dialogue_opening_notification", notification)
         else:
             frame = still(frame, RED if key in ("loop", "verification") else GOLD)
         save_image(f"finale_{key}", frame)

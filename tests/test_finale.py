@@ -53,10 +53,12 @@ class FinaleTest(unittest.TestCase):
 
     def press(self, *commands):
         for key in commands:
+            self.game.draw(self.screen)
             self.game.key_down(key)
 
     def action(self, name):
         self.assertTrue(self.game.puzzle_actions[name], getattr(self.game, "feedback", ""))
+        self.game.draw(self.screen)
         self.game.click(self.game.interface.action_boxes[name].center)
 
     def read(self):
@@ -230,8 +232,17 @@ class FinaleTest(unittest.TestCase):
         self.assertEqual(game.mode, Mode.DECISION)
 
     def test_new_game_through_credits_and_all_endings_from_reachable_checkpoint(self):
+        for difficulty in Difficulty:
+            with self.subTest(difficulty=difficulty.value):
+                self.path = self.root / difficulty.name / "progress.json"
+                self.slot = SaveSlot(self.path)
+                SaveSlot(self.path.with_suffix(".guidance.json")).write({"difficulty": difficulty.value})
+                self.check_campaign_and_endings(difficulty)
+
+    def check_campaign_and_endings(self, difficulty):
         game = self.start()
         self.play_to_chapter_vii()
+        self.assertEqual(game.difficulty, difficulty)
         evidence = list(game.story.evidence)
         campaign = self.path.read_bytes()
         for index, ending in enumerate(ENDING_IDS):
@@ -249,9 +260,13 @@ class FinaleTest(unittest.TestCase):
                     game.draw(self.screen)
                     self.action("Continue")
                 self.assertEqual(seen[-1], ("original", "loop", "verification", "notification")[index])
+                self.assertEqual(self.path.read_bytes(), campaign)
                 game.draw(self.screen)
                 self.action("Continue")
                 self.assertEqual(game.mode, Mode.CREDITS)
+                if index == 0:
+                    self.assertTrue(self.slot.read()["ending_seen"])
+                    campaign = self.path.read_bytes()
                 game.draw(self.screen)
                 self.action("Endings")
                 self.action("Decision checkpoint")
@@ -298,23 +313,23 @@ class FinaleTest(unittest.TestCase):
 
     def test_gallery_locks_replays_and_memories_persist_after_new_game(self):
         game = self.start()
-        game.click(game.buttons[4].center)
+        game.click(game.interface.menu_buttons[4].center)
         with patch.object(game.interface, "button", wraps=game.interface.button) as buttons:
             game.draw(self.screen)
-        self.assertEqual(sum("Undiscovered ending" in call.args[2] for call in buttons.call_args_list), 4)
-        game.click(ending_row(0).center)
-        self.assertEqual(game.mode, Mode.ENDINGS)
-        self.assertFalse(game.puzzle_actions["Decision checkpoint"])
+        self.assertEqual(game.mode, Mode.MENU)
+        self.assertFalse(any(call.args[2] in ("Endings", "Memories") for call in buttons.call_args_list))
         self.slot.write(finale_play.prepare("final-decision", self.root).read())
         self.assertTrue(game.load_game())
         self.press(keys.RETURN, keys.RETURN)
+        self.press(keys.ESCAPE, keys.RETURN)
         game = self.start()
         self.assertTrue(game.answered)
-        logo = game.interface.logos[True]
+        self.assertTrue(game.show_gallery)
+        logo = game.interface.logos[0]
         if logo is None:
             with patch.object(game.interface, "text", wraps=game.interface.text) as text:
                 game.draw(self.screen)
-            self.assertTrue(any(call.args[1] == "ANSWERED" for call in text.call_args_list))
+            self.assertTrue(any(call.args[1] == "UNANSWERED" for call in text.call_args_list))
         else:
             game.draw(self.screen)
             y = logo.get_bounding_rect().top
@@ -341,7 +356,17 @@ class FinaleTest(unittest.TestCase):
         self.press(keys.F5, keys.ESCAPE)
         game.click(game.buttons[1].center)
         normal_campaign = self.path.read_bytes()
-        game.click(game.buttons[4].center)
+        game = self.start()
+        self.assertFalse(game.show_gallery)
+        self.assertEqual(game.ending_profile.unlocked, {"truth"})
+        game.click(game.interface.menu_buttons[4].center)
+        self.assertEqual(game.mode, Mode.MENU)
+        self.slot.write(finale_play.prepare("final-decision", self.root).read())
+        self.assertTrue(game.load_game())
+        self.press(keys.RETURN, keys.RETURN, keys.ESCAPE, keys.RETURN)
+        self.assertTrue(game.show_gallery)
+        self.action("Endings")
+        normal_campaign = self.path.read_bytes()
         game.click(ending_row(0).center)
         self.assertEqual(game.mode, Mode.ENDING_SCENE)
         self.action("Skip scene")
