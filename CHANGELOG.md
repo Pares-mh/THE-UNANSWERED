@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-12-04 · Difficulty balance
+
+- Added a Story Mode Truth Board shortcut that selects the relevant collected evidence. Players still decide the verdict.
+- Kept Detective Mode deductions self-directed and made specific missing-record directions available through More help.
+
 ## 2026-12-04 · Classroom demonstration checkpoint
 
 - Verified the standalone demo build and desktop shortcut. The package checks covered close-and-resume, Room 317, credits, and fullscreen focus and restore.

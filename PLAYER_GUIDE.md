@@ -24,7 +24,7 @@ Select **New Game** to start or **Continue** to resume. Closing the window norma
 | Mouse | Select menu and puzzle controls |
 | F11 or Alt+Enter | Switch between windowed and borderless fullscreen. You can switch apps while the game stays open. |
 
-Story Mode adds a gold marker and optional route dots. Detective Mode keeps the same story, puzzles and endings with lighter guidance. Change difficulty from the title or pause menu. When a puzzle rejects an answer, use **Explain**. **Hint** opens progressive assistance and asks for confirmation before showing an exact answer.
+Story Mode adds a gold marker and optional route dots. On the Truth Board, **Find evidence [R]** selects the relevant collected record, and you choose the verdict. Detective Mode uses the same puzzles and endings with lighter guidance. Ask for **More help** if you get stuck. Change difficulty from the title or pause menu. **Explain** provides feedback, and **Hint** asks for confirmation before showing an exact answer.
 
 Collect evidence through exploration and dialogue. Compare records and choose only what they establish. After finishing your current playthrough, the **Endings** menu can replay discovered outcomes. Ending unlocks carry over between campaigns.
 

@@ -4,6 +4,12 @@
 
 **Current phase** · Windows x64 prerelease `v1.0.0-rc.1`.
 
+## Difficulty balance playtest · 2026-12-04
+
+- Story Mode keeps gold markers and route dots and adds **Find evidence [R]** on the Truth Board. The shortcut selects an already collected record and leaves the verdict to the player. Detective Mode keeps manual evidence selection and offers specific directions through **More help**.
+- All 44 Windows regressions passed using isolated profiles. The full campaign test exercised the Story Mode evidence shortcut and manual Detective Mode deductions through all chapters and endings. The extracted build in `dist/windows-x64-difficulty/` passed Windows launch, close/resume, F5, ending unlock and credits.
+- Next manual check: have a first-time player try the Chapter I lab in both modes and compare how often they need hints. Classroom listening and second-PC compatibility remain pending.
+
 ## Classroom demonstration checkpoint · 2026-12-04
 
 - The existing desktop shortcut targets the verified standalone build in `dist/windows-x64-resume/`. The standalone executable and archived copy match. ZIP SHA-256 is `2DBF2297D5470AB435ED9AE5A92CAE1EC212B5D1798FC6DB8B3EA87670D1E191`.

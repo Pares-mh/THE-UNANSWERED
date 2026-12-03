@@ -107,10 +107,19 @@ class FinaleTest(unittest.TestCase):
                 if game.claim_index == index:
                     break
                 self.press(keys.DOWN)
-            for _ in game.story.evidence:
-                if list(game.story.evidence)[game.evidence_index] == claim["evidence"]:
-                    break
-                self.press(keys.RIGHT)
+            if game.difficulty == Difficulty.STORY:
+                self.assertTrue(game.puzzle_actions.get("Find evidence [R]"))
+                self.press(keys.R)
+            else:
+                initial = game.evidence_index
+                self.assertNotIn("Find evidence [R]", game.puzzle_actions)
+                self.press(keys.R)
+                self.assertEqual(game.evidence_index, initial)
+                for _ in game.story.evidence:
+                    if list(game.story.evidence)[game.evidence_index] == claim["evidence"]:
+                        break
+                    self.press(keys.RIGHT)
+            self.assertEqual(list(game.story.evidence)[game.evidence_index], claim["evidence"])
             self.press(pg.K_1 + game.VERDICTS.index(claim["verdict"]), keys.RETURN)
             if game.mode == Mode.CORRECTION:
                 self.press(keys.RETURN)

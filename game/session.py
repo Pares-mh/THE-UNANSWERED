@@ -1192,9 +1192,19 @@ class Game:
             self.save_game()
 
     def current_claim_next_step(self):
-        if self.claim_index not in self.solved:
-            return missing_deduction_record(self.story, self.claim_index)
+        if self.claim_index not in self.solved and self.story.claims[self.claim_index]["evidence"] not in self.story.evidence:
+            if self.difficulty == Difficulty.STORY:
+                return missing_deduction_record(self.story, self.claim_index)
+            return "This claim needs more evidence. Close the board and check the objective, or press H for help."
         return ""
+
+    def find_board_evidence(self):
+        if self.difficulty != Difficulty.STORY or self.claim_index in self.solved:
+            return None
+        evidence_id = self.story.claims[self.claim_index]["evidence"]
+        if evidence_id in self.story.evidence:
+            return list(self.story.evidence).index(evidence_id)
+        return None
 
     def board_key(self, key):
         if key in (keys.TAB, keys.ESCAPE):
@@ -1210,6 +1220,11 @@ class Game:
         elif key in (keys.LEFT, keys.RIGHT):
             step = 1 if key == keys.RIGHT else -1
             self.evidence_index = (self.evidence_index + step) % len(self.story.evidence)
+        elif key == keys.R:
+            index = self.find_board_evidence()
+            if index is None:
+                return
+            self.evidence_index = index
         elif key in (pg.K_1, pg.K_2, pg.K_3):
             self.verdict = self.VERDICTS[key - pg.K_1]
         elif key == keys.RETURN:
@@ -1315,8 +1330,11 @@ class Game:
         if self.mode == Mode.MEMORIES:
             return {"Earlier": True, "Later": True, "Close": True}
         if self.mode == Mode.BOARD:
-            return {"Check": True, "Explain": True, "Hint": True, "Prev evidence": True, "Next evidence": True,
-                    "Continue": self.board_done, "Close": True}
+            actions = {"Check": True, "Explain": True, "Hint": True, "Prev evidence": True, "Next evidence": True,
+                       "Continue": self.board_done, "Close": True}
+            if self.find_board_evidence() is not None:
+                actions["Find evidence [R]"] = True
+            return actions
         if self.mode == Mode.TIMELINE:
             return {"Check": not self.timeline_done, "Explain": True, "Hint": True,
                     "Earlier": not self.timeline_done, "Later": not self.timeline_done,
@@ -1382,7 +1400,7 @@ class Game:
             self.key_down(keys.RETURN)
         elif action == "Explain":
             self.key_down(keys.X)
-        elif action == "Reset":
+        elif action in ("Reset", "Find evidence [R]"):
             self.key_down(keys.R)
         elif action == "Ask Saizo":
             self.mode = Mode.APARTMENT
@@ -1481,11 +1499,14 @@ class Game:
                            "Compare the printed hours and minutes. A later observation cannot come before an earlier one."))
         else:
             guide = self.guide
-        if self.difficulty == Difficulty.DETECTIVE and self.mode == Mode.BOARD and self.hint_solution:
-            self.hints = (guide.objective, "Ask whether a collected record supports the claim, conflicts with it, or leaves it unclear.")
-        else:
-            self.hints = tuple(guide) if self.difficulty == Difficulty.STORY else tuple(guide[:2])
+        self.hints = tuple(guide) if self.difficulty == Difficulty.STORY else tuple(guide[:2])
         self.hint_more = guide.hint if self.difficulty == Difficulty.DETECTIVE else None
+        if self.difficulty == Difficulty.DETECTIVE and self.mode == Mode.BOARD and self.claim_index not in self.solved:
+            if self.hint_solution:
+                self.hints = (guide.objective, "Look for a record about the exact event or detail stated in the claim.")
+            else:
+                self.hints = (guide.objective, "The journal lists what you can investigate now. You can also try another claim.")
+                self.hint_more = guide.detail
         self.hint_index = 0
         self.hint_return = self.mode
         self.mode = Mode.HINT

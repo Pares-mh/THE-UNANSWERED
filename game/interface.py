@@ -47,6 +47,7 @@ class Interface:
             "Close": pg.Rect(971, 582, 123, 34),
             "Prev evidence": pg.Rect(768, 375, 152, 30),
             "Next evidence": pg.Rect(936, 375, 158, 30),
+            "Find evidence [R]": pg.Rect(831, 463, 263, 38),
             "Earlier": pg.Rect(568, 582, 84, 34),
             "Later": pg.Rect(661, 582, 76, 34),
             "Ask Saizo": pg.Rect(568, 582, 128, 34),
@@ -286,8 +287,8 @@ class Interface:
     def difficulty(self, surface, current, selected, notice):
         self.overlay(surface, "Difficulty", "Up/Down  Select     Enter  Confirm     Esc  Back")
         descriptions = (
-            "Unexplored interactions are marked. H can lead to a specific next action.",
-            "Interactions appear when nearby. H offers a direction and a reasoning prompt.",
+            "Follow gold markers and route dots. The Truth Board can find relevant evidence.",
+            "Read the journal and explore independently. Press H if you want more guidance.",
         )
         for index, (name, description) in enumerate(zip(("Story Mode", "Detective Mode"), descriptions)):
             box = self.difficulty_buttons[index]
